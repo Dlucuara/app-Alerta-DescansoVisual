@@ -1,0 +1,26 @@
+# MVP requirements (v0.1)
+
+Platforms: Windows 10/11 and Android (phone and tablet). No account or internet connection required.
+
+## Functional
+
+| ID | Requirement | Acceptance criteria |
+| --- | --- | --- |
+| FR-01 | Configurable active break | Default every 60 min for 5 min; interval 30–120 min, duration 1–15 min |
+| FR-02 | Optional 20-20-20 micro break | Off by default; when on, every 20 min for 20 s |
+| FR-03 | System notification | Fires with the app closed (Android) or from the tray (Windows); "Start break" action |
+| FR-04 | Break screen | Countdown plus one tip (look far away, blink, stretch) |
+| FR-05 | Snooze and skip | Snooze 5 min, at most twice in a row; skips are logged |
+| FR-06 | Pause reminders | Pause for 30 min, 1 h, or until resumed |
+| FR-07 | Active hours | Only remind within a schedule (default 08:00–22:00) |
+| FR-08 | Windows tray | Icon with time left, menu, start with the system |
+| FR-09 | Local history | Breaks taken, snoozed and skipped per day |
+| FR-10 | Block apps during the break (Android) | On phone and tablet, a full-screen layer covers any app for the whole break and cannot be closed with Back |
+| FR-11 | Emergency exit | Holding a button for 3 s ends the block and logs the break as "interrupted"; incoming calls are not blocked |
+
+## Non-functional
+
+- The scheduler is pure Dart with unit tests (≥ 80% coverage in `core/`).
+- On Android, the app requests notification and exact-alarm permissions and explains why.
+- UI strings in Spanish and English.
+- Blocking asks for the "Display over other apps" permission on a screen that explains why; if denied, the app still works with notifications only.

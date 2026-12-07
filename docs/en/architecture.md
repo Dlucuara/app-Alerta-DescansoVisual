@@ -1,0 +1,54 @@
+# Architecture
+
+A shared pure-Dart core decides when to remind; each platform only shows the reminder.
+
+```mermaid
+flowchart TB
+  subgraph UI[Flutter UI]
+    A[Break settings]
+    B[Break screen]
+    C[Daily history]
+  end
+  subgraph CORE[Pure Dart core]
+    P[Scheduler: computes the next reminder]
+    R[Repository: settings and history]
+  end
+  subgraph PLAT[Platform adapters]
+    N[Local alarms Android]
+    L[Android app blocking: overlay in a foreground service]
+    T[Tray with timer Windows]
+    D[(Local database)]
+  end
+  S[[Sync phase: NestJS + TypeORM API]]
+  UI --> CORE --> PLAT
+  PLAT -.-> S
+```
+
+## Layers
+
+| Layer | Folder | Responsibility |
+| --- | --- | --- |
+| UI | `app/lib/ui/` | Screens and view state |
+| Core | `app/lib/core/` | Models (`BreakRule`, `BreakEvent`) and scheduler; no Flutter dependencies |
+| Data | `app/lib/data/` | Repository and local database (e.g. SQLite with Drift) |
+| Platform | `app/lib/platform/` | Android notifications/alarms, Windows tray and autostart |
+
+## How reminders fire
+
+- **Android:** the scheduler computes the day's upcoming reminders and hands them to the OS via `flutter_local_notifications` (`zonedSchedule`), so they fire with the app closed. Needs the exact-alarm permission on Android 13+.
+- **Windows:** the app lives in the system tray and runs the timer in-process, since Windows does not support repeating system notifications.
+
+## Blocking apps during the break (Android)
+
+Decision in [ADR 0003](../adr/0003-android-break-lock.md).
+
+1. At break time, the alarm wakes the app, which starts a **foreground service** with a visible notification.
+2. The service draws a full-screen `TYPE_APPLICATION_OVERLAY` window (`SYSTEM_ALERT_WINDOW` permission, "Display over other apps") with the countdown. It stays above any app, even if the user presses Home or Recents.
+3. When the break ends, or via the emergency exit (hold 3 s), the service removes the layer and logs the result.
+4. Implemented in Kotlin under `app/android/`, talking to Dart through a platform channel.
+
+**Limits:** the user can revoke the permission in Settings, pull down the notification shade or turn off the screen; some vendors kill background services. It is a personal commitment, not an unbreakable lock. v0.2 will evaluate an `AccessibilityService` that re-opens the layer on app switch, knowing Google Play requires disclosure and a declaration for that use.
+
+## Sync (later phase)
+
+Own API in `server/` with NestJS + TypeORM and PostgreSQL. Stores profile and history; later coordinates which device reminds you (push via Firebase Cloud Messaging).

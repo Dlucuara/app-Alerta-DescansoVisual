@@ -1,0 +1,26 @@
+# Requisitos del MVP (v0.1)
+
+Plataformas: Windows 10/11 y Android (celular y tablet). Sin cuenta ni conexión a internet.
+
+## Funcionales
+
+| ID | Requisito | Criterio de aceptación |
+| --- | --- | --- |
+| RF-01 | Pausa activa configurable | Por defecto cada 60 min durante 5 min; intervalo 30–120 min, duración 1–15 min |
+| RF-02 | Micro descanso 20-20-20 activable | Desactivado por defecto; al activarlo avisa cada 20 min durante 20 s |
+| RF-03 | Notificación del sistema | Llega con la app cerrada (Android) o en bandeja (Windows); botón "Empezar descanso" |
+| RF-04 | Pantalla de descanso | Cuenta regresiva y una sugerencia (mirar lejos, parpadear, estirarse) |
+| RF-05 | Posponer y saltar | Posponer 5 min, máximo 2 veces seguidas; saltar queda registrado |
+| RF-06 | Pausar avisos | Pausar 30 min, 1 h o hasta reactivar |
+| RF-07 | Horario activo | Solo avisa dentro de un horario (por defecto 08:00–22:00) |
+| RF-08 | Bandeja en Windows | Ícono con tiempo restante, menú y arranque con el sistema |
+| RF-09 | Historial local | Descansos hechos, pospuestos y saltados por día |
+| RF-10 | Bloqueo de apps durante el descanso (Android) | En celular y tablet, una capa a pantalla completa cubre cualquier app durante toda la pausa y no se puede cerrar con el botón Atrás |
+| RF-11 | Salida de emergencia | Mantener presionado 3 s un botón termina el bloqueo y lo registra como "interrumpido"; las llamadas entrantes no se bloquean |
+
+## No funcionales
+
+- El planificador está en Dart puro con pruebas unitarias (cobertura ≥ 80 % en `core/`).
+- En Android, la app solicita los permisos de notificaciones y alarmas exactas y explica por qué.
+- Los textos de la interfaz están en español e inglés.
+- El bloqueo pide el permiso "Mostrar sobre otras apps" con una pantalla que explica para qué se usa; si se niega, la app sigue funcionando solo con notificaciones.
