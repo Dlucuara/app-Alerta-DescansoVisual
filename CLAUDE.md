@@ -1,0 +1,59 @@
+# CLAUDE.md
+
+Eye-break reminder app for Windows and Android (phone + tablet), built with Flutter. Owner: David (`Dlucuara`). Talk to David in Spanish.
+
+## Working agreement (most important)
+
+- **David makes every design and implementation decision.** Propose options with trade-offs and a recommendation, then ask before choosing a package, architecture change, UI design, data model or new dependency.
+- Small, focused changes; explain what you changed and why.
+- Never push to `main` directly unless David asks; work on a branch and open a PR.
+
+## Stack
+
+- Client: Flutter (Dart) in `app/`, targets `windows` and `android` only.
+- Later phase: sync API in `server/` with NestJS + TypeORM + PostgreSQL (not started).
+- Decisions: `docs/adr/` (0001 Flutter, 0002 serverless MVP, 0003 Android break lock).
+
+## Layout
+
+```
+app/lib/core/      pure Dart: models + break scheduler (no Flutter imports, unit tested)
+app/lib/data/      repository + local database
+app/lib/platform/  Android alarms/overlay, Windows tray/autostart
+app/lib/ui/        screens
+app/android/       native Kotlin (overlay foreground service, platform channel)
+docs/en, docs/es   bilingual docs; docs/adr for decisions
+```
+
+The Flutter project in `app/` does not exist yet. Create it with `flutter create --platforms=windows,android app` only when David asks.
+
+## Commands (run from `app/`)
+
+```
+flutter pub get
+flutter analyze
+flutter test
+flutter run -d windows   # or an Android device id
+```
+
+CI (`.github/workflows/ci.yml`) runs analyze + test on every PR once `app/pubspec.yaml` exists.
+
+## Product rules
+
+- Default breaks (configurable): **active break every 60 min for 5 min** (main, per David's optometrist + OSHA); **20-20-20 micro break** (every 20 min, 20 s) optional, off by default. Evidence: `docs/en/research.md`.
+- Android: during a break, block other apps with a full-screen `TYPE_APPLICATION_OVERLAY` drawn by a foreground service; emergency exit (hold 3 s); never block incoming calls; fall back to notifications if the permission is denied. See ADR 0003 and `docs/en/architecture.md`.
+- Windows: tray app that runs the timer in-process.
+- MVP scope and acceptance criteria: `docs/en/requirements.md`. Roadmap: `docs/en/roadmap.md`.
+
+## Documentation
+
+- Every user-facing doc exists in **both** `docs/en/` and `docs/es/` (and `README.md` / `README.es.md`). Update both in the same change.
+- New architectural decision → new ADR `docs/adr/NNNN-title.md` (English, with a short Spanish summary).
+- Add notable changes to `CHANGELOG.md` under `[Unreleased]`.
+
+## Conventions
+
+- Conventional Commits: `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`.
+- Branches: `feat/<issue>-short-name`, `fix/...`, `docs/...`.
+- Code, identifiers and code comments in English; UI strings localized (ES + EN).
+- Keep `core/` free of Flutter and platform imports; add unit tests for scheduler logic.
