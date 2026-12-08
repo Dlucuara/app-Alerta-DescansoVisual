@@ -1,15 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Placeholder home screen until the scheduler and settings exist.
+import '../l10n/app_localizations.dart';
+
+/// Placeholder home screen until the break and settings screens exist.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // TODO(l10n): move strings to ES/EN localization files.
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Descanso Visual')),
-      body: const Center(child: Text('Descanso Visual')),
+      appBar: AppBar(title: Text(l10n.appTitle)),
+      body: Center(child: Text(l10n.appTitle)),
     );
   }
 }
