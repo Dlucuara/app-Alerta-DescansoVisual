@@ -93,6 +93,7 @@ class BreakRepository {
             id: const Value(_rowId),
             darkMode: a.darkMode,
             accent: a.accent,
+            timerStyle: Value(a.timerStyle),
           ),
         );
   }
@@ -103,7 +104,11 @@ class BreakRepository {
 
   static Appearance _appearanceFromRow(AppearanceRow? r) => r == null
       ? const Appearance()
-      : Appearance(darkMode: r.darkMode, accent: r.accent);
+      : Appearance(
+          darkMode: r.darkMode,
+          accent: r.accent,
+          timerStyle: r.timerStyle,
+        );
 
   // Desktop
 

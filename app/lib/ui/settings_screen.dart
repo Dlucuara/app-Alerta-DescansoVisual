@@ -7,6 +7,7 @@ import '../data/providers.dart';
 import '../platform/providers.dart';
 import 'break_controller.dart';
 import 'providers.dart';
+import 'break_timer.dart';
 import 'theme.dart';
 
 /// Break settings (RF-01, RF-02, RF-07). Changes are saved immediately.
@@ -175,7 +176,108 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ],
           ),
         ),
+        ListTile(
+          leading: const Icon(Icons.timer_outlined),
+          title: Text(l10n.settingsTimerStyle),
+          subtitle: Text(timerStyleName(l10n, look.timerStyle)),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          child: Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              for (final style in TimerStyle.values)
+                _TimerStyleChoice(
+                  style: style,
+                  accent: look.accent,
+                  label: timerStyleName(l10n, style),
+                  selected: style == look.timerStyle,
+                  onTap: () => saveLook(look.copyWith(timerStyle: style)),
+                ),
+            ],
+          ),
+        ),
       ],
+    );
+  }
+}
+
+String timerStyleName(AppLocalizations l10n, TimerStyle style) =>
+    switch (style) {
+      TimerStyle.classic => l10n.timerStyleClassic,
+      TimerStyle.retro => l10n.timerStyleRetro,
+      TimerStyle.analog => l10n.timerStyleAnalog,
+      TimerStyle.minimal => l10n.timerStyleMinimal,
+    };
+
+/// A small preview of a timer style, drawn like the (always dark) break
+/// screen, with its name below and a border when selected.
+class _TimerStyleChoice extends StatelessWidget {
+  const _TimerStyleChoice({
+    required this.style,
+    required this.accent,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final TimerStyle style;
+  final AccentColor accent;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final outer = Theme.of(context);
+    final dark = buildTheme(accent, Brightness.dark);
+    final radius = BorderRadius.circular(16);
+    return Semantics(
+      label: label,
+      selected: selected,
+      button: true,
+      excludeSemantics: true,
+      child: InkWell(
+        borderRadius: radius,
+        onTap: onTap,
+        child: SizedBox(
+          width: 128,
+          child: Column(
+            children: [
+              Container(
+                height: 104,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: dark.colorScheme.surfaceContainerLowest,
+                  borderRadius: radius,
+                  border: Border.all(
+                    color: selected
+                        ? outer.colorScheme.primary
+                        : outer.colorScheme.outlineVariant,
+                    width: selected ? 3 : 1,
+                  ),
+                ),
+                child: Theme(
+                  data: dark,
+                  child: BreakTimer(
+                    style: style,
+                    remaining: const Duration(minutes: 5),
+                    progress: 0.35,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                style: outer.textTheme.labelLarge?.copyWith(
+                  color: selected ? outer.colorScheme.primary : null,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

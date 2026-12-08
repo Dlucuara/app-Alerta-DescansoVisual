@@ -131,6 +131,29 @@ void main() {
     expect(await BreakRepository(old).loadStartWithSystem(), isTrue);
   });
 
+  test('migrates the appearance from schema 5, keeping the choices', () async {
+    final old = AppDatabase(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw.execute('''
+            CREATE TABLE appearance (
+              id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
+              dark_mode INTEGER NOT NULL,
+              accent TEXT NOT NULL
+            )''');
+          raw.execute("INSERT INTO appearance VALUES (1, 1, 'red')");
+          raw.execute('PRAGMA user_version = 5');
+        },
+      ),
+    );
+    addTearDown(old.close);
+
+    expect(
+      await BreakRepository(old).loadAppearance(),
+      const Appearance(darkMode: true, accent: AccentColor.red),
+    );
+  });
+
   test('start with system defaults to true and round trips', () async {
     expect(await repo.loadStartWithSystem(), isTrue);
     final expectation = expectLater(
@@ -149,7 +172,11 @@ void main() {
     });
 
     test('round trip and watch', () async {
-      const look = Appearance(darkMode: true, accent: AccentColor.amber);
+      const look = Appearance(
+        darkMode: true,
+        accent: AccentColor.amber,
+        timerStyle: TimerStyle.retro,
+      );
       final expectation = expectLater(
         repo.watchAppearance(),
         emitsInOrder([const Appearance(), look]),

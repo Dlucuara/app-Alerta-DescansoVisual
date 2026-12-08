@@ -82,5 +82,10 @@
   "colorYellow": "Yellow",
   "colorGreen": "Green",
   "settingsStart": "Start",
-  "settingsEnd": "End"
+  "settingsEnd": "End",
+  "settingsTimerStyle": "Break timer style",
+  "timerStyleClassic": "Classic",
+  "timerStyleRetro": "Retro",
+  "timerStyleAnalog": "Analog",
+  "timerStyleMinimal": "Minimal"
 }

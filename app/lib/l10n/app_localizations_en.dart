@@ -227,4 +227,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsEnd => 'End';
+
+  @override
+  String get settingsTimerStyle => 'Break timer style';
+
+  @override
+  String get timerStyleClassic => 'Classic';
+
+  @override
+  String get timerStyleRetro => 'Retro';
+
+  @override
+  String get timerStyleAnalog => 'Analog';
+
+  @override
+  String get timerStyleMinimal => 'Minimal';
 }

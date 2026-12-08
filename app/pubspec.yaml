@@ -70,6 +70,13 @@ flutter:
   uses-material-design: true
   assets:
     - assets/tray_icon.png
+    - assets/fonts/DSEG-LICENSE.txt
+  fonts:
+    # 7-segment digits for the "Retro" timer style. SIL OFL 1.1.
+    - family: DSEG7Classic
+      fonts:
+        - asset: assets/fonts/DSEG7Classic-Bold.ttf
+          weight: 700
   generate: true
 
   # To add assets to your application, add an assets section, like this:
