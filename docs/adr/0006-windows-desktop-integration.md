@@ -18,7 +18,7 @@ On Windows the timer runs in-process (see architecture), so the app must keep ru
 ## Consequences
 
 - Breaks reach the user while the window is hidden or minimized.
-- Running a debug build registers that build's path to start with Windows; turn the switch off in Settings if that is not wanted.
+- Only release builds start with Windows (changed on 2026-12-07). A debug build started at sign-in stayed hidden in the tray, locked its own .exe (so `flutter run` could not rebuild it) and, through the single-instance check, made a new run show the old window. Debug and profile builds hide the switch and, on start, remove the entry if it points to their own .exe; an installed release's entry is left alone.
 - Two more native-heavy dependencies (`nativeapi`) to keep up to date.
 
 > Resumen (ES): En Windows usamos tray_manager, window_manager, launch_at_startup y flutter_local_notifications detrás de la interfaz `DesktopShell`. La X oculta la ventana en la bandeja (solo "Salir" cierra la app), arranca con Windows (oculta en la bandeja, desactivable) y al llegar un descanso muestra una notificación y la pantalla de descanso al frente. Una sola instancia.
