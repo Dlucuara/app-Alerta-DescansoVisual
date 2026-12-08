@@ -78,6 +78,40 @@ void main() {
     );
   });
 
+  test('upgrades a schema 1 database: the hours limit starts off', () async {
+    final old = AppDatabase(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw.execute('''
+            CREATE TABLE settings (
+              id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
+              active_enabled INTEGER NOT NULL,
+              active_interval_seconds INTEGER NOT NULL,
+              active_duration_seconds INTEGER NOT NULL,
+              micro_enabled INTEGER NOT NULL,
+              micro_interval_seconds INTEGER NOT NULL,
+              micro_duration_seconds INTEGER NOT NULL,
+              active_hours_start_minutes INTEGER NOT NULL,
+              active_hours_end_minutes INTEGER NOT NULL,
+              snooze_seconds INTEGER NOT NULL,
+              max_consecutive_snoozes INTEGER NOT NULL,
+              micro_skip_margin_seconds INTEGER NOT NULL
+            )''');
+          raw.execute('''
+            INSERT INTO settings VALUES
+              (1, 1, 2700, 300, 0, 1200, 20, 540, 1020, 300, 2, 300)''');
+          raw.execute('PRAGMA user_version = 1');
+        },
+      ),
+    );
+    addTearDown(old.close);
+
+    final settings = await BreakRepository(old).loadSettings();
+    expect(settings.activeBreak.interval, const Duration(minutes: 45));
+    expect(settings.activeHours.start, const DayTime(9, 0));
+    expect(settings.activeHours.enabled, isFalse);
+  });
+
   group('scheduler state', () {
     test('empty on first launch', () async {
       expect(await repo.loadSchedulerState(), const SchedulerState());

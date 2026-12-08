@@ -28,6 +28,9 @@ void main() {
   testWidgets('a break after active hours shows that it is tomorrow', (
     tester,
   ) async {
+    repo.settings = repo.settings.copyWith(
+      activeHours: repo.settings.activeHours.copyWith(enabled: true),
+    );
     clock.now = DateTime(2026, 12, 7, 21, 30);
     repo.schedulerState = SchedulerState(lastActiveBreakAt: clock.now);
     await pumpApp(tester, repo: repo, clock: clock);
@@ -151,6 +154,12 @@ void main() {
     expect(find.text('Saltar'), findsNothing);
     expect(find.text('Cada 60 min'), findsOneWidget);
     expect(find.text('08:00'), findsOneWidget);
+
+    // The schedule limit is off by default; turning it on saves it.
+    expect(repo.settings.activeHours.enabled, isFalse);
+    await tester.tap(find.text('Limitar a un horario'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(repo.settings.activeHours.enabled, isTrue);
     await unmount(tester);
   });
 }

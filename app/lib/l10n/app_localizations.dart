@@ -347,11 +347,17 @@ abstract class AppLocalizations {
   /// **'Every 20 min, look 6 m away for 20 s'**
   String get settingsMicroSubtitle;
 
-  /// No description provided for @settingsActiveHours.
+  /// No description provided for @settingsLimitHours.
   ///
   /// In en, this message translates to:
-  /// **'Active hours'**
-  String get settingsActiveHours;
+  /// **'Limit to a schedule'**
+  String get settingsLimitHours;
+
+  /// No description provided for @settingsLimitHoursSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Only remind between these hours'**
+  String get settingsLimitHoursSubtitle;
 
   /// No description provided for @settingsStart.
   ///

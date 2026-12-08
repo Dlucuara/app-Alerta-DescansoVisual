@@ -26,6 +26,10 @@ class SettingsTable extends Table {
   IntColumn get microDurationSeconds => integer()();
   IntColumn get activeHoursStartMinutes => integer()();
   IntColumn get activeHoursEndMinutes => integer()();
+
+  /// Added in schema 2; off (remind at any time) for existing installs.
+  BoolColumn get activeHoursEnabled =>
+      boolean().withDefault(const Constant(false))();
   IntColumn get snoozeSeconds => integer()();
   IntColumn get maxConsecutiveSnoozes => integer()();
   IntColumn get microSkipMarginSeconds => integer()();
@@ -82,7 +86,16 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(settingsTable, settingsTable.activeHoursEnabled);
+      }
+    },
+  );
 }
 
 Future<Directory> _windowsDataDir() async {

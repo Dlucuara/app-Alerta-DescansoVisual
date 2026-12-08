@@ -37,6 +37,7 @@ flowchart TB
 
 `BreakScheduler` (`app/lib/core/scheduler/`) es puro: recibe la hora actual y un `SchedulerState` y devuelve el próximo descanso.
 
+- El horario activo es opcional y está apagado por defecto; las reglas que lo mencionan solo aplican cuando está encendido.
 - Los intervalos se cuentan desde el final del último descanso (hecho, saltado o interrumpido), o desde el inicio del horario activo, lo que sea más tarde.
 - Si no hay último descanso o es de antes del horario activo de hoy, el conteo empieza cuando la app está en marcha (al abrirla o al despertar el equipo) y no al inicio del horario, así no salta un descanso de inmediato. Activar un descanso también reinicia su conteo.
 - Un descanso que se atrasó dentro del horario activo de hoy (por ejemplo, si la app estuvo cerrada un rato) se lanza de inmediato; uno que caería después del horario activo pasa al día siguiente.

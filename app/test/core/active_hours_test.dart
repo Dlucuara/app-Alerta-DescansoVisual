@@ -15,7 +15,7 @@ void main() {
   });
 
   group('ActiveHours (08:00–22:00)', () {
-    const hours = ActiveHours.defaults;
+    const hours = ActiveHours(start: DayTime(8, 0), end: DayTime(22, 0));
 
     test('window containing a time inside hours', () {
       final w = hours.windowFor(DateTime(2026, 12, 7, 10));
@@ -38,11 +38,9 @@ void main() {
     });
 
     test('equality', () {
-      expect(
-        hours,
-        const ActiveHours(start: DayTime(8, 0), end: DayTime(22, 0)),
-      );
-      expect(hours.hashCode, ActiveHours.defaults.hashCode);
+      expect(hours.copyWith(), hours);
+      expect(hours.hashCode, hours.copyWith().hashCode);
+      expect(hours, isNot(ActiveHours.defaults));
       expect(hours.toString(), 'ActiveHours(08:00–22:00)');
     });
   });
@@ -61,6 +59,15 @@ void main() {
       expect(w.start, DateTime(2026, 12, 8, 22));
       expect(hours.contains(DateTime(2026, 12, 8, 10)), isFalse);
     });
+  });
+
+  test('the limit is off by default and then any time counts', () {
+    const hours = ActiveHours.defaults;
+    expect(hours.enabled, isFalse);
+    expect(hours.isAllDay, isTrue);
+    expect(hours.contains(DateTime(2026, 12, 7, 3)), isTrue);
+    expect(hours.toString(), 'ActiveHours(08:00–22:00, off)');
+    expect(hours.copyWith(enabled: true).isAllDay, isFalse);
   });
 
   test('equal start and end means all day', () {

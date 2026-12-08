@@ -48,7 +48,8 @@
   "settingsFor": "Durante {minutes} min",
   "settingsMicroBreak": "Micro descanso 20-20-20",
   "settingsMicroSubtitle": "Cada 20 min, mira a 6 m durante 20 s",
-  "settingsActiveHours": "Horario activo",
+  "settingsLimitHours": "Limitar a un horario",
+  "settingsLimitHoursSubtitle": "Solo avisar entre estas horas",
   "settingsStart": "Inicio",
   "settingsEnd": "Fin"
 }

@@ -150,7 +150,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsMicroSubtitle => 'Every 20 min, look 6 m away for 20 s';
 
   @override
-  String get settingsActiveHours => 'Active hours';
+  String get settingsLimitHours => 'Limit to a schedule';
+
+  @override
+  String get settingsLimitHoursSubtitle => 'Only remind between these hours';
 
   @override
   String get settingsStart => 'Start';

@@ -56,7 +56,8 @@
   "@settingsFor": {"placeholders": {"minutes": {"type": "int"}}},
   "settingsMicroBreak": "20-20-20 micro break",
   "settingsMicroSubtitle": "Every 20 min, look 6 m away for 20 s",
-  "settingsActiveHours": "Active hours",
+  "settingsLimitHours": "Limit to a schedule",
+  "settingsLimitHoursSubtitle": "Only remind between these hours",
   "settingsStart": "Start",
   "settingsEnd": "End"
 }

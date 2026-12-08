@@ -39,6 +39,7 @@ class BreakRepository {
             microDurationSeconds: s.microBreak.duration.inSeconds,
             activeHoursStartMinutes: s.activeHours.start.minutesSinceMidnight,
             activeHoursEndMinutes: s.activeHours.end.minutesSinceMidnight,
+            activeHoursEnabled: Value(s.activeHours.enabled),
             snoozeSeconds: s.snoozeDuration.inSeconds,
             maxConsecutiveSnoozes: s.maxConsecutiveSnoozes,
             microSkipMarginSeconds: s.microSkipMargin.inSeconds,
@@ -126,6 +127,7 @@ class BreakRepository {
       activeHours: ActiveHours(
         start: dayTime(r.activeHoursStartMinutes),
         end: dayTime(r.activeHoursEndMinutes),
+        enabled: r.activeHoursEnabled,
       ),
       snoozeDuration: Duration(seconds: r.snoozeSeconds),
       maxConsecutiveSnoozes: r.maxConsecutiveSnoozes,

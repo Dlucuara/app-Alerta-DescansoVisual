@@ -108,6 +108,20 @@ class $SettingsTableTable extends SettingsTable
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _activeHoursEnabledMeta =
+      const VerificationMeta('activeHoursEnabled');
+  @override
+  late final GeneratedColumn<bool> activeHoursEnabled = GeneratedColumn<bool>(
+    'active_hours_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active_hours_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _snoozeSecondsMeta = const VerificationMeta(
     'snoozeSeconds',
   );
@@ -150,6 +164,7 @@ class $SettingsTableTable extends SettingsTable
     microDurationSeconds,
     activeHoursStartMinutes,
     activeHoursEndMinutes,
+    activeHoursEnabled,
     snoozeSeconds,
     maxConsecutiveSnoozes,
     microSkipMarginSeconds,
@@ -257,6 +272,15 @@ class $SettingsTableTable extends SettingsTable
     } else if (isInserting) {
       context.missing(_activeHoursEndMinutesMeta);
     }
+    if (data.containsKey('active_hours_enabled')) {
+      context.handle(
+        _activeHoursEnabledMeta,
+        activeHoursEnabled.isAcceptableOrUnknown(
+          data['active_hours_enabled']!,
+          _activeHoursEnabledMeta,
+        ),
+      );
+    }
     if (data.containsKey('snooze_seconds')) {
       context.handle(
         _snoozeSecondsMeta,
@@ -335,6 +359,10 @@ class $SettingsTableTable extends SettingsTable
         DriftSqlType.int,
         data['${effectivePrefix}active_hours_end_minutes'],
       )!,
+      activeHoursEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active_hours_enabled'],
+      )!,
       snoozeSeconds: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}snooze_seconds'],
@@ -366,6 +394,9 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
   final int microDurationSeconds;
   final int activeHoursStartMinutes;
   final int activeHoursEndMinutes;
+
+  /// Added in schema 2; off (remind at any time) for existing installs.
+  final bool activeHoursEnabled;
   final int snoozeSeconds;
   final int maxConsecutiveSnoozes;
   final int microSkipMarginSeconds;
@@ -379,6 +410,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     required this.microDurationSeconds,
     required this.activeHoursStartMinutes,
     required this.activeHoursEndMinutes,
+    required this.activeHoursEnabled,
     required this.snoozeSeconds,
     required this.maxConsecutiveSnoozes,
     required this.microSkipMarginSeconds,
@@ -395,6 +427,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     map['micro_duration_seconds'] = Variable<int>(microDurationSeconds);
     map['active_hours_start_minutes'] = Variable<int>(activeHoursStartMinutes);
     map['active_hours_end_minutes'] = Variable<int>(activeHoursEndMinutes);
+    map['active_hours_enabled'] = Variable<bool>(activeHoursEnabled);
     map['snooze_seconds'] = Variable<int>(snoozeSeconds);
     map['max_consecutive_snoozes'] = Variable<int>(maxConsecutiveSnoozes);
     map['micro_skip_margin_seconds'] = Variable<int>(microSkipMarginSeconds);
@@ -412,6 +445,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       microDurationSeconds: Value(microDurationSeconds),
       activeHoursStartMinutes: Value(activeHoursStartMinutes),
       activeHoursEndMinutes: Value(activeHoursEndMinutes),
+      activeHoursEnabled: Value(activeHoursEnabled),
       snoozeSeconds: Value(snoozeSeconds),
       maxConsecutiveSnoozes: Value(maxConsecutiveSnoozes),
       microSkipMarginSeconds: Value(microSkipMarginSeconds),
@@ -445,6 +479,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       activeHoursEndMinutes: serializer.fromJson<int>(
         json['activeHoursEndMinutes'],
       ),
+      activeHoursEnabled: serializer.fromJson<bool>(json['activeHoursEnabled']),
       snoozeSeconds: serializer.fromJson<int>(json['snoozeSeconds']),
       maxConsecutiveSnoozes: serializer.fromJson<int>(
         json['maxConsecutiveSnoozes'],
@@ -469,6 +504,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
         activeHoursStartMinutes,
       ),
       'activeHoursEndMinutes': serializer.toJson<int>(activeHoursEndMinutes),
+      'activeHoursEnabled': serializer.toJson<bool>(activeHoursEnabled),
       'snoozeSeconds': serializer.toJson<int>(snoozeSeconds),
       'maxConsecutiveSnoozes': serializer.toJson<int>(maxConsecutiveSnoozes),
       'microSkipMarginSeconds': serializer.toJson<int>(microSkipMarginSeconds),
@@ -485,6 +521,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     int? microDurationSeconds,
     int? activeHoursStartMinutes,
     int? activeHoursEndMinutes,
+    bool? activeHoursEnabled,
     int? snoozeSeconds,
     int? maxConsecutiveSnoozes,
     int? microSkipMarginSeconds,
@@ -499,6 +536,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     activeHoursStartMinutes:
         activeHoursStartMinutes ?? this.activeHoursStartMinutes,
     activeHoursEndMinutes: activeHoursEndMinutes ?? this.activeHoursEndMinutes,
+    activeHoursEnabled: activeHoursEnabled ?? this.activeHoursEnabled,
     snoozeSeconds: snoozeSeconds ?? this.snoozeSeconds,
     maxConsecutiveSnoozes: maxConsecutiveSnoozes ?? this.maxConsecutiveSnoozes,
     microSkipMarginSeconds:
@@ -531,6 +569,9 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       activeHoursEndMinutes: data.activeHoursEndMinutes.present
           ? data.activeHoursEndMinutes.value
           : this.activeHoursEndMinutes,
+      activeHoursEnabled: data.activeHoursEnabled.present
+          ? data.activeHoursEnabled.value
+          : this.activeHoursEnabled,
       snoozeSeconds: data.snoozeSeconds.present
           ? data.snoozeSeconds.value
           : this.snoozeSeconds,
@@ -555,6 +596,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           ..write('microDurationSeconds: $microDurationSeconds, ')
           ..write('activeHoursStartMinutes: $activeHoursStartMinutes, ')
           ..write('activeHoursEndMinutes: $activeHoursEndMinutes, ')
+          ..write('activeHoursEnabled: $activeHoursEnabled, ')
           ..write('snoozeSeconds: $snoozeSeconds, ')
           ..write('maxConsecutiveSnoozes: $maxConsecutiveSnoozes, ')
           ..write('microSkipMarginSeconds: $microSkipMarginSeconds')
@@ -573,6 +615,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     microDurationSeconds,
     activeHoursStartMinutes,
     activeHoursEndMinutes,
+    activeHoursEnabled,
     snoozeSeconds,
     maxConsecutiveSnoozes,
     microSkipMarginSeconds,
@@ -590,6 +633,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           other.microDurationSeconds == this.microDurationSeconds &&
           other.activeHoursStartMinutes == this.activeHoursStartMinutes &&
           other.activeHoursEndMinutes == this.activeHoursEndMinutes &&
+          other.activeHoursEnabled == this.activeHoursEnabled &&
           other.snoozeSeconds == this.snoozeSeconds &&
           other.maxConsecutiveSnoozes == this.maxConsecutiveSnoozes &&
           other.microSkipMarginSeconds == this.microSkipMarginSeconds);
@@ -605,6 +649,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
   final Value<int> microDurationSeconds;
   final Value<int> activeHoursStartMinutes;
   final Value<int> activeHoursEndMinutes;
+  final Value<bool> activeHoursEnabled;
   final Value<int> snoozeSeconds;
   final Value<int> maxConsecutiveSnoozes;
   final Value<int> microSkipMarginSeconds;
@@ -618,6 +663,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
     this.microDurationSeconds = const Value.absent(),
     this.activeHoursStartMinutes = const Value.absent(),
     this.activeHoursEndMinutes = const Value.absent(),
+    this.activeHoursEnabled = const Value.absent(),
     this.snoozeSeconds = const Value.absent(),
     this.maxConsecutiveSnoozes = const Value.absent(),
     this.microSkipMarginSeconds = const Value.absent(),
@@ -632,6 +678,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
     required int microDurationSeconds,
     required int activeHoursStartMinutes,
     required int activeHoursEndMinutes,
+    this.activeHoursEnabled = const Value.absent(),
     required int snoozeSeconds,
     required int maxConsecutiveSnoozes,
     required int microSkipMarginSeconds,
@@ -656,6 +703,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
     Expression<int>? microDurationSeconds,
     Expression<int>? activeHoursStartMinutes,
     Expression<int>? activeHoursEndMinutes,
+    Expression<bool>? activeHoursEnabled,
     Expression<int>? snoozeSeconds,
     Expression<int>? maxConsecutiveSnoozes,
     Expression<int>? microSkipMarginSeconds,
@@ -676,6 +724,8 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
         'active_hours_start_minutes': activeHoursStartMinutes,
       if (activeHoursEndMinutes != null)
         'active_hours_end_minutes': activeHoursEndMinutes,
+      if (activeHoursEnabled != null)
+        'active_hours_enabled': activeHoursEnabled,
       if (snoozeSeconds != null) 'snooze_seconds': snoozeSeconds,
       if (maxConsecutiveSnoozes != null)
         'max_consecutive_snoozes': maxConsecutiveSnoozes,
@@ -694,6 +744,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
     Value<int>? microDurationSeconds,
     Value<int>? activeHoursStartMinutes,
     Value<int>? activeHoursEndMinutes,
+    Value<bool>? activeHoursEnabled,
     Value<int>? snoozeSeconds,
     Value<int>? maxConsecutiveSnoozes,
     Value<int>? microSkipMarginSeconds,
@@ -712,6 +763,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
           activeHoursStartMinutes ?? this.activeHoursStartMinutes,
       activeHoursEndMinutes:
           activeHoursEndMinutes ?? this.activeHoursEndMinutes,
+      activeHoursEnabled: activeHoursEnabled ?? this.activeHoursEnabled,
       snoozeSeconds: snoozeSeconds ?? this.snoozeSeconds,
       maxConsecutiveSnoozes:
           maxConsecutiveSnoozes ?? this.maxConsecutiveSnoozes,
@@ -758,6 +810,9 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
         activeHoursEndMinutes.value,
       );
     }
+    if (activeHoursEnabled.present) {
+      map['active_hours_enabled'] = Variable<bool>(activeHoursEnabled.value);
+    }
     if (snoozeSeconds.present) {
       map['snooze_seconds'] = Variable<int>(snoozeSeconds.value);
     }
@@ -786,6 +841,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
           ..write('microDurationSeconds: $microDurationSeconds, ')
           ..write('activeHoursStartMinutes: $activeHoursStartMinutes, ')
           ..write('activeHoursEndMinutes: $activeHoursEndMinutes, ')
+          ..write('activeHoursEnabled: $activeHoursEnabled, ')
           ..write('snoozeSeconds: $snoozeSeconds, ')
           ..write('maxConsecutiveSnoozes: $maxConsecutiveSnoozes, ')
           ..write('microSkipMarginSeconds: $microSkipMarginSeconds')
@@ -1689,6 +1745,7 @@ typedef $$SettingsTableTableCreateCompanionBuilder =
       required int microDurationSeconds,
       required int activeHoursStartMinutes,
       required int activeHoursEndMinutes,
+      Value<bool> activeHoursEnabled,
       required int snoozeSeconds,
       required int maxConsecutiveSnoozes,
       required int microSkipMarginSeconds,
@@ -1704,6 +1761,7 @@ typedef $$SettingsTableTableUpdateCompanionBuilder =
       Value<int> microDurationSeconds,
       Value<int> activeHoursStartMinutes,
       Value<int> activeHoursEndMinutes,
+      Value<bool> activeHoursEnabled,
       Value<int> snoozeSeconds,
       Value<int> maxConsecutiveSnoozes,
       Value<int> microSkipMarginSeconds,
@@ -1760,6 +1818,11 @@ class $$SettingsTableTableFilterComposer
 
   ColumnFilters<int> get activeHoursEndMinutes => $composableBuilder(
     column: $table.activeHoursEndMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get activeHoursEnabled => $composableBuilder(
+    column: $table.activeHoursEnabled,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1833,6 +1896,11 @@ class $$SettingsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get activeHoursEnabled => $composableBuilder(
+    column: $table.activeHoursEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get snoozeSeconds => $composableBuilder(
     column: $table.snoozeSeconds,
     builder: (column) => ColumnOrderings(column),
@@ -1901,6 +1969,11 @@ class $$SettingsTableTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get activeHoursEnabled => $composableBuilder(
+    column: $table.activeHoursEnabled,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<int> get snoozeSeconds => $composableBuilder(
     column: $table.snoozeSeconds,
     builder: (column) => column,
@@ -1957,6 +2030,7 @@ class $$SettingsTableTableTableManager
                 Value<int> microDurationSeconds = const Value.absent(),
                 Value<int> activeHoursStartMinutes = const Value.absent(),
                 Value<int> activeHoursEndMinutes = const Value.absent(),
+                Value<bool> activeHoursEnabled = const Value.absent(),
                 Value<int> snoozeSeconds = const Value.absent(),
                 Value<int> maxConsecutiveSnoozes = const Value.absent(),
                 Value<int> microSkipMarginSeconds = const Value.absent(),
@@ -1970,6 +2044,7 @@ class $$SettingsTableTableTableManager
                 microDurationSeconds: microDurationSeconds,
                 activeHoursStartMinutes: activeHoursStartMinutes,
                 activeHoursEndMinutes: activeHoursEndMinutes,
+                activeHoursEnabled: activeHoursEnabled,
                 snoozeSeconds: snoozeSeconds,
                 maxConsecutiveSnoozes: maxConsecutiveSnoozes,
                 microSkipMarginSeconds: microSkipMarginSeconds,
@@ -1985,6 +2060,7 @@ class $$SettingsTableTableTableManager
                 required int microDurationSeconds,
                 required int activeHoursStartMinutes,
                 required int activeHoursEndMinutes,
+                Value<bool> activeHoursEnabled = const Value.absent(),
                 required int snoozeSeconds,
                 required int maxConsecutiveSnoozes,
                 required int microSkipMarginSeconds,
@@ -1998,6 +2074,7 @@ class $$SettingsTableTableTableManager
                 microDurationSeconds: microDurationSeconds,
                 activeHoursStartMinutes: activeHoursStartMinutes,
                 activeHoursEndMinutes: activeHoursEndMinutes,
+                activeHoursEnabled: activeHoursEnabled,
                 snoozeSeconds: snoozeSeconds,
                 maxConsecutiveSnoozes: maxConsecutiveSnoozes,
                 microSkipMarginSeconds: microSkipMarginSeconds,

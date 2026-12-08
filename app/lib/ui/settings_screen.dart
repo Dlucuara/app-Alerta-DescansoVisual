@@ -33,8 +33,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     _save(
       s.copyWith(
         activeHours: start
-            ? ActiveHours(start: time, end: s.activeHours.end)
-            : ActiveHours(start: s.activeHours.start, end: time),
+            ? s.activeHours.copyWith(start: time)
+            : s.activeHours.copyWith(end: time),
       ),
     );
   }
@@ -46,7 +46,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (saved == null) return const Center(child: CircularProgressIndicator());
     final s = _draft ?? saved;
     final active = s.activeBreak;
-    final theme = Theme.of(context);
+    final hours = s.activeHours;
 
     return ListView(
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -106,21 +106,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               _save(s.copyWith(microBreak: s.microBreak.copyWith(enabled: v))),
         ),
         const Divider(),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: Text(
-            l10n.settingsActiveHours,
-            style: theme.textTheme.titleSmall,
-          ),
+        SwitchListTile(
+          title: Text(l10n.settingsLimitHours),
+          subtitle: Text(l10n.settingsLimitHoursSubtitle),
+          value: hours.enabled,
+          onChanged: (v) =>
+              _save(s.copyWith(activeHours: hours.copyWith(enabled: v))),
         ),
         ListTile(
+          enabled: hours.enabled,
           title: Text(l10n.settingsStart),
-          trailing: Text(s.activeHours.start.toString()),
+          trailing: Text(hours.start.toString()),
           onTap: () => _pickTime(s, start: true),
         ),
         ListTile(
+          enabled: hours.enabled,
           title: Text(l10n.settingsEnd),
-          trailing: Text(s.activeHours.end.toString()),
+          trailing: Text(hours.end.toString()),
           onTap: () => _pickTime(s, start: false),
         ),
       ],
