@@ -70,6 +70,11 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
     case WM_FONTCHANGE:
       flutter_controller_->engine()->ReloadSystemFonts();
       break;
+    case WM_CLOSE:
+      // The close button (and Alt+F4) hides the window; the app keeps
+      // running in the tray. "Quit" in the tray menu ends the process.
+      ::ShowWindow(hwnd, SW_HIDE);
+      return 0;
   }
 
   return Win32Window::MessageHandler(hwnd, message, wparam, lparam);

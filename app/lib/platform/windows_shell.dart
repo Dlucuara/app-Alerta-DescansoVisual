@@ -1,5 +1,4 @@
-import 'dart:async';
-import 'dart:io';
+﻿import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -11,7 +10,8 @@ import 'desktop_shell.dart';
 
 /// Windows integration (RF-03, RF-08): tray icon with remaining time and a
 /// menu, Windows notifications, bringing the window to the front for a break,
-/// and starting with Windows (hidden, with `--hidden`).
+/// and starting with Windows (hidden, with `--hidden`). The close button
+/// hides the window to the tray; "Quit" in the tray menu ends the app.
 class WindowsShell implements DesktopShell {
   WindowsShell();
 
@@ -82,10 +82,9 @@ class WindowsShell implements DesktopShell {
     _trayIcon = icon;
     _buildMenu(paused: false);
 
-    // Remove the tray icon when the window closes (the app then exits).
-    _window?.addListener((event) {
-      if (event is win.WindowClosedEvent) unawaited(dispose());
-    });
+    // The close button hides the window to the tray: the native runner
+    // handles WM_CLOSE (windows/runner/flutter_window.cpp). Only "Quit" in
+    // the tray menu ends the app.
   }
 
   void _buildMenu({required bool paused}) {
@@ -162,12 +161,18 @@ class WindowsShell implements DesktopShell {
       ),
     );
     showWindow();
-    _window?.isAlwaysOnTop = true;
+    // While the break lasts the close button is disabled, so a break cannot
+    // be dodged by hiding the window without skipping it.
+    _window
+      ?..isAlwaysOnTop = true
+      ..isClosable = false;
   }
 
   @override
   Future<void> breakEnded() async {
-    _window?.isAlwaysOnTop = false;
+    _window
+      ?..isAlwaysOnTop = false
+      ..isClosable = true;
     await _notifications.cancel(id: _breakNotificationId);
   }
 
@@ -189,9 +194,11 @@ class WindowsShell implements DesktopShell {
     }
   }
 
+  /// Ends the app. Closing the window would only hide it (see WM_CLOSE in
+  /// the runner), so the process exits after removing the tray icon.
   Future<void> _quit() async {
     await dispose();
-    _window?.close();
+    exit(0);
   }
 
   @override
