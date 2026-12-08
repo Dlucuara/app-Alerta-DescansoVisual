@@ -1,0 +1,10 @@
+/// Pure Dart core: models and break scheduler. Must not import Flutter.
+library;
+
+export 'models/active_hours.dart';
+export 'models/break_event.dart';
+export 'models/break_kind.dart';
+export 'models/break_rule.dart';
+export 'models/break_settings.dart';
+export 'scheduler/break_scheduler.dart';
+export 'scheduler/scheduler_state.dart';

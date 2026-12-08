@@ -10,3 +10,4 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - CI workflow skeleton.
 - Flutter project in `app/` for Windows and Android (package id `com.dlucuara.descansovisual`), with `flutter_lints` and Riverpod.
 - ADR 0004 (Riverpod for state management).
+- Pure Dart core: break models and `BreakScheduler` (active break, optional 20-20-20, snooze, pause, active hours) with unit tests.

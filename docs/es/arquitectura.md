@@ -33,6 +33,16 @@ flowchart TB
 | Datos | `app/lib/data/` | Repositorio y base local (p. ej. SQLite con Drift) |
 | Plataforma | `app/lib/platform/` | Notificaciones/alarmas en Android, bandeja e inicio automático en Windows |
 
+## Reglas del planificador
+
+`BreakScheduler` (`app/lib/core/scheduler/`) es puro: recibe la hora actual y un `SchedulerState` y devuelve el próximo descanso.
+
+- Los intervalos se cuentan desde el final del último descanso (hecho, saltado o interrumpido), o desde el inicio del horario activo, lo que sea más tarde.
+- Un descanso atrasado (por ejemplo, si la app estaba cerrada) se lanza de inmediato; uno que caería después del horario activo pasa al día siguiente.
+- Una pausa activa también reinicia el conteo del 20-20-20. El micro descanso no se muestra si falta menos de 5 min para una pausa activa.
+- Posponer: 5 min, máximo 2 veces seguidas. Si al posponer se sale del horario activo, el aviso espera al día siguiente.
+- Pausar: el conteo vuelve a empezar cuando termina una pausa con tiempo o cuando se reactivan los avisos.
+
 ## Cómo se disparan los avisos
 
 - **Android:** el planificador calcula los próximos avisos del día y los entrega al sistema con `flutter_local_notifications` (`zonedSchedule`), así suenan aunque la app esté cerrada. Requiere permiso de alarmas exactas en Android 13+.

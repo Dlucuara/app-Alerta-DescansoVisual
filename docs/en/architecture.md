@@ -33,6 +33,16 @@ flowchart TB
 | Data | `app/lib/data/` | Repository and local database (e.g. SQLite with Drift) |
 | Platform | `app/lib/platform/` | Android notifications/alarms, Windows tray and autostart |
 
+## Scheduler rules
+
+`BreakScheduler` (`app/lib/core/scheduler/`) is pure: it gets the current time and a `SchedulerState` and returns the next break.
+
+- Intervals count from the end of the last break (completed, skipped or interrupted), or from the start of active hours, whichever is later.
+- An overdue break (for example after the app was closed) fires right away; a break that would fall after active hours moves to the next day.
+- An active break also restarts the 20-20-20 count. A micro break is not shown if an active break is due within 5 minutes.
+- Snooze: 5 min, at most 2 times in a row. A snooze that lands after active hours waits for the next day.
+- Pause: counting restarts when a timed pause ends or when reminders are resumed.
+
 ## How reminders fire
 
 - **Android:** the scheduler computes the day's upcoming reminders and hands them to the OS via `flutter_local_notifications` (`zonedSchedule`), so they fire with the app closed. Needs the exact-alarm permission on Android 13+.

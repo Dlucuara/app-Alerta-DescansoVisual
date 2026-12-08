@@ -6,7 +6,7 @@ Eye-break reminder app for Windows and Android (phone + tablet), built with Flut
 
 - **David makes every design and implementation decision.** Propose options with trade-offs and a recommendation, then ask before choosing a package, architecture change, UI design, data model or new dependency.
 - Small, focused changes; explain what you changed and why.
-- Never push to `main` directly unless David asks; work on a branch and open a PR.
+- Git flow (David works alone, no PRs): work on a branch, run `flutter analyze` + `flutter test` locally, and merge into `main` locally only when David asks. Push only when David asks.
 
 ## Stack
 
@@ -36,7 +36,7 @@ flutter test
 flutter run -d windows   # or an Android device id
 ```
 
-CI (`.github/workflows/ci.yml`) runs analyze + test on every PR once `app/pubspec.yaml` exists.
+CI (`.github/workflows/ci.yml`) runs analyze + test on every push to `main` (and on PRs).
 
 ## Product rules
 
