@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
@@ -66,9 +68,24 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   /// Opens the on-device database file.
-  factory AppDatabase.open() =>
-      AppDatabase(driftDatabase(name: 'descanso_visual'));
+  ///
+  /// On Windows it lives in `%APPDATA%\DescansoVisual`, not in Documents
+  /// (often synced by OneDrive, which can corrupt an open SQLite file). On
+  /// Android the default location is already private to the app.
+  factory AppDatabase.open() => AppDatabase(
+    driftDatabase(
+      name: 'descanso_visual',
+      native: Platform.isWindows
+          ? const DriftNativeOptions(databaseDirectory: _windowsDataDir)
+          : null,
+    ),
+  );
 
   @override
   int get schemaVersion => 1;
+}
+
+Future<Directory> _windowsDataDir() async {
+  final dir = Directory('${Platform.environment['APPDATA']}\\DescansoVisual');
+  return dir.create(recursive: true);
 }
