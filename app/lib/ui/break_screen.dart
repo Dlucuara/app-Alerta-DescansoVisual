@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/core.dart';
 import '../l10n/app_localizations.dart';
 import 'break_controller.dart';
-import 'format.dart';
+import 'break_timer.dart';
 import 'providers.dart';
 import 'theme.dart';
 
@@ -98,9 +98,8 @@ class _BreakScreenState extends ConsumerState<BreakScreen> {
         : l10n.breakMicroTitle;
 
     // Always dark and calm, tinted with the user's accent color.
-    final accent =
-        ref.watch(appearanceProvider).value?.accent ?? AccentColor.teal;
-    final theme = buildTheme(accent, Brightness.dark);
+    final look = ref.watch(appearanceProvider).value ?? const Appearance();
+    final theme = buildTheme(look.accent, Brightness.dark);
 
     return PopScope(
       canPop: false,
@@ -121,39 +120,13 @@ class _BreakScreenState extends ConsumerState<BreakScreen> {
                       // Big enough to read from a step back; shrinks on
                       // narrow phones.
                       constraints: const BoxConstraints(
-                        maxWidth: 300,
+                        maxWidth: 340,
                         maxHeight: 300,
                       ),
-                      child: AspectRatio(
-                        aspectRatio: 1,
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            CircularProgressIndicator(
-                              value: progress.toDouble(),
-                              strokeWidth: 12,
-                              backgroundColor:
-                                  theme.colorScheme.surfaceContainerHighest,
-                            ),
-                            Center(
-                              child: Padding(
-                                padding: const EdgeInsets.all(32),
-                                child: FittedBox(
-                                  child: Text(
-                                    formatCountdown(remaining),
-                                    style: theme.textTheme.displayLarge
-                                        ?.copyWith(
-                                          fontSize: 64,
-                                          fontFeatures: const [
-                                            FontFeature.tabularFigures(),
-                                          ],
-                                        ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                      child: BreakTimer(
+                        style: look.timerStyle,
+                        remaining: remaining,
+                        progress: progress.toDouble(),
                       ),
                     ),
                     const SizedBox(height: 32),

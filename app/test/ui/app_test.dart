@@ -157,6 +157,39 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('the timer style is saved and used by the break screen', (
+    tester,
+  ) async {
+    repo.schedulerState = SchedulerState(
+      lastActiveBreakAt: DateTime(2026, 12, 7, 8),
+    );
+    clock.now = DateTime(2026, 12, 7, 8, 50);
+    await pumpApp(tester, repo: repo, clock: clock);
+    await tester.tap(find.text('Ajustes'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+
+    await tester.scrollUntilVisible(find.text('Retro'), 200);
+    await tester.tap(find.text('Retro'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(repo.appearance.timerStyle, TimerStyle.retro);
+
+    clock.now = DateTime(2026, 12, 7, 8, 59, 58);
+    await advance(tester, clock, const Duration(seconds: 3));
+    expect(find.text('Pausa activa'), findsOneWidget);
+    // Lit digits over the unlit "88:88", in the 7-segment font.
+    expect(find.text('88:88'), findsOneWidget);
+    final lit = find.byWidgetPredicate(
+      (w) =>
+          w is Text &&
+          w.style?.fontFamily == 'DSEG7Classic' &&
+          RegExp(r'^0[45]:[0-5][0-9]$').hasMatch(w.data ?? ''),
+    );
+    expect(lit, findsOneWidget);
+    await tester.tap(find.text('Saltar'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await unmount(tester);
+  });
+
   testWidgets('history lists the events of the day', (tester) async {
     repo.events.addAll([
       BreakEvent(

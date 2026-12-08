@@ -60,8 +60,8 @@ class SchedulerStateTable extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// Look of the app (light/dark, accent color): a single row with id 1.
-/// Added in schema 3.
+/// Look of the app (light/dark, accent color, timer style): a single row
+/// with id 1. Added in schema 3; `timer_style` added in schema 6.
 @DataClassName('AppearanceRow')
 class AppearanceTable extends Table {
   @override
@@ -70,6 +70,8 @@ class AppearanceTable extends Table {
   IntColumn get id => integer().check(_isSingleRow)();
   BoolColumn get darkMode => boolean()();
   TextColumn get accent => textEnum<AccentColor>()();
+  TextColumn get timerStyle =>
+      textEnum<TimerStyle>().withDefault(Constant(TimerStyle.classic.name))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -125,7 +127,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -141,6 +143,10 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 5) {
         await m.createTable(desktopSettingsTable);
+      }
+      // Before schema 3 the table is created above with the new column.
+      if (from >= 3 && from < 6) {
+        await m.addColumn(appearanceTable, appearanceTable.timerStyle);
       }
     },
   );

@@ -44,8 +44,12 @@ class WindowsShell implements DesktopShell {
     if (kDebugMode) debugPrint('[WindowsShell] $message');
   }
 
+  /// Only release builds start with Windows. A development build left in
+  /// the Run key would start hidden at every sign-in and lock its own .exe,
+  /// so `flutter run` could neither rebuild it nor open a new window (the
+  /// single-instance check hands over to the old one).
   @override
-  bool get supportsStartWithSystem => true;
+  bool get supportsStartWithSystem => kReleaseMode;
 
   @override
   Future<void> start(DesktopActions actions, DesktopTexts texts) async {
@@ -54,6 +58,7 @@ class WindowsShell implements DesktopShell {
     // Resolve the window now, while it is still the active one (also when
     // started hidden).
     _log('window found at start: ${_window != null}');
+    if (!kReleaseMode) await _removeDevelopmentAutostart();
 
     await _notifications.initialize(
       settings: const InitializationSettings(
@@ -181,7 +186,7 @@ class WindowsShell implements DesktopShell {
 
   @override
   Future<void> setStartWithSystem(bool enabled) async {
-    if (!LaunchAtLogin.isSupported()) return;
+    if (!kReleaseMode || !LaunchAtLogin.isSupported()) return;
     final login = LaunchAtLogin.createWithIdAndDisplayName(
       _appUserModelId,
       _appName,
@@ -194,6 +199,35 @@ class WindowsShell implements DesktopShell {
       enabled ? login.enable() : login.disable();
     } finally {
       login.dispose();
+    }
+  }
+
+  /// Removes the "start with Windows" entry if it points to this development
+  /// build. An entry for another .exe (an installed release) is left alone.
+  Future<void> _removeDevelopmentAutostart() async {
+    try {
+      final query = await Process.run('reg', [
+        'query',
+        r'HKCU\Software\Microsoft\Windows\CurrentVersion\Run',
+        '/v',
+        _appUserModelId,
+      ]);
+      if (query.exitCode != 0) return; // No entry.
+      final entry = '${query.stdout}'.toLowerCase();
+      if (!entry.contains(Platform.resolvedExecutable.toLowerCase())) return;
+      final login = LaunchAtLogin.createWithIdAndDisplayName(
+        _appUserModelId,
+        _appName,
+      );
+      if (login == null) return;
+      try {
+        login.disable();
+      } finally {
+        login.dispose();
+      }
+      _log('removed the start-with-Windows entry of this development build');
+    } on ProcessException catch (e) {
+      _log('could not check the start-with-Windows entry: $e');
     }
   }
 

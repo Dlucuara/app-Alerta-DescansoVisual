@@ -72,5 +72,10 @@
   "colorYellow": "Amarillo",
   "colorGreen": "Verde",
   "settingsStart": "Inicio",
-  "settingsEnd": "Fin"
+  "settingsEnd": "Fin",
+  "settingsTimerStyle": "Estilo del temporizador",
+  "timerStyleClassic": "Clásico",
+  "timerStyleRetro": "Retro",
+  "timerStyleAnalog": "Analógico",
+  "timerStyleMinimal": "Minimalista"
 }

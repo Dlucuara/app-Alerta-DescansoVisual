@@ -496,6 +496,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'End'**
   String get settingsEnd;
+
+  /// No description provided for @settingsTimerStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Break timer style'**
+  String get settingsTimerStyle;
+
+  /// No description provided for @timerStyleClassic.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get timerStyleClassic;
+
+  /// No description provided for @timerStyleRetro.
+  ///
+  /// In en, this message translates to:
+  /// **'Retro'**
+  String get timerStyleRetro;
+
+  /// No description provided for @timerStyleAnalog.
+  ///
+  /// In en, this message translates to:
+  /// **'Analog'**
+  String get timerStyleAnalog;
+
+  /// No description provided for @timerStyleMinimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimal'**
+  String get timerStyleMinimal;
 }
 
 class _AppLocalizationsDelegate
