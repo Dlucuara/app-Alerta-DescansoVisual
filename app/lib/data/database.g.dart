@@ -108,6 +108,20 @@ class $SettingsTableTable extends SettingsTable
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _activeHoursEnabledMeta =
+      const VerificationMeta('activeHoursEnabled');
+  @override
+  late final GeneratedColumn<bool> activeHoursEnabled = GeneratedColumn<bool>(
+    'active_hours_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active_hours_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _snoozeSecondsMeta = const VerificationMeta(
     'snoozeSeconds',
   );
@@ -150,6 +164,7 @@ class $SettingsTableTable extends SettingsTable
     microDurationSeconds,
     activeHoursStartMinutes,
     activeHoursEndMinutes,
+    activeHoursEnabled,
     snoozeSeconds,
     maxConsecutiveSnoozes,
     microSkipMarginSeconds,
@@ -257,6 +272,15 @@ class $SettingsTableTable extends SettingsTable
     } else if (isInserting) {
       context.missing(_activeHoursEndMinutesMeta);
     }
+    if (data.containsKey('active_hours_enabled')) {
+      context.handle(
+        _activeHoursEnabledMeta,
+        activeHoursEnabled.isAcceptableOrUnknown(
+          data['active_hours_enabled']!,
+          _activeHoursEnabledMeta,
+        ),
+      );
+    }
     if (data.containsKey('snooze_seconds')) {
       context.handle(
         _snoozeSecondsMeta,
@@ -335,6 +359,10 @@ class $SettingsTableTable extends SettingsTable
         DriftSqlType.int,
         data['${effectivePrefix}active_hours_end_minutes'],
       )!,
+      activeHoursEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active_hours_enabled'],
+      )!,
       snoozeSeconds: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}snooze_seconds'],
@@ -366,6 +394,9 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
   final int microDurationSeconds;
   final int activeHoursStartMinutes;
   final int activeHoursEndMinutes;
+
+  /// Added in schema 2; off (remind at any time) for existing installs.
+  final bool activeHoursEnabled;
   final int snoozeSeconds;
   final int maxConsecutiveSnoozes;
   final int microSkipMarginSeconds;
@@ -379,6 +410,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     required this.microDurationSeconds,
     required this.activeHoursStartMinutes,
     required this.activeHoursEndMinutes,
+    required this.activeHoursEnabled,
     required this.snoozeSeconds,
     required this.maxConsecutiveSnoozes,
     required this.microSkipMarginSeconds,
@@ -395,6 +427,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     map['micro_duration_seconds'] = Variable<int>(microDurationSeconds);
     map['active_hours_start_minutes'] = Variable<int>(activeHoursStartMinutes);
     map['active_hours_end_minutes'] = Variable<int>(activeHoursEndMinutes);
+    map['active_hours_enabled'] = Variable<bool>(activeHoursEnabled);
     map['snooze_seconds'] = Variable<int>(snoozeSeconds);
     map['max_consecutive_snoozes'] = Variable<int>(maxConsecutiveSnoozes);
     map['micro_skip_margin_seconds'] = Variable<int>(microSkipMarginSeconds);
@@ -412,6 +445,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       microDurationSeconds: Value(microDurationSeconds),
       activeHoursStartMinutes: Value(activeHoursStartMinutes),
       activeHoursEndMinutes: Value(activeHoursEndMinutes),
+      activeHoursEnabled: Value(activeHoursEnabled),
       snoozeSeconds: Value(snoozeSeconds),
       maxConsecutiveSnoozes: Value(maxConsecutiveSnoozes),
       microSkipMarginSeconds: Value(microSkipMarginSeconds),
@@ -445,6 +479,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       activeHoursEndMinutes: serializer.fromJson<int>(
         json['activeHoursEndMinutes'],
       ),
+      activeHoursEnabled: serializer.fromJson<bool>(json['activeHoursEnabled']),
       snoozeSeconds: serializer.fromJson<int>(json['snoozeSeconds']),
       maxConsecutiveSnoozes: serializer.fromJson<int>(
         json['maxConsecutiveSnoozes'],
@@ -469,6 +504,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
         activeHoursStartMinutes,
       ),
       'activeHoursEndMinutes': serializer.toJson<int>(activeHoursEndMinutes),
+      'activeHoursEnabled': serializer.toJson<bool>(activeHoursEnabled),
       'snoozeSeconds': serializer.toJson<int>(snoozeSeconds),
       'maxConsecutiveSnoozes': serializer.toJson<int>(maxConsecutiveSnoozes),
       'microSkipMarginSeconds': serializer.toJson<int>(microSkipMarginSeconds),
@@ -485,6 +521,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     int? microDurationSeconds,
     int? activeHoursStartMinutes,
     int? activeHoursEndMinutes,
+    bool? activeHoursEnabled,
     int? snoozeSeconds,
     int? maxConsecutiveSnoozes,
     int? microSkipMarginSeconds,
@@ -499,6 +536,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     activeHoursStartMinutes:
         activeHoursStartMinutes ?? this.activeHoursStartMinutes,
     activeHoursEndMinutes: activeHoursEndMinutes ?? this.activeHoursEndMinutes,
+    activeHoursEnabled: activeHoursEnabled ?? this.activeHoursEnabled,
     snoozeSeconds: snoozeSeconds ?? this.snoozeSeconds,
     maxConsecutiveSnoozes: maxConsecutiveSnoozes ?? this.maxConsecutiveSnoozes,
     microSkipMarginSeconds:
@@ -531,6 +569,9 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       activeHoursEndMinutes: data.activeHoursEndMinutes.present
           ? data.activeHoursEndMinutes.value
           : this.activeHoursEndMinutes,
+      activeHoursEnabled: data.activeHoursEnabled.present
+          ? data.activeHoursEnabled.value
+          : this.activeHoursEnabled,
       snoozeSeconds: data.snoozeSeconds.present
           ? data.snoozeSeconds.value
           : this.snoozeSeconds,
@@ -555,6 +596,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           ..write('microDurationSeconds: $microDurationSeconds, ')
           ..write('activeHoursStartMinutes: $activeHoursStartMinutes, ')
           ..write('activeHoursEndMinutes: $activeHoursEndMinutes, ')
+          ..write('activeHoursEnabled: $activeHoursEnabled, ')
           ..write('snoozeSeconds: $snoozeSeconds, ')
           ..write('maxConsecutiveSnoozes: $maxConsecutiveSnoozes, ')
           ..write('microSkipMarginSeconds: $microSkipMarginSeconds')
@@ -573,6 +615,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     microDurationSeconds,
     activeHoursStartMinutes,
     activeHoursEndMinutes,
+    activeHoursEnabled,
     snoozeSeconds,
     maxConsecutiveSnoozes,
     microSkipMarginSeconds,
@@ -590,6 +633,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           other.microDurationSeconds == this.microDurationSeconds &&
           other.activeHoursStartMinutes == this.activeHoursStartMinutes &&
           other.activeHoursEndMinutes == this.activeHoursEndMinutes &&
+          other.activeHoursEnabled == this.activeHoursEnabled &&
           other.snoozeSeconds == this.snoozeSeconds &&
           other.maxConsecutiveSnoozes == this.maxConsecutiveSnoozes &&
           other.microSkipMarginSeconds == this.microSkipMarginSeconds);
@@ -605,6 +649,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
   final Value<int> microDurationSeconds;
   final Value<int> activeHoursStartMinutes;
   final Value<int> activeHoursEndMinutes;
+  final Value<bool> activeHoursEnabled;
   final Value<int> snoozeSeconds;
   final Value<int> maxConsecutiveSnoozes;
   final Value<int> microSkipMarginSeconds;
@@ -618,6 +663,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
     this.microDurationSeconds = const Value.absent(),
     this.activeHoursStartMinutes = const Value.absent(),
     this.activeHoursEndMinutes = const Value.absent(),
+    this.activeHoursEnabled = const Value.absent(),
     this.snoozeSeconds = const Value.absent(),
     this.maxConsecutiveSnoozes = const Value.absent(),
     this.microSkipMarginSeconds = const Value.absent(),
@@ -632,6 +678,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
     required int microDurationSeconds,
     required int activeHoursStartMinutes,
     required int activeHoursEndMinutes,
+    this.activeHoursEnabled = const Value.absent(),
     required int snoozeSeconds,
     required int maxConsecutiveSnoozes,
     required int microSkipMarginSeconds,
@@ -656,6 +703,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
     Expression<int>? microDurationSeconds,
     Expression<int>? activeHoursStartMinutes,
     Expression<int>? activeHoursEndMinutes,
+    Expression<bool>? activeHoursEnabled,
     Expression<int>? snoozeSeconds,
     Expression<int>? maxConsecutiveSnoozes,
     Expression<int>? microSkipMarginSeconds,
@@ -676,6 +724,8 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
         'active_hours_start_minutes': activeHoursStartMinutes,
       if (activeHoursEndMinutes != null)
         'active_hours_end_minutes': activeHoursEndMinutes,
+      if (activeHoursEnabled != null)
+        'active_hours_enabled': activeHoursEnabled,
       if (snoozeSeconds != null) 'snooze_seconds': snoozeSeconds,
       if (maxConsecutiveSnoozes != null)
         'max_consecutive_snoozes': maxConsecutiveSnoozes,
@@ -694,6 +744,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
     Value<int>? microDurationSeconds,
     Value<int>? activeHoursStartMinutes,
     Value<int>? activeHoursEndMinutes,
+    Value<bool>? activeHoursEnabled,
     Value<int>? snoozeSeconds,
     Value<int>? maxConsecutiveSnoozes,
     Value<int>? microSkipMarginSeconds,
@@ -712,6 +763,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
           activeHoursStartMinutes ?? this.activeHoursStartMinutes,
       activeHoursEndMinutes:
           activeHoursEndMinutes ?? this.activeHoursEndMinutes,
+      activeHoursEnabled: activeHoursEnabled ?? this.activeHoursEnabled,
       snoozeSeconds: snoozeSeconds ?? this.snoozeSeconds,
       maxConsecutiveSnoozes:
           maxConsecutiveSnoozes ?? this.maxConsecutiveSnoozes,
@@ -758,6 +810,9 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
         activeHoursEndMinutes.value,
       );
     }
+    if (activeHoursEnabled.present) {
+      map['active_hours_enabled'] = Variable<bool>(activeHoursEnabled.value);
+    }
     if (snoozeSeconds.present) {
       map['snooze_seconds'] = Variable<int>(snoozeSeconds.value);
     }
@@ -786,6 +841,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
           ..write('microDurationSeconds: $microDurationSeconds, ')
           ..write('activeHoursStartMinutes: $activeHoursStartMinutes, ')
           ..write('activeHoursEndMinutes: $activeHoursEndMinutes, ')
+          ..write('activeHoursEnabled: $activeHoursEnabled, ')
           ..write('snoozeSeconds: $snoozeSeconds, ')
           ..write('maxConsecutiveSnoozes: $maxConsecutiveSnoozes, ')
           ..write('microSkipMarginSeconds: $microSkipMarginSeconds')
@@ -866,6 +922,17 @@ class $SchedulerStateTableTable extends SchedulerStateTable
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _pausedAtMeta = const VerificationMeta(
+    'pausedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> pausedAt = GeneratedColumn<DateTime>(
+    'paused_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _pausedUntilMeta = const VerificationMeta(
     'pausedUntil',
   );
@@ -898,6 +965,7 @@ class $SchedulerStateTableTable extends SchedulerStateTable
     snoozeKind,
     snoozeUntil,
     consecutiveSnoozes,
+    pausedAt,
     pausedUntil,
     pausedIndefinitely,
   ];
@@ -954,6 +1022,12 @@ class $SchedulerStateTableTable extends SchedulerStateTable
     } else if (isInserting) {
       context.missing(_consecutiveSnoozesMeta);
     }
+    if (data.containsKey('paused_at')) {
+      context.handle(
+        _pausedAtMeta,
+        pausedAt.isAcceptableOrUnknown(data['paused_at']!, _pausedAtMeta),
+      );
+    }
     if (data.containsKey('paused_until')) {
       context.handle(
         _pausedUntilMeta,
@@ -1009,6 +1083,10 @@ class $SchedulerStateTableTable extends SchedulerStateTable
         DriftSqlType.int,
         data['${effectivePrefix}consecutive_snoozes'],
       )!,
+      pausedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}paused_at'],
+      ),
       pausedUntil: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}paused_until'],
@@ -1039,6 +1117,9 @@ class SchedulerStateRow extends DataClass
   final BreakKind? snoozeKind;
   final DateTime? snoozeUntil;
   final int consecutiveSnoozes;
+
+  /// Added in schema 4.
+  final DateTime? pausedAt;
   final DateTime? pausedUntil;
   final bool pausedIndefinitely;
   const SchedulerStateRow({
@@ -1048,6 +1129,7 @@ class SchedulerStateRow extends DataClass
     this.snoozeKind,
     this.snoozeUntil,
     required this.consecutiveSnoozes,
+    this.pausedAt,
     this.pausedUntil,
     required this.pausedIndefinitely,
   });
@@ -1070,6 +1152,9 @@ class SchedulerStateRow extends DataClass
       map['snooze_until'] = Variable<DateTime>(snoozeUntil);
     }
     map['consecutive_snoozes'] = Variable<int>(consecutiveSnoozes);
+    if (!nullToAbsent || pausedAt != null) {
+      map['paused_at'] = Variable<DateTime>(pausedAt);
+    }
     if (!nullToAbsent || pausedUntil != null) {
       map['paused_until'] = Variable<DateTime>(pausedUntil);
     }
@@ -1093,6 +1178,9 @@ class SchedulerStateRow extends DataClass
           ? const Value.absent()
           : Value(snoozeUntil),
       consecutiveSnoozes: Value(consecutiveSnoozes),
+      pausedAt: pausedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pausedAt),
       pausedUntil: pausedUntil == null && nullToAbsent
           ? const Value.absent()
           : Value(pausedUntil),
@@ -1118,6 +1206,7 @@ class SchedulerStateRow extends DataClass
       ),
       snoozeUntil: serializer.fromJson<DateTime?>(json['snoozeUntil']),
       consecutiveSnoozes: serializer.fromJson<int>(json['consecutiveSnoozes']),
+      pausedAt: serializer.fromJson<DateTime?>(json['pausedAt']),
       pausedUntil: serializer.fromJson<DateTime?>(json['pausedUntil']),
       pausedIndefinitely: serializer.fromJson<bool>(json['pausedIndefinitely']),
     );
@@ -1134,6 +1223,7 @@ class SchedulerStateRow extends DataClass
       ),
       'snoozeUntil': serializer.toJson<DateTime?>(snoozeUntil),
       'consecutiveSnoozes': serializer.toJson<int>(consecutiveSnoozes),
+      'pausedAt': serializer.toJson<DateTime?>(pausedAt),
       'pausedUntil': serializer.toJson<DateTime?>(pausedUntil),
       'pausedIndefinitely': serializer.toJson<bool>(pausedIndefinitely),
     };
@@ -1146,6 +1236,7 @@ class SchedulerStateRow extends DataClass
     Value<BreakKind?> snoozeKind = const Value.absent(),
     Value<DateTime?> snoozeUntil = const Value.absent(),
     int? consecutiveSnoozes,
+    Value<DateTime?> pausedAt = const Value.absent(),
     Value<DateTime?> pausedUntil = const Value.absent(),
     bool? pausedIndefinitely,
   }) => SchedulerStateRow(
@@ -1159,6 +1250,7 @@ class SchedulerStateRow extends DataClass
     snoozeKind: snoozeKind.present ? snoozeKind.value : this.snoozeKind,
     snoozeUntil: snoozeUntil.present ? snoozeUntil.value : this.snoozeUntil,
     consecutiveSnoozes: consecutiveSnoozes ?? this.consecutiveSnoozes,
+    pausedAt: pausedAt.present ? pausedAt.value : this.pausedAt,
     pausedUntil: pausedUntil.present ? pausedUntil.value : this.pausedUntil,
     pausedIndefinitely: pausedIndefinitely ?? this.pausedIndefinitely,
   );
@@ -1180,6 +1272,7 @@ class SchedulerStateRow extends DataClass
       consecutiveSnoozes: data.consecutiveSnoozes.present
           ? data.consecutiveSnoozes.value
           : this.consecutiveSnoozes,
+      pausedAt: data.pausedAt.present ? data.pausedAt.value : this.pausedAt,
       pausedUntil: data.pausedUntil.present
           ? data.pausedUntil.value
           : this.pausedUntil,
@@ -1198,6 +1291,7 @@ class SchedulerStateRow extends DataClass
           ..write('snoozeKind: $snoozeKind, ')
           ..write('snoozeUntil: $snoozeUntil, ')
           ..write('consecutiveSnoozes: $consecutiveSnoozes, ')
+          ..write('pausedAt: $pausedAt, ')
           ..write('pausedUntil: $pausedUntil, ')
           ..write('pausedIndefinitely: $pausedIndefinitely')
           ..write(')'))
@@ -1212,6 +1306,7 @@ class SchedulerStateRow extends DataClass
     snoozeKind,
     snoozeUntil,
     consecutiveSnoozes,
+    pausedAt,
     pausedUntil,
     pausedIndefinitely,
   );
@@ -1225,6 +1320,7 @@ class SchedulerStateRow extends DataClass
           other.snoozeKind == this.snoozeKind &&
           other.snoozeUntil == this.snoozeUntil &&
           other.consecutiveSnoozes == this.consecutiveSnoozes &&
+          other.pausedAt == this.pausedAt &&
           other.pausedUntil == this.pausedUntil &&
           other.pausedIndefinitely == this.pausedIndefinitely);
 }
@@ -1236,6 +1332,7 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
   final Value<BreakKind?> snoozeKind;
   final Value<DateTime?> snoozeUntil;
   final Value<int> consecutiveSnoozes;
+  final Value<DateTime?> pausedAt;
   final Value<DateTime?> pausedUntil;
   final Value<bool> pausedIndefinitely;
   const SchedulerStateTableCompanion({
@@ -1245,6 +1342,7 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
     this.snoozeKind = const Value.absent(),
     this.snoozeUntil = const Value.absent(),
     this.consecutiveSnoozes = const Value.absent(),
+    this.pausedAt = const Value.absent(),
     this.pausedUntil = const Value.absent(),
     this.pausedIndefinitely = const Value.absent(),
   });
@@ -1255,6 +1353,7 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
     this.snoozeKind = const Value.absent(),
     this.snoozeUntil = const Value.absent(),
     required int consecutiveSnoozes,
+    this.pausedAt = const Value.absent(),
     this.pausedUntil = const Value.absent(),
     required bool pausedIndefinitely,
   }) : consecutiveSnoozes = Value(consecutiveSnoozes),
@@ -1266,6 +1365,7 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
     Expression<String>? snoozeKind,
     Expression<DateTime>? snoozeUntil,
     Expression<int>? consecutiveSnoozes,
+    Expression<DateTime>? pausedAt,
     Expression<DateTime>? pausedUntil,
     Expression<bool>? pausedIndefinitely,
   }) {
@@ -1276,6 +1376,7 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
       if (snoozeKind != null) 'snooze_kind': snoozeKind,
       if (snoozeUntil != null) 'snooze_until': snoozeUntil,
       if (consecutiveSnoozes != null) 'consecutive_snoozes': consecutiveSnoozes,
+      if (pausedAt != null) 'paused_at': pausedAt,
       if (pausedUntil != null) 'paused_until': pausedUntil,
       if (pausedIndefinitely != null) 'paused_indefinitely': pausedIndefinitely,
     });
@@ -1288,6 +1389,7 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
     Value<BreakKind?>? snoozeKind,
     Value<DateTime?>? snoozeUntil,
     Value<int>? consecutiveSnoozes,
+    Value<DateTime?>? pausedAt,
     Value<DateTime?>? pausedUntil,
     Value<bool>? pausedIndefinitely,
   }) {
@@ -1298,6 +1400,7 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
       snoozeKind: snoozeKind ?? this.snoozeKind,
       snoozeUntil: snoozeUntil ?? this.snoozeUntil,
       consecutiveSnoozes: consecutiveSnoozes ?? this.consecutiveSnoozes,
+      pausedAt: pausedAt ?? this.pausedAt,
       pausedUntil: pausedUntil ?? this.pausedUntil,
       pausedIndefinitely: pausedIndefinitely ?? this.pausedIndefinitely,
     );
@@ -1326,6 +1429,9 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
     if (consecutiveSnoozes.present) {
       map['consecutive_snoozes'] = Variable<int>(consecutiveSnoozes.value);
     }
+    if (pausedAt.present) {
+      map['paused_at'] = Variable<DateTime>(pausedAt.value);
+    }
     if (pausedUntil.present) {
       map['paused_until'] = Variable<DateTime>(pausedUntil.value);
     }
@@ -1344,6 +1450,7 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
           ..write('snoozeKind: $snoozeKind, ')
           ..write('snoozeUntil: $snoozeUntil, ')
           ..write('consecutiveSnoozes: $consecutiveSnoozes, ')
+          ..write('pausedAt: $pausedAt, ')
           ..write('pausedUntil: $pausedUntil, ')
           ..write('pausedIndefinitely: $pausedIndefinitely')
           ..write(')'))
@@ -1655,6 +1762,262 @@ class BreakEventsCompanion extends UpdateCompanion<BreakEventRow> {
   }
 }
 
+class $AppearanceTableTable extends AppearanceTable
+    with TableInfo<$AppearanceTableTable, AppearanceRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AppearanceTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    check: () => _isSingleRow,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _darkModeMeta = const VerificationMeta(
+    'darkMode',
+  );
+  @override
+  late final GeneratedColumn<bool> darkMode = GeneratedColumn<bool>(
+    'dark_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("dark_mode" IN (0, 1))',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<AccentColor, String> accent =
+      GeneratedColumn<String>(
+        'accent',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<AccentColor>($AppearanceTableTable.$converteraccent);
+  @override
+  List<GeneratedColumn> get $columns => [id, darkMode, accent];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'appearance';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AppearanceRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('dark_mode')) {
+      context.handle(
+        _darkModeMeta,
+        darkMode.isAcceptableOrUnknown(data['dark_mode']!, _darkModeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_darkModeMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AppearanceRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AppearanceRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      darkMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}dark_mode'],
+      )!,
+      accent: $AppearanceTableTable.$converteraccent.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}accent'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  $AppearanceTableTable createAlias(String alias) {
+    return $AppearanceTableTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<AccentColor, String, String> $converteraccent =
+      const EnumNameConverter<AccentColor>(AccentColor.values);
+}
+
+class AppearanceRow extends DataClass implements Insertable<AppearanceRow> {
+  final int id;
+  final bool darkMode;
+  final AccentColor accent;
+  const AppearanceRow({
+    required this.id,
+    required this.darkMode,
+    required this.accent,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['dark_mode'] = Variable<bool>(darkMode);
+    {
+      map['accent'] = Variable<String>(
+        $AppearanceTableTable.$converteraccent.toSql(accent),
+      );
+    }
+    return map;
+  }
+
+  AppearanceTableCompanion toCompanion(bool nullToAbsent) {
+    return AppearanceTableCompanion(
+      id: Value(id),
+      darkMode: Value(darkMode),
+      accent: Value(accent),
+    );
+  }
+
+  factory AppearanceRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AppearanceRow(
+      id: serializer.fromJson<int>(json['id']),
+      darkMode: serializer.fromJson<bool>(json['darkMode']),
+      accent: $AppearanceTableTable.$converteraccent.fromJson(
+        serializer.fromJson<String>(json['accent']),
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'darkMode': serializer.toJson<bool>(darkMode),
+      'accent': serializer.toJson<String>(
+        $AppearanceTableTable.$converteraccent.toJson(accent),
+      ),
+    };
+  }
+
+  AppearanceRow copyWith({int? id, bool? darkMode, AccentColor? accent}) =>
+      AppearanceRow(
+        id: id ?? this.id,
+        darkMode: darkMode ?? this.darkMode,
+        accent: accent ?? this.accent,
+      );
+  AppearanceRow copyWithCompanion(AppearanceTableCompanion data) {
+    return AppearanceRow(
+      id: data.id.present ? data.id.value : this.id,
+      darkMode: data.darkMode.present ? data.darkMode.value : this.darkMode,
+      accent: data.accent.present ? data.accent.value : this.accent,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AppearanceRow(')
+          ..write('id: $id, ')
+          ..write('darkMode: $darkMode, ')
+          ..write('accent: $accent')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, darkMode, accent);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AppearanceRow &&
+          other.id == this.id &&
+          other.darkMode == this.darkMode &&
+          other.accent == this.accent);
+}
+
+class AppearanceTableCompanion extends UpdateCompanion<AppearanceRow> {
+  final Value<int> id;
+  final Value<bool> darkMode;
+  final Value<AccentColor> accent;
+  const AppearanceTableCompanion({
+    this.id = const Value.absent(),
+    this.darkMode = const Value.absent(),
+    this.accent = const Value.absent(),
+  });
+  AppearanceTableCompanion.insert({
+    this.id = const Value.absent(),
+    required bool darkMode,
+    required AccentColor accent,
+  }) : darkMode = Value(darkMode),
+       accent = Value(accent);
+  static Insertable<AppearanceRow> custom({
+    Expression<int>? id,
+    Expression<bool>? darkMode,
+    Expression<String>? accent,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (darkMode != null) 'dark_mode': darkMode,
+      if (accent != null) 'accent': accent,
+    });
+  }
+
+  AppearanceTableCompanion copyWith({
+    Value<int>? id,
+    Value<bool>? darkMode,
+    Value<AccentColor>? accent,
+  }) {
+    return AppearanceTableCompanion(
+      id: id ?? this.id,
+      darkMode: darkMode ?? this.darkMode,
+      accent: accent ?? this.accent,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (darkMode.present) {
+      map['dark_mode'] = Variable<bool>(darkMode.value);
+    }
+    if (accent.present) {
+      map['accent'] = Variable<String>(
+        $AppearanceTableTable.$converteraccent.toSql(accent.value),
+      );
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AppearanceTableCompanion(')
+          ..write('id: $id, ')
+          ..write('darkMode: $darkMode, ')
+          ..write('accent: $accent')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1662,6 +2025,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SchedulerStateTableTable schedulerStateTable =
       $SchedulerStateTableTable(this);
   late final $BreakEventsTable breakEvents = $BreakEventsTable(this);
+  late final $AppearanceTableTable appearanceTable = $AppearanceTableTable(
+    this,
+  );
   late final Index breakEventsAt = Index(
     'break_events_at',
     'CREATE INDEX break_events_at ON break_events (at)',
@@ -1674,6 +2040,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     settingsTable,
     schedulerStateTable,
     breakEvents,
+    appearanceTable,
     breakEventsAt,
   ];
 }
@@ -1689,6 +2056,7 @@ typedef $$SettingsTableTableCreateCompanionBuilder =
       required int microDurationSeconds,
       required int activeHoursStartMinutes,
       required int activeHoursEndMinutes,
+      Value<bool> activeHoursEnabled,
       required int snoozeSeconds,
       required int maxConsecutiveSnoozes,
       required int microSkipMarginSeconds,
@@ -1704,6 +2072,7 @@ typedef $$SettingsTableTableUpdateCompanionBuilder =
       Value<int> microDurationSeconds,
       Value<int> activeHoursStartMinutes,
       Value<int> activeHoursEndMinutes,
+      Value<bool> activeHoursEnabled,
       Value<int> snoozeSeconds,
       Value<int> maxConsecutiveSnoozes,
       Value<int> microSkipMarginSeconds,
@@ -1760,6 +2129,11 @@ class $$SettingsTableTableFilterComposer
 
   ColumnFilters<int> get activeHoursEndMinutes => $composableBuilder(
     column: $table.activeHoursEndMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get activeHoursEnabled => $composableBuilder(
+    column: $table.activeHoursEnabled,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1833,6 +2207,11 @@ class $$SettingsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get activeHoursEnabled => $composableBuilder(
+    column: $table.activeHoursEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get snoozeSeconds => $composableBuilder(
     column: $table.snoozeSeconds,
     builder: (column) => ColumnOrderings(column),
@@ -1901,6 +2280,11 @@ class $$SettingsTableTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get activeHoursEnabled => $composableBuilder(
+    column: $table.activeHoursEnabled,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<int> get snoozeSeconds => $composableBuilder(
     column: $table.snoozeSeconds,
     builder: (column) => column,
@@ -1957,6 +2341,7 @@ class $$SettingsTableTableTableManager
                 Value<int> microDurationSeconds = const Value.absent(),
                 Value<int> activeHoursStartMinutes = const Value.absent(),
                 Value<int> activeHoursEndMinutes = const Value.absent(),
+                Value<bool> activeHoursEnabled = const Value.absent(),
                 Value<int> snoozeSeconds = const Value.absent(),
                 Value<int> maxConsecutiveSnoozes = const Value.absent(),
                 Value<int> microSkipMarginSeconds = const Value.absent(),
@@ -1970,6 +2355,7 @@ class $$SettingsTableTableTableManager
                 microDurationSeconds: microDurationSeconds,
                 activeHoursStartMinutes: activeHoursStartMinutes,
                 activeHoursEndMinutes: activeHoursEndMinutes,
+                activeHoursEnabled: activeHoursEnabled,
                 snoozeSeconds: snoozeSeconds,
                 maxConsecutiveSnoozes: maxConsecutiveSnoozes,
                 microSkipMarginSeconds: microSkipMarginSeconds,
@@ -1985,6 +2371,7 @@ class $$SettingsTableTableTableManager
                 required int microDurationSeconds,
                 required int activeHoursStartMinutes,
                 required int activeHoursEndMinutes,
+                Value<bool> activeHoursEnabled = const Value.absent(),
                 required int snoozeSeconds,
                 required int maxConsecutiveSnoozes,
                 required int microSkipMarginSeconds,
@@ -1998,6 +2385,7 @@ class $$SettingsTableTableTableManager
                 microDurationSeconds: microDurationSeconds,
                 activeHoursStartMinutes: activeHoursStartMinutes,
                 activeHoursEndMinutes: activeHoursEndMinutes,
+                activeHoursEnabled: activeHoursEnabled,
                 snoozeSeconds: snoozeSeconds,
                 maxConsecutiveSnoozes: maxConsecutiveSnoozes,
                 microSkipMarginSeconds: microSkipMarginSeconds,
@@ -2044,6 +2432,7 @@ typedef $$SchedulerStateTableTableCreateCompanionBuilder =
       Value<BreakKind?> snoozeKind,
       Value<DateTime?> snoozeUntil,
       required int consecutiveSnoozes,
+      Value<DateTime?> pausedAt,
       Value<DateTime?> pausedUntil,
       required bool pausedIndefinitely,
     });
@@ -2055,6 +2444,7 @@ typedef $$SchedulerStateTableTableUpdateCompanionBuilder =
       Value<BreakKind?> snoozeKind,
       Value<DateTime?> snoozeUntil,
       Value<int> consecutiveSnoozes,
+      Value<DateTime?> pausedAt,
       Value<DateTime?> pausedUntil,
       Value<bool> pausedIndefinitely,
     });
@@ -2096,6 +2486,11 @@ class $$SchedulerStateTableTableFilterComposer
 
   ColumnFilters<int> get consecutiveSnoozes => $composableBuilder(
     column: $table.consecutiveSnoozes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get pausedAt => $composableBuilder(
+    column: $table.pausedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2149,6 +2544,11 @@ class $$SchedulerStateTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get pausedAt => $composableBuilder(
+    column: $table.pausedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get pausedUntil => $composableBuilder(
     column: $table.pausedUntil,
     builder: (column) => ColumnOrderings(column),
@@ -2197,6 +2597,9 @@ class $$SchedulerStateTableTableAnnotationComposer
     column: $table.consecutiveSnoozes,
     builder: (column) => column,
   );
+
+  GeneratedColumn<DateTime> get pausedAt =>
+      $composableBuilder(column: $table.pausedAt, builder: (column) => column);
 
   GeneratedColumn<DateTime> get pausedUntil => $composableBuilder(
     column: $table.pausedUntil,
@@ -2258,6 +2661,7 @@ class $$SchedulerStateTableTableTableManager
                 Value<BreakKind?> snoozeKind = const Value.absent(),
                 Value<DateTime?> snoozeUntil = const Value.absent(),
                 Value<int> consecutiveSnoozes = const Value.absent(),
+                Value<DateTime?> pausedAt = const Value.absent(),
                 Value<DateTime?> pausedUntil = const Value.absent(),
                 Value<bool> pausedIndefinitely = const Value.absent(),
               }) => SchedulerStateTableCompanion(
@@ -2267,6 +2671,7 @@ class $$SchedulerStateTableTableTableManager
                 snoozeKind: snoozeKind,
                 snoozeUntil: snoozeUntil,
                 consecutiveSnoozes: consecutiveSnoozes,
+                pausedAt: pausedAt,
                 pausedUntil: pausedUntil,
                 pausedIndefinitely: pausedIndefinitely,
               ),
@@ -2278,6 +2683,7 @@ class $$SchedulerStateTableTableTableManager
                 Value<BreakKind?> snoozeKind = const Value.absent(),
                 Value<DateTime?> snoozeUntil = const Value.absent(),
                 required int consecutiveSnoozes,
+                Value<DateTime?> pausedAt = const Value.absent(),
                 Value<DateTime?> pausedUntil = const Value.absent(),
                 required bool pausedIndefinitely,
               }) => SchedulerStateTableCompanion.insert(
@@ -2287,6 +2693,7 @@ class $$SchedulerStateTableTableTableManager
                 snoozeKind: snoozeKind,
                 snoozeUntil: snoozeUntil,
                 consecutiveSnoozes: consecutiveSnoozes,
+                pausedAt: pausedAt,
                 pausedUntil: pausedUntil,
                 pausedIndefinitely: pausedIndefinitely,
               ),
@@ -2516,6 +2923,174 @@ typedef $$BreakEventsTableProcessedTableManager =
       BreakEventRow,
       PrefetchHooks Function()
     >;
+typedef $$AppearanceTableTableCreateCompanionBuilder =
+    AppearanceTableCompanion Function({
+      Value<int> id,
+      required bool darkMode,
+      required AccentColor accent,
+    });
+typedef $$AppearanceTableTableUpdateCompanionBuilder =
+    AppearanceTableCompanion Function({
+      Value<int> id,
+      Value<bool> darkMode,
+      Value<AccentColor> accent,
+    });
+
+class $$AppearanceTableTableFilterComposer
+    extends Composer<_$AppDatabase, $AppearanceTableTable> {
+  $$AppearanceTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get darkMode => $composableBuilder(
+    column: $table.darkMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<AccentColor, AccentColor, String> get accent =>
+      $composableBuilder(
+        column: $table.accent,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+}
+
+class $$AppearanceTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $AppearanceTableTable> {
+  $$AppearanceTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get darkMode => $composableBuilder(
+    column: $table.darkMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get accent => $composableBuilder(
+    column: $table.accent,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AppearanceTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AppearanceTableTable> {
+  $$AppearanceTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<bool> get darkMode =>
+      $composableBuilder(column: $table.darkMode, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<AccentColor, String> get accent =>
+      $composableBuilder(column: $table.accent, builder: (column) => column);
+}
+
+class $$AppearanceTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AppearanceTableTable,
+          AppearanceRow,
+          $$AppearanceTableTableFilterComposer,
+          $$AppearanceTableTableOrderingComposer,
+          $$AppearanceTableTableAnnotationComposer,
+          $$AppearanceTableTableCreateCompanionBuilder,
+          $$AppearanceTableTableUpdateCompanionBuilder,
+          (
+            AppearanceRow,
+            BaseReferences<_$AppDatabase, $AppearanceTableTable, AppearanceRow>,
+          ),
+          AppearanceRow,
+          PrefetchHooks Function()
+        > {
+  $$AppearanceTableTableTableManager(
+    _$AppDatabase db,
+    $AppearanceTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AppearanceTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AppearanceTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AppearanceTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<bool> darkMode = const Value.absent(),
+                Value<AccentColor> accent = const Value.absent(),
+              }) => AppearanceTableCompanion(
+                id: id,
+                darkMode: darkMode,
+                accent: accent,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required bool darkMode,
+                required AccentColor accent,
+              }) => AppearanceTableCompanion.insert(
+                id: id,
+                darkMode: darkMode,
+                accent: accent,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AppearanceTableTable, AppearanceRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $AppearanceTableTable,
+                    AppearanceRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AppearanceTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AppearanceTableTable,
+      AppearanceRow,
+      $$AppearanceTableTableFilterComposer,
+      $$AppearanceTableTableOrderingComposer,
+      $$AppearanceTableTableAnnotationComposer,
+      $$AppearanceTableTableCreateCompanionBuilder,
+      $$AppearanceTableTableUpdateCompanionBuilder,
+      (
+        AppearanceRow,
+        BaseReferences<_$AppDatabase, $AppearanceTableTable, AppearanceRow>,
+      ),
+      AppearanceRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2526,4 +3101,6 @@ class $AppDatabaseManager {
       $$SchedulerStateTableTableTableManager(_db, _db.schedulerStateTable);
   $$BreakEventsTableTableManager get breakEvents =>
       $$BreakEventsTableTableManager(_db, _db.breakEvents);
+  $$AppearanceTableTableTableManager get appearanceTable =>
+      $$AppearanceTableTableTableManager(_db, _db.appearanceTable);
 }

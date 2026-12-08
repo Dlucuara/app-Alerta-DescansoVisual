@@ -1,0 +1,208 @@
+import 'package:descansovisual/core/core.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'fakes.dart';
+
+void main() {
+  late FakeBreakRepository repo;
+  late TestClock clock;
+
+  setUp(() {
+    repo = FakeBreakRepository();
+    clock = TestClock(DateTime(2026, 12, 7, 8, 30));
+  });
+
+  testWidgets('home shows the countdown to the next active break', (
+    tester,
+  ) async {
+    // Opening the app at 8:30 with no break today counts from 8:30.
+    await pumpApp(tester, repo: repo, clock: clock);
+    expect(find.text('Próxima pausa activa'), findsOneWidget);
+    expect(find.text('1:00:00'), findsOneWidget);
+    expect(find.text('a las 9:30'), findsOneWidget);
+    expect(repo.schedulerState.lastActiveBreakAt, clock.now);
+    await unmount(tester);
+  });
+
+  testWidgets('a break after active hours shows that it is tomorrow', (
+    tester,
+  ) async {
+    repo.settings = repo.settings.copyWith(
+      activeHours: repo.settings.activeHours.copyWith(enabled: true),
+    );
+    clock.now = DateTime(2026, 12, 7, 21, 30);
+    repo.schedulerState = SchedulerState(lastActiveBreakAt: clock.now);
+    await pumpApp(tester, repo: repo, clock: clock);
+    expect(find.text('mañana a las 9:00'), findsOneWidget);
+    expect(find.text('11:30:00'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('texts switch to English', (tester) async {
+    await pumpApp(tester, repo: repo, clock: clock, locale: const Locale('en'));
+    expect(find.text('Next active break'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('the break opens when due and records a completed break', (
+    tester,
+  ) async {
+    repo.schedulerState = SchedulerState(
+      lastActiveBreakAt: DateTime(2026, 12, 7, 8),
+    );
+    clock.now = DateTime(2026, 12, 7, 8, 59, 58);
+    await pumpApp(tester, repo: repo, clock: clock);
+
+    await advance(tester, clock, const Duration(seconds: 3));
+    expect(find.text('Pausa activa'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    await advance(tester, clock, const Duration(minutes: 5));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(repo.events.single.outcome, BreakOutcome.completed);
+    expect(repo.schedulerState.lastActiveBreakAt, isNotNull);
+    expect(find.text('Próxima pausa activa'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('skip records a skipped break and back does not close it', (
+    tester,
+  ) async {
+    await pumpApp(tester, repo: repo, clock: clock);
+    await tester.tap(find.text('Empezar descanso ahora'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(find.text('Saltar'), findsOneWidget);
+
+    await tester.tap(find.text('Saltar'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(repo.events.single.outcome, BreakOutcome.skipped);
+    expect(find.text('Saltar'), findsNothing);
+    await unmount(tester);
+  });
+
+  testWidgets('snooze is disabled after two snoozes in a row', (tester) async {
+    repo.schedulerState = const SchedulerState(consecutiveSnoozes: 2);
+    await pumpApp(tester, repo: repo, clock: clock);
+    await tester.tap(find.text('Empezar descanso ahora'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+
+    final snooze = tester.widget<OutlinedButton>(
+      find.widgetWithText(OutlinedButton, 'Posponer 5 min'),
+    );
+    expect(snooze.onPressed, isNull);
+    await unmount(tester);
+  });
+
+  testWidgets('pause until resumed, then resume keeps the countdown', (
+    tester,
+  ) async {
+    // Opened at 8:30: next break at 9:30. Wait 10 min, then pause.
+    await pumpApp(tester, repo: repo, clock: clock);
+    clock.now = DateTime(2026, 12, 7, 8, 40);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('50:00'), findsOneWidget);
+    await tester.tap(find.text('Pausar'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await tester.tap(find.text('Hasta reactivar'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+
+    expect(find.text('Avisos pausados'), findsOneWidget);
+    expect(repo.schedulerState.pausedIndefinitely, isTrue);
+
+    // Paused for 20 min; after resuming, still 50 min left.
+    clock.now = DateTime(2026, 12, 7, 9);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Reanudar'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(find.text('Próxima pausa activa'), findsOneWidget);
+    expect(find.text('50:00'), findsOneWidget);
+    expect(find.text('a las 9:50'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('dark mode and accent color are saved and applied', (
+    tester,
+  ) async {
+    await pumpApp(tester, repo: repo, clock: clock);
+    await tester.tap(find.text('Ajustes'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+
+    await tester.scrollUntilVisible(find.text('Modo oscuro'), 200);
+    await tester.tap(find.text('Modo oscuro'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(repo.appearance.darkMode, isTrue);
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+      ThemeMode.dark,
+    );
+
+    await tester.scrollUntilVisible(find.byTooltip('Azul'), 200);
+    await tester.tap(find.byTooltip('Azul'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(repo.appearance.accent, AccentColor.blue);
+    expect(find.text('Azul'), findsWidgets);
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(
+      app.darkTheme!.colorScheme.primary,
+      ColorScheme.fromSeed(
+        seedColor: Colors.blue,
+        brightness: Brightness.dark,
+      ).primary,
+    );
+    await unmount(tester);
+  });
+
+  testWidgets('history lists the events of the day', (tester) async {
+    repo.events.addAll([
+      BreakEvent(
+        kind: BreakKind.active,
+        outcome: BreakOutcome.completed,
+        at: DateTime(2026, 12, 7, 8, 5),
+      ),
+      BreakEvent(
+        kind: BreakKind.micro,
+        outcome: BreakOutcome.skipped,
+        at: DateTime(2026, 12, 6, 20),
+      ),
+    ]);
+    await pumpApp(tester, repo: repo, clock: clock);
+    await tester.tap(find.text('Historial'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+
+    expect(find.text('8:05'), findsOneWidget);
+    expect(find.text('Hecho: 1'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Día anterior'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(find.text('Descanso 20-20-20'), findsOneWidget);
+    expect(find.text('Saltado: 1'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('settings save the micro break toggle', (tester) async {
+    await pumpApp(tester, repo: repo, clock: clock);
+    await tester.tap(find.text('Ajustes'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+
+    await tester.tap(find.text('Micro descanso 20-20-20'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(repo.settings.microBreak.enabled, isTrue);
+    // Turning it on counts from now: no break opens right away.
+    expect(repo.schedulerState.lastMicroBreakAt, clock.now);
+    expect(find.text('Saltar'), findsNothing);
+    expect(find.text('Cada 60 min'), findsOneWidget);
+    expect(find.text('08:00'), findsOneWidget);
+
+    // The schedule limit is off by default; turning it on saves it.
+    expect(repo.settings.activeHours.enabled, isFalse);
+    await tester.tap(find.text('Limitar a un horario'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(repo.settings.activeHours.enabled, isTrue);
+    await unmount(tester);
+  });
+}

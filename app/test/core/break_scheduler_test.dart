@@ -7,7 +7,10 @@ DateTime t(int hour, [int minute = 0, int day = 7]) =>
 const min = Duration(minutes: 1);
 
 void main() {
-  const defaults = BreakSettings();
+  // Most rules are tested with the 08:00–22:00 limit turned on.
+  const defaults = BreakSettings(
+    activeHours: ActiveHours(start: DayTime(8, 0), end: DayTime(22, 0)),
+  );
   final withMicro = defaults.copyWith(
     microBreak: defaults.microBreak.copyWith(enabled: true),
   );
@@ -273,25 +276,49 @@ void main() {
     });
   });
 
-  group('pause (RF-06)', () {
+  group('pause (RF-06): the countdown freezes', () {
     const s = BreakScheduler(defaults);
+    // Last break at 9:30, so the next one is due at 10:30.
+    final base = SchedulerState(lastActiveBreakAt: t(9, 30));
+    const hour = Duration(hours: 1);
 
-    test('a timed pause delays breaks and counting restarts after it', () {
-      final state = s.pause(empty, t(10), duration: const Duration(hours: 1));
-      expect(s.nextBreak(state, t(10, 1))!.at, t(12));
+    test('a timed pause moves the next break later by its length', () {
+      final state = s.pause(base, t(10), duration: hour);
+      expect(s.isPaused(state, t(10, 30)), isTrue);
+      expect(s.nextBreak(state, t(10, 1))!.at, t(11, 30));
+      // After the pause ends on its own: still 30 min left at 11:00.
+      expect(s.isPaused(state, t(11)), isFalse);
+      expect(s.nextBreak(state, t(11))!.at, t(11, 30));
     });
 
-    test('an indefinite pause stops breaks until resumed', () {
-      var state = s.pause(empty, t(10));
+    test('an indefinite pause keeps the remaining time until resumed', () {
+      var state = s.pause(base, t(10));
       expect(state.pausedIndefinitely, isTrue);
       expect(s.nextBreak(state, t(12)), isNull);
 
       state = s.resume(state, t(14));
       expect(state.pausedIndefinitely, isFalse);
-      expect(s.nextBreak(state, t(14))!.at, t(15));
+      expect(s.isPaused(state, t(14)), isFalse);
+      // 30 min were left when pausing at 10:00.
+      expect(s.nextBreak(state, t(14))!.at, t(14, 30));
     });
 
-    test('pausing clears a pending snooze', () {
+    test('resuming a timed pause early only counts the time paused', () {
+      var state = s.pause(base, t(10), duration: hour);
+      state = s.resume(state, t(10, 20));
+      expect(s.nextBreak(state, t(10, 20))!.at, t(10, 50));
+    });
+
+    test('pausing again while paused does not lose time', () {
+      var state = s.pause(base, t(10), duration: hour);
+      // At 10:15 switch to "until I resume": 15 min were paused so far.
+      state = s.pause(state, t(10, 15));
+      state = s.resume(state, t(10, 45));
+      // 30 min left at 10:00, paused 45 min in total.
+      expect(s.nextBreak(state, t(10, 45))!.at, t(11, 15));
+    });
+
+    test('pausing clears a pending snooze and keeps empty counts empty', () {
       var state = s.recordOutcome(
         empty,
         BreakKind.active,
@@ -300,7 +327,97 @@ void main() {
       );
       state = s.pause(state, t(9, 1), duration: const Duration(minutes: 30));
       expect(state.snooze, isNull);
-      expect(s.nextBreak(state, t(9, 2))!.at, t(10, 31));
+      expect(state.lastActiveBreakAt, isNull);
+      expect(s.nextBreak(state, t(9, 2))!.at, t(9, 31));
+    });
+  });
+
+  group('without an active hours limit (default)', () {
+    const s = BreakScheduler(BreakSettings());
+
+    test('breaks fire every hour at any time of day', () {
+      final state = s.catchUp(empty, t(21, 30));
+      expect(s.nextBreak(state, t(21, 30))!.at, t(22, 30));
+      final night = s.recordOutcome(
+        state,
+        BreakKind.active,
+        BreakOutcome.completed,
+        t(23, 30),
+      );
+      expect(s.nextBreak(night, t(23, 31))!.at, t(0, 30, 8));
+    });
+
+    test('a snooze late at night is kept', () {
+      final state = s.recordOutcome(
+        empty,
+        BreakKind.active,
+        BreakOutcome.snoozed,
+        t(21, 58),
+      );
+      expect(s.nextBreak(state, t(21, 59))!.at, t(22, 3));
+    });
+  });
+
+  group('catchUp and restartCount', () {
+    final s = BreakScheduler(withMicro);
+
+    test('opening the app mid-morning counts from now, not from 08:00', () {
+      final state = s.catchUp(empty, t(10, 30));
+      expect(state.lastActiveBreakAt, t(10, 30));
+      expect(state.lastMicroBreakAt, t(10, 30));
+      expect(s.nextBreak(state, t(10, 30))!.at, t(10, 50));
+    });
+
+    test('breaks from a previous day are replaced; today\'s are kept', () {
+      final state = SchedulerState(
+        lastActiveBreakAt: t(9, 30),
+        lastMicroBreakAt: t(21, 0, 6),
+      );
+      final caught = s.catchUp(state, t(10));
+      expect(caught.lastActiveBreakAt, t(9, 30));
+      expect(caught.lastMicroBreakAt, t(10));
+    });
+
+    test('before active hours, counting starts when they start', () {
+      expect(s.catchUp(empty, t(6)).lastActiveBreakAt, t(8));
+    });
+
+    test('returns the same state when nothing is stale', () {
+      final state = SchedulerState(
+        lastActiveBreakAt: t(9),
+        lastMicroBreakAt: t(9),
+      );
+      expect(identical(s.catchUp(state, t(9, 10)), state), isTrue);
+    });
+
+    test('all-day hours only fill missing breaks', () {
+      final allDay = BreakScheduler(
+        withMicro.copyWith(
+          activeHours: const ActiveHours(
+            start: DayTime(0, 0),
+            end: DayTime(0, 0),
+          ),
+        ),
+      );
+      final state = allDay.catchUp(
+        SchedulerState(lastActiveBreakAt: t(1, 0, 1)),
+        t(10),
+      );
+      expect(state.lastActiveBreakAt, t(1, 0, 1));
+      expect(state.lastMicroBreakAt, t(10));
+    });
+
+    test('restartCount resets only the given kind', () {
+      final state = SchedulerState(
+        lastActiveBreakAt: t(9),
+        lastMicroBreakAt: t(9),
+      );
+      final micro = s.restartCount(state, BreakKind.micro, t(11));
+      expect(micro.lastActiveBreakAt, t(9));
+      expect(micro.lastMicroBreakAt, t(11));
+      final active = s.restartCount(state, BreakKind.active, t(11));
+      expect(active.lastActiveBreakAt, t(11));
+      expect(active.lastMicroBreakAt, t(9));
     });
   });
 

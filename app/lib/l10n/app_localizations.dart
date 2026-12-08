@@ -1,0 +1,473 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegates.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('es'),
+  ];
+
+  /// App name; not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'Descanso Visual'**
+  String get appTitle;
+
+  /// No description provided for @navHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @navHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get navHistory;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get navSettings;
+
+  /// No description provided for @nextActiveBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Next active break'**
+  String get nextActiveBreak;
+
+  /// No description provided for @nextMicroBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Next 20-20-20 break'**
+  String get nextMicroBreak;
+
+  /// No description provided for @atTime.
+  ///
+  /// In en, this message translates to:
+  /// **'at {time}'**
+  String atTime(String time);
+
+  /// No description provided for @tomorrowAtTime.
+  ///
+  /// In en, this message translates to:
+  /// **'tomorrow at {time}'**
+  String tomorrowAtTime(String time);
+
+  /// No description provided for @onDateAtTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} at {time}'**
+  String onDateAtTime(String date, String time);
+
+  /// No description provided for @noBreaksScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'No breaks scheduled'**
+  String get noBreaksScheduled;
+
+  /// No description provided for @pausedIndefinitely.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders paused'**
+  String get pausedIndefinitely;
+
+  /// No description provided for @pausedUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused until {time}'**
+  String pausedUntil(String time);
+
+  /// No description provided for @startNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Start break now'**
+  String get startNow;
+
+  /// No description provided for @pause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get pause;
+
+  /// No description provided for @pause30min.
+  ///
+  /// In en, this message translates to:
+  /// **'30 minutes'**
+  String get pause30min;
+
+  /// No description provided for @pause1h.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour'**
+  String get pause1h;
+
+  /// No description provided for @pauseUntilResumed.
+  ///
+  /// In en, this message translates to:
+  /// **'Until I resume'**
+  String get pauseUntilResumed;
+
+  /// No description provided for @resume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get resume;
+
+  /// No description provided for @todaySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get todaySummary;
+
+  /// No description provided for @breakActiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Active break'**
+  String get breakActiveTitle;
+
+  /// No description provided for @breakMicroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'20-20-20 break'**
+  String get breakMicroTitle;
+
+  /// No description provided for @snooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze {minutes} min'**
+  String snooze(int minutes);
+
+  /// No description provided for @skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skip;
+
+  /// No description provided for @tipLookFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at something about 6 m (20 ft) away.'**
+  String get tipLookFar;
+
+  /// No description provided for @tipBlink.
+  ///
+  /// In en, this message translates to:
+  /// **'Blink slowly ten times.'**
+  String get tipBlink;
+
+  /// No description provided for @tipCloseEyes.
+  ///
+  /// In en, this message translates to:
+  /// **'Close your eyes and relax your face.'**
+  String get tipCloseEyes;
+
+  /// No description provided for @tipStretch.
+  ///
+  /// In en, this message translates to:
+  /// **'Stand up and stretch your arms and back.'**
+  String get tipStretch;
+
+  /// No description provided for @tipWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a short walk.'**
+  String get tipWalk;
+
+  /// No description provided for @tipNeck.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll your shoulders and gently turn your neck.'**
+  String get tipNeck;
+
+  /// No description provided for @tipWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Drink some water.'**
+  String get tipWater;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No breaks recorded on this day.'**
+  String get historyEmpty;
+
+  /// No description provided for @previousDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day'**
+  String get previousDay;
+
+  /// No description provided for @nextDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Next day'**
+  String get nextDay;
+
+  /// No description provided for @outcomeCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get outcomeCompleted;
+
+  /// No description provided for @outcomeSnoozed.
+  ///
+  /// In en, this message translates to:
+  /// **'Snoozed'**
+  String get outcomeSnoozed;
+
+  /// No description provided for @outcomeSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get outcomeSkipped;
+
+  /// No description provided for @outcomeInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'Interrupted'**
+  String get outcomeInterrupted;
+
+  /// No description provided for @settingsActiveBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Active break'**
+  String get settingsActiveBreak;
+
+  /// No description provided for @settingsEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {minutes} min'**
+  String settingsEvery(int minutes);
+
+  /// No description provided for @settingsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'For {minutes} min'**
+  String settingsFor(int minutes);
+
+  /// No description provided for @settingsMicroBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'20-20-20 micro break'**
+  String get settingsMicroBreak;
+
+  /// No description provided for @settingsMicroSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 20 min, look 6 m away for 20 s'**
+  String get settingsMicroSubtitle;
+
+  /// No description provided for @settingsLimitHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit to a schedule'**
+  String get settingsLimitHours;
+
+  /// No description provided for @settingsLimitHoursSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Only remind between these hours'**
+  String get settingsLimitHoursSubtitle;
+
+  /// No description provided for @settingsDarkMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark mode'**
+  String get settingsDarkMode;
+
+  /// No description provided for @settingsColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get settingsColor;
+
+  /// No description provided for @colorTeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get colorTeal;
+
+  /// No description provided for @colorBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get colorBlue;
+
+  /// No description provided for @colorIndigo.
+  ///
+  /// In en, this message translates to:
+  /// **'Indigo'**
+  String get colorIndigo;
+
+  /// No description provided for @colorPurple.
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get colorPurple;
+
+  /// No description provided for @colorPink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get colorPink;
+
+  /// No description provided for @colorRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get colorRed;
+
+  /// No description provided for @colorOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get colorOrange;
+
+  /// No description provided for @colorYellow.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow'**
+  String get colorYellow;
+
+  /// No description provided for @colorGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get colorGreen;
+
+  /// No description provided for @settingsStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get settingsStart;
+
+  /// No description provided for @settingsEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get settingsEnd;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'es'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

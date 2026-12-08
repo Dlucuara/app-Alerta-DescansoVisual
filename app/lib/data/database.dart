@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
@@ -24,6 +26,10 @@ class SettingsTable extends Table {
   IntColumn get microDurationSeconds => integer()();
   IntColumn get activeHoursStartMinutes => integer()();
   IntColumn get activeHoursEndMinutes => integer()();
+
+  /// Added in schema 2; off (remind at any time) for existing installs.
+  BoolColumn get activeHoursEnabled =>
+      boolean().withDefault(const Constant(false))();
   IntColumn get snoozeSeconds => integer()();
   IntColumn get maxConsecutiveSnoozes => integer()();
   IntColumn get microSkipMarginSeconds => integer()();
@@ -44,8 +50,26 @@ class SchedulerStateTable extends Table {
   TextColumn get snoozeKind => textEnum<BreakKind>().nullable()();
   DateTimeColumn get snoozeUntil => dateTime().nullable()();
   IntColumn get consecutiveSnoozes => integer()();
+
+  /// Added in schema 4.
+  DateTimeColumn get pausedAt => dateTime().nullable()();
   DateTimeColumn get pausedUntil => dateTime().nullable()();
   BoolColumn get pausedIndefinitely => boolean()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Look of the app (light/dark, accent color): a single row with id 1.
+/// Added in schema 3.
+@DataClassName('AppearanceRow')
+class AppearanceTable extends Table {
+  @override
+  String get tableName => 'appearance';
+
+  IntColumn get id => integer().check(_isSingleRow)();
+  BoolColumn get darkMode => boolean()();
+  TextColumn get accent => textEnum<AccentColor>()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -61,14 +85,46 @@ class BreakEvents extends Table {
   DateTimeColumn get at => dateTime()();
 }
 
-@DriftDatabase(tables: [SettingsTable, SchedulerStateTable, BreakEvents])
+@DriftDatabase(
+  tables: [SettingsTable, SchedulerStateTable, BreakEvents, AppearanceTable],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   /// Opens the on-device database file.
-  factory AppDatabase.open() =>
-      AppDatabase(driftDatabase(name: 'descanso_visual'));
+  ///
+  /// On Windows it lives in `%APPDATA%\DescansoVisual`, not in Documents
+  /// (often synced by OneDrive, which can corrupt an open SQLite file). On
+  /// Android the default location is already private to the app.
+  factory AppDatabase.open() => AppDatabase(
+    driftDatabase(
+      name: 'descanso_visual',
+      native: Platform.isWindows
+          ? const DriftNativeOptions(databaseDirectory: _windowsDataDir)
+          : null,
+    ),
+  );
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 4;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(settingsTable, settingsTable.activeHoursEnabled);
+      }
+      if (from < 3) {
+        await m.createTable(appearanceTable);
+      }
+      if (from < 4) {
+        await m.addColumn(schedulerStateTable, schedulerStateTable.pausedAt);
+      }
+    },
+  );
+}
+
+Future<Directory> _windowsDataDir() async {
+  final dir = Directory('${Platform.environment['APPDATA']}\\DescansoVisual');
+  return dir.create(recursive: true);
 }

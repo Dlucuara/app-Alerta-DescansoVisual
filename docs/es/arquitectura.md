@@ -30,18 +30,20 @@ flowchart TB
 | --- | --- | --- |
 | Interfaz | `app/lib/ui/` | Pantallas y estado de la vista (providers de Riverpod, ver ADR 0004) |
 | Núcleo | `app/lib/core/` | Modelos (`BreakRule`, `BreakEvent`) y planificador; sin dependencias de Flutter |
-| Datos | `app/lib/data/` | `BreakRepository` y base SQLite local con Drift: ajustes, estado del planificador e historial completo (ADR 0005) |
+| Datos | `app/lib/data/` | `BreakRepository` y base SQLite local con Drift: ajustes, estado del planificador, apariencia e historial completo (ADR 0005) |
 | Plataforma | `app/lib/platform/` | Notificaciones/alarmas en Android, bandeja e inicio automático en Windows |
 
 ## Reglas del planificador
 
 `BreakScheduler` (`app/lib/core/scheduler/`) es puro: recibe la hora actual y un `SchedulerState` y devuelve el próximo descanso.
 
+- El horario activo es opcional y está apagado por defecto; las reglas que lo mencionan solo aplican cuando está encendido.
 - Los intervalos se cuentan desde el final del último descanso (hecho, saltado o interrumpido), o desde el inicio del horario activo, lo que sea más tarde.
-- Un descanso atrasado (por ejemplo, si la app estaba cerrada) se lanza de inmediato; uno que caería después del horario activo pasa al día siguiente.
+- Si no hay último descanso o es de antes del horario activo de hoy, el conteo empieza cuando la app está en marcha (al abrirla o al despertar el equipo) y no al inicio del horario, así no salta un descanso de inmediato. Activar un descanso también reinicia su conteo.
+- Un descanso que se atrasó dentro del horario activo de hoy (por ejemplo, si la app estuvo cerrada un rato) se lanza de inmediato; uno que caería después del horario activo pasa al día siguiente.
 - Una pausa activa también reinicia el conteo del 20-20-20. El micro descanso no se muestra si falta menos de 5 min para una pausa activa.
 - Posponer: 5 min, máximo 2 veces seguidas. Si al posponer se sale del horario activo, el aviso espera al día siguiente.
-- Pausar: el conteo vuelve a empezar cuando termina una pausa con tiempo o cuando se reactivan los avisos.
+- Pausar: la cuenta regresiva se congela. Cuando termina una pausa con tiempo o se reanuda, sigue donde iba (los próximos descansos se corren lo que duró la pausa).
 
 ## Cómo se disparan los avisos
 

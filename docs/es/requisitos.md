@@ -12,11 +12,12 @@ Plataformas: Windows 10/11 y Android (celular y tablet). Sin cuenta ni conexión
 | RF-04 | Pantalla de descanso | Cuenta regresiva y una sugerencia (mirar lejos, parpadear, estirarse) |
 | RF-05 | Posponer y saltar | Posponer 5 min, máximo 2 veces seguidas; saltar queda registrado |
 | RF-06 | Pausar avisos | Pausar 30 min, 1 h o hasta reactivar |
-| RF-07 | Horario activo | Solo avisa dentro de un horario (por defecto 08:00–22:00) |
+| RF-07 | Horario activo | Interruptor opcional "Limitar a un horario", apagado por defecto (avisa a cualquier hora). Si se enciende, solo avisa dentro del horario (por defecto 08:00–22:00) |
 | RF-08 | Bandeja en Windows | Ícono con tiempo restante, menú y arranque con el sistema |
 | RF-09 | Historial local | Descansos hechos, pospuestos y saltados por día |
 | RF-10 | Bloqueo de apps durante el descanso (Android) | En celular y tablet, una capa a pantalla completa cubre cualquier app durante toda la pausa y no se puede cerrar con el botón Atrás |
 | RF-11 | Salida de emergencia | Mantener presionado 3 s un botón termina el bloqueo y lo registra como "interrumpido"; las llamadas entrantes no se bloquean |
+| RF-12 | Apariencia | Interruptor de modo oscuro y selección de color (verde azulado, azul, índigo, morado, rosa, rojo, naranja, amarillo, verde); el texto mantiene contraste WCAG AA en todas las combinaciones |
 
 ## No funcionales
 

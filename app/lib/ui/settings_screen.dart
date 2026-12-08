@@ -1,0 +1,219 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../core/core.dart';
+import '../l10n/app_localizations.dart';
+import '../data/providers.dart';
+import 'break_controller.dart';
+import 'providers.dart';
+import 'theme.dart';
+
+/// Break settings (RF-01, RF-02, RF-07). Changes are saved immediately.
+class SettingsScreen extends ConsumerStatefulWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  /// Slider values while dragging; saved on release.
+  BreakSettings? _draft;
+
+  void _save(BreakSettings s) {
+    setState(() => _draft = null);
+    ref.read(breakControllerProvider.notifier).updateSettings(s);
+  }
+
+  Future<void> _pickTime(BreakSettings s, {required bool start}) async {
+    final current = start ? s.activeHours.start : s.activeHours.end;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: current.hour, minute: current.minute),
+    );
+    if (picked == null) return;
+    final time = DayTime(picked.hour, picked.minute);
+    _save(
+      s.copyWith(
+        activeHours: start
+            ? s.activeHours.copyWith(start: time)
+            : s.activeHours.copyWith(end: time),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final saved = ref.watch(breakControllerProvider).value?.settings;
+    if (saved == null) return const Center(child: CircularProgressIndicator());
+    final s = _draft ?? saved;
+    final active = s.activeBreak;
+    final hours = s.activeHours;
+    final look = ref.watch(appearanceProvider).value ?? const Appearance();
+    void saveLook(Appearance a) =>
+        ref.read(breakRepositoryProvider).saveAppearance(a);
+
+    return ListView(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      children: [
+        SwitchListTile(
+          title: Text(l10n.settingsActiveBreak),
+          value: active.enabled,
+          onChanged: (v) =>
+              _save(s.copyWith(activeBreak: active.copyWith(enabled: v))),
+        ),
+        ListTile(
+          enabled: active.enabled,
+          title: Text(l10n.settingsEvery(active.interval.inMinutes)),
+          subtitle: Slider(
+            min: BreakSettings.minActiveInterval.inMinutes.toDouble(),
+            max: BreakSettings.maxActiveInterval.inMinutes.toDouble(),
+            divisions: 18,
+            value: active.interval.inMinutes.toDouble(),
+            onChanged: active.enabled
+                ? (v) => setState(
+                    () => _draft = s.copyWith(
+                      activeBreak: active.copyWith(
+                        interval: Duration(minutes: v.round()),
+                      ),
+                    ),
+                  )
+                : null,
+            onChangeEnd: (_) => _save(_draft ?? s),
+          ),
+        ),
+        ListTile(
+          enabled: active.enabled,
+          title: Text(l10n.settingsFor(active.duration.inMinutes)),
+          subtitle: Slider(
+            min: BreakSettings.minActiveDuration.inMinutes.toDouble(),
+            max: BreakSettings.maxActiveDuration.inMinutes.toDouble(),
+            divisions: 14,
+            value: active.duration.inMinutes.toDouble(),
+            onChanged: active.enabled
+                ? (v) => setState(
+                    () => _draft = s.copyWith(
+                      activeBreak: active.copyWith(
+                        duration: Duration(minutes: v.round()),
+                      ),
+                    ),
+                  )
+                : null,
+            onChangeEnd: (_) => _save(_draft ?? s),
+          ),
+        ),
+        const Divider(),
+        SwitchListTile(
+          title: Text(l10n.settingsMicroBreak),
+          subtitle: Text(l10n.settingsMicroSubtitle),
+          value: s.microBreak.enabled,
+          onChanged: (v) =>
+              _save(s.copyWith(microBreak: s.microBreak.copyWith(enabled: v))),
+        ),
+        const Divider(),
+        SwitchListTile(
+          title: Text(l10n.settingsLimitHours),
+          subtitle: Text(l10n.settingsLimitHoursSubtitle),
+          value: hours.enabled,
+          onChanged: (v) =>
+              _save(s.copyWith(activeHours: hours.copyWith(enabled: v))),
+        ),
+        ListTile(
+          enabled: hours.enabled,
+          title: Text(l10n.settingsStart),
+          trailing: Text(hours.start.toString()),
+          onTap: () => _pickTime(s, start: true),
+        ),
+        ListTile(
+          enabled: hours.enabled,
+          title: Text(l10n.settingsEnd),
+          trailing: Text(hours.end.toString()),
+          onTap: () => _pickTime(s, start: false),
+        ),
+        const Divider(),
+        SwitchListTile(
+          secondary: const Icon(Icons.dark_mode_outlined),
+          title: Text(l10n.settingsDarkMode),
+          value: look.darkMode,
+          onChanged: (v) => saveLook(look.copyWith(darkMode: v)),
+        ),
+        ListTile(
+          leading: const Icon(Icons.palette_outlined),
+          title: Text(l10n.settingsColor),
+          subtitle: Text(accentName(l10n, look.accent)),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              for (final accent in AccentColor.values)
+                _ColorSwatch(
+                  accent: accent,
+                  label: accentName(l10n, accent),
+                  selected: accent == look.accent,
+                  dark: look.darkMode,
+                  onTap: () => saveLook(look.copyWith(accent: accent)),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A round, selectable color sample. Shows the primary color the theme will
+/// use, with a check mark when selected.
+class _ColorSwatch extends StatelessWidget {
+  const _ColorSwatch({
+    required this.accent,
+    required this.label,
+    required this.selected,
+    required this.dark,
+    required this.onTap,
+  });
+
+  final AccentColor accent;
+  final String label;
+  final bool selected;
+  final bool dark;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = buildTheme(
+      accent,
+      dark ? Brightness.dark : Brightness.light,
+    ).colorScheme;
+    return Semantics(
+      label: label,
+      selected: selected,
+      button: true,
+      child: Tooltip(
+        message: label,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: scheme.primary,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: selected
+                    ? Theme.of(context).colorScheme.onSurface
+                    : Colors.transparent,
+                width: 3,
+              ),
+            ),
+            child: selected ? Icon(Icons.check, color: scheme.onPrimary) : null,
+          ),
+        ),
+      ),
+    );
+  }
+}

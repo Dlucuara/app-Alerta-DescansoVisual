@@ -39,6 +39,7 @@ class BreakRepository {
             microDurationSeconds: s.microBreak.duration.inSeconds,
             activeHoursStartMinutes: s.activeHours.start.minutesSinceMidnight,
             activeHoursEndMinutes: s.activeHours.end.minutesSinceMidnight,
+            activeHoursEnabled: Value(s.activeHours.enabled),
             snoozeSeconds: s.snoozeDuration.inSeconds,
             maxConsecutiveSnoozes: s.maxConsecutiveSnoozes,
             microSkipMarginSeconds: s.microSkipMargin.inSeconds,
@@ -68,11 +69,41 @@ class BreakRepository {
             snoozeKind: Value(snooze?.kind),
             snoozeUntil: Value(snooze?.until),
             consecutiveSnoozes: s.consecutiveSnoozes,
+            pausedAt: Value(s.pausedAt),
             pausedUntil: Value(s.pausedUntil),
             pausedIndefinitely: s.pausedIndefinitely,
           ),
         );
   }
+
+  // Appearance
+
+  /// The saved look of the app, or the defaults (light, teal).
+  Stream<Appearance> watchAppearance() =>
+      _appearanceQuery().watchSingleOrNull().map(_appearanceFromRow);
+
+  Future<Appearance> loadAppearance() async =>
+      _appearanceFromRow(await _appearanceQuery().getSingleOrNull());
+
+  Future<void> saveAppearance(Appearance a) {
+    return _db
+        .into(_db.appearanceTable)
+        .insertOnConflictUpdate(
+          AppearanceTableCompanion.insert(
+            id: const Value(_rowId),
+            darkMode: a.darkMode,
+            accent: a.accent,
+          ),
+        );
+  }
+
+  SimpleSelectStatement<$AppearanceTableTable, AppearanceRow>
+  _appearanceQuery() =>
+      _db.select(_db.appearanceTable)..where((t) => t.id.equals(_rowId));
+
+  static Appearance _appearanceFromRow(AppearanceRow? r) => r == null
+      ? const Appearance()
+      : Appearance(darkMode: r.darkMode, accent: r.accent);
 
   // History
 
@@ -126,6 +157,7 @@ class BreakRepository {
       activeHours: ActiveHours(
         start: dayTime(r.activeHoursStartMinutes),
         end: dayTime(r.activeHoursEndMinutes),
+        enabled: r.activeHoursEnabled,
       ),
       snoozeDuration: Duration(seconds: r.snoozeSeconds),
       maxConsecutiveSnoozes: r.maxConsecutiveSnoozes,
@@ -141,6 +173,7 @@ class BreakRepository {
       lastMicroBreakAt: r.lastMicroBreakAt,
       snooze: kind != null && until != null ? (kind: kind, until: until) : null,
       consecutiveSnoozes: r.consecutiveSnoozes,
+      pausedAt: r.pausedAt,
       pausedUntil: r.pausedUntil,
       pausedIndefinitely: r.pausedIndefinitely,
     );

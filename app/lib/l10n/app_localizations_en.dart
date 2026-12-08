@@ -1,0 +1,196 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Descanso Visual';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navHistory => 'History';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get nextActiveBreak => 'Next active break';
+
+  @override
+  String get nextMicroBreak => 'Next 20-20-20 break';
+
+  @override
+  String atTime(String time) {
+    return 'at $time';
+  }
+
+  @override
+  String tomorrowAtTime(String time) {
+    return 'tomorrow at $time';
+  }
+
+  @override
+  String onDateAtTime(String date, String time) {
+    return '$date at $time';
+  }
+
+  @override
+  String get noBreaksScheduled => 'No breaks scheduled';
+
+  @override
+  String get pausedIndefinitely => 'Reminders paused';
+
+  @override
+  String pausedUntil(String time) {
+    return 'Paused until $time';
+  }
+
+  @override
+  String get startNow => 'Start break now';
+
+  @override
+  String get pause => 'Pause';
+
+  @override
+  String get pause30min => '30 minutes';
+
+  @override
+  String get pause1h => '1 hour';
+
+  @override
+  String get pauseUntilResumed => 'Until I resume';
+
+  @override
+  String get resume => 'Resume';
+
+  @override
+  String get todaySummary => 'Today';
+
+  @override
+  String get breakActiveTitle => 'Active break';
+
+  @override
+  String get breakMicroTitle => '20-20-20 break';
+
+  @override
+  String snooze(int minutes) {
+    return 'Snooze $minutes min';
+  }
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get tipLookFar => 'Look at something about 6 m (20 ft) away.';
+
+  @override
+  String get tipBlink => 'Blink slowly ten times.';
+
+  @override
+  String get tipCloseEyes => 'Close your eyes and relax your face.';
+
+  @override
+  String get tipStretch => 'Stand up and stretch your arms and back.';
+
+  @override
+  String get tipWalk => 'Take a short walk.';
+
+  @override
+  String get tipNeck => 'Roll your shoulders and gently turn your neck.';
+
+  @override
+  String get tipWater => 'Drink some water.';
+
+  @override
+  String get historyEmpty => 'No breaks recorded on this day.';
+
+  @override
+  String get previousDay => 'Previous day';
+
+  @override
+  String get nextDay => 'Next day';
+
+  @override
+  String get outcomeCompleted => 'Completed';
+
+  @override
+  String get outcomeSnoozed => 'Snoozed';
+
+  @override
+  String get outcomeSkipped => 'Skipped';
+
+  @override
+  String get outcomeInterrupted => 'Interrupted';
+
+  @override
+  String get settingsActiveBreak => 'Active break';
+
+  @override
+  String settingsEvery(int minutes) {
+    return 'Every $minutes min';
+  }
+
+  @override
+  String settingsFor(int minutes) {
+    return 'For $minutes min';
+  }
+
+  @override
+  String get settingsMicroBreak => '20-20-20 micro break';
+
+  @override
+  String get settingsMicroSubtitle => 'Every 20 min, look 6 m away for 20 s';
+
+  @override
+  String get settingsLimitHours => 'Limit to a schedule';
+
+  @override
+  String get settingsLimitHoursSubtitle => 'Only remind between these hours';
+
+  @override
+  String get settingsDarkMode => 'Dark mode';
+
+  @override
+  String get settingsColor => 'Color';
+
+  @override
+  String get colorTeal => 'Teal';
+
+  @override
+  String get colorBlue => 'Blue';
+
+  @override
+  String get colorIndigo => 'Indigo';
+
+  @override
+  String get colorPurple => 'Purple';
+
+  @override
+  String get colorPink => 'Pink';
+
+  @override
+  String get colorRed => 'Red';
+
+  @override
+  String get colorOrange => 'Orange';
+
+  @override
+  String get colorYellow => 'Yellow';
+
+  @override
+  String get colorGreen => 'Green';
+
+  @override
+  String get settingsStart => 'Start';
+
+  @override
+  String get settingsEnd => 'End';
+}

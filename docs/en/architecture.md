@@ -30,18 +30,20 @@ flowchart TB
 | --- | --- | --- |
 | UI | `app/lib/ui/` | Screens and view state (Riverpod providers, see ADR 0004) |
 | Core | `app/lib/core/` | Models (`BreakRule`, `BreakEvent`) and scheduler; no Flutter dependencies |
-| Data | `app/lib/data/` | `BreakRepository` and local SQLite database with Drift: settings, scheduler state and full history (ADR 0005) |
+| Data | `app/lib/data/` | `BreakRepository` and local SQLite database with Drift: settings, scheduler state, appearance and full history (ADR 0005) |
 | Platform | `app/lib/platform/` | Android notifications/alarms, Windows tray and autostart |
 
 ## Scheduler rules
 
 `BreakScheduler` (`app/lib/core/scheduler/`) is pure: it gets the current time and a `SchedulerState` and returns the next break.
 
+- Active hours are optional and off by default; the rules below that mention them apply only when the limit is on.
 - Intervals count from the end of the last break (completed, skipped or interrupted), or from the start of active hours, whichever is later.
-- An overdue break (for example after the app was closed) fires right away; a break that would fall after active hours moves to the next day.
+- If the last break is missing or from before today's active hours, counting starts when the app is running (opened, device woken up) instead of at the start of active hours, so no break fires right away. Turning a break on also starts its count.
+- A break that became overdue during today's active hours (for example the app was closed for a while) fires right away; a break that would fall after active hours moves to the next day.
 - An active break also restarts the 20-20-20 count. A micro break is not shown if an active break is due within 5 minutes.
 - Snooze: 5 min, at most 2 times in a row. A snooze that lands after active hours waits for the next day.
-- Pause: counting restarts when a timed pause ends or when reminders are resumed.
+- Pause: the countdown freezes. When a timed pause ends or the user resumes, it continues where it stopped (next breaks move later by the time spent paused).
 
 ## How reminders fire
 
