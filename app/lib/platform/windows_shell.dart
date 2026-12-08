@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:launch_at_startup/launch_at_startup.dart';
 import 'package:tray_manager/tray_manager.dart' as tray;
@@ -26,7 +27,22 @@ class WindowsShell implements DesktopShell {
   bool? _menuPaused;
   String? _tooltip;
 
-  win.Window? get _window => win.WindowManager.instance.getCurrent();
+  /// Native menus and items must outlive the Dart objects' scope: if they
+  /// were garbage collected, Windows would be left with freed menus. Menus
+  /// are only rebuilt when pause state changes, so keeping them is cheap.
+  final _menuObjects = <Object>[];
+
+  /// The app window, found once and kept. nativeapi finds the "current"
+  /// window through the active window, which does not exist while the app
+  /// is hidden in the tray, so it must be resolved early and remembered.
+  win.Window? _cachedWindow;
+
+  win.Window? get _window =>
+      _cachedWindow ??= win.WindowManager.instance.getCurrent();
+
+  static void _log(String message) {
+    if (kDebugMode) debugPrint('[WindowsShell] $message');
+  }
 
   @override
   bool get supportsStartWithSystem => true;
@@ -35,6 +51,9 @@ class WindowsShell implements DesktopShell {
   Future<void> start(DesktopActions actions, DesktopTexts texts) async {
     _actions = actions;
     _texts = texts;
+    // Resolve the window now, while it is still the active one (also when
+    // started hidden).
+    _log('window found at start: ${_window != null}');
 
     await _notifications.initialize(
       settings: const InitializationSettings(
@@ -53,6 +72,7 @@ class WindowsShell implements DesktopShell {
     icon.setTooltip(_appName);
     icon.setContextMenuTrigger(tray.ContextMenuTrigger.rightClicked);
     icon.addListener((event) {
+      _log('tray event: ${event.runtimeType}');
       if (event is tray.TrayIconClickedEvent ||
           event is tray.TrayIconDoubleClickedEvent) {
         actions.openWindow();
@@ -84,9 +104,13 @@ class WindowsShell implements DesktopShell {
       );
       if (item == null) return;
       item.addListener((event) {
-        if (event is tray.MenuItemClickedEvent) onClick();
+        if (event is tray.MenuItemClickedEvent) {
+          _log('menu: $label');
+          onClick();
+        }
       });
       menu.addItem(item);
+      _menuObjects.add(item);
     }
 
     add(texts.open, actions.openWindow);
@@ -102,6 +126,7 @@ class WindowsShell implements DesktopShell {
     menu.addSeparator();
     add(texts.quit, _quit);
     icon.setContextMenu(menu);
+    _menuObjects.add(menu);
   }
 
   @override
@@ -116,6 +141,7 @@ class WindowsShell implements DesktopShell {
   @override
   void showWindow() {
     final window = _window;
+    _log('showWindow (window found: ${window != null})');
     if (window == null) return;
     if (window.isMinimized) window.restore();
     window.show();
@@ -170,6 +196,7 @@ class WindowsShell implements DesktopShell {
 
   @override
   Future<void> dispose() async {
+    _log('dispose');
     _trayIcon?.setVisible(false);
     _trayIcon?.dispose();
     _trayIcon = null;
