@@ -20,6 +20,8 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ### Fixed
 - Pausing and resuming no longer restarts the countdown; it continues where it stopped. Database schema 4 stores when the pause started.
+- A break started with the Home "Start break now" button now also keeps the window on top and disables the close button (no notification, since the user started it).
 
 ### Changed
 - Active hours (RF-07) are now an optional "Limit to a schedule" setting, off by default, so breaks happen every hour at any time. Database schema 2 adds the setting; existing databases are migrated.
+- Bigger break countdown: 300 px ring (shrinks on narrow screens) with larger, fixed-width digits.

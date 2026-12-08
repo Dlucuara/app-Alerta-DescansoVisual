@@ -47,7 +47,12 @@ abstract interface class DesktopShell {
   void updateStatus({required String tooltip, required bool paused});
 
   /// A break starts: notify and show the window in front of other windows.
-  Future<void> breakStarted({required String title, required String body});
+  /// [notify] is false when the user started the break themselves.
+  Future<void> breakStarted({
+    required String title,
+    required String body,
+    bool notify = true,
+  });
 
   /// The break ended: the window no longer stays on top.
   Future<void> breakEnded();
@@ -78,6 +83,7 @@ class NoopDesktopShell implements DesktopShell {
   Future<void> breakStarted({
     required String title,
     required String body,
+    bool notify = true,
   }) async {}
 
   @override

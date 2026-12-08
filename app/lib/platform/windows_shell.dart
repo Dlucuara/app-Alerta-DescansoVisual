@@ -1,4 +1,4 @@
-﻿import 'dart:io';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -151,15 +151,18 @@ class WindowsShell implements DesktopShell {
   Future<void> breakStarted({
     required String title,
     required String body,
+    bool notify = true,
   }) async {
-    await _notifications.show(
-      id: _breakNotificationId,
-      title: title,
-      body: body,
-      notificationDetails: const NotificationDetails(
-        windows: WindowsNotificationDetails(),
-      ),
-    );
+    if (notify) {
+      await _notifications.show(
+        id: _breakNotificationId,
+        title: title,
+        body: body,
+        notificationDetails: const NotificationDetails(
+          windows: WindowsNotificationDetails(),
+        ),
+      );
+    }
     showWindow();
     // While the break lasts the close button is disabled, so a break cannot
     // be dodged by hiding the window without skipping it.

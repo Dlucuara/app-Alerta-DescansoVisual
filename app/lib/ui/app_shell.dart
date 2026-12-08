@@ -73,9 +73,14 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
   }
 
   /// Notifies, brings the window to the front and shows the break screen.
-  Future<void> _runBreak(BreakKind kind, Duration duration) async {
+  Future<void> _runBreak(
+    BreakKind kind,
+    Duration duration, {
+    bool notify = true,
+  }) async {
     final l10n = AppLocalizations.of(context);
     await _shell.breakStarted(
+      notify: notify,
       title: kind == BreakKind.active
           ? l10n.breakActiveTitle
           : l10n.breakMicroTitle,
@@ -122,6 +127,7 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
     _runBreak(
       BreakKind.active,
       session.settings.activeBreak.duration,
+      notify: false,
     ).whenComplete(() => _breakOpen = false);
   }
 
@@ -145,7 +151,7 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.appTitle)),
       body: switch (_tab) {
-        0 => const HomeScreen(),
+        0 => HomeScreen(onStartBreak: startBreakNow),
         1 => const HistoryScreen(),
         _ => const SettingsScreen(),
       },

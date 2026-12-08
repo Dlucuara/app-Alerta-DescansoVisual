@@ -72,6 +72,20 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('the Home "start now" button goes through the shell, silently', (
+    tester,
+  ) async {
+    await pumpApp(tester, repo: repo, clock: clock, shell: shell);
+    await tester.tap(find.text('Empezar descanso ahora'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(shell.calls, contains('breakStarted:Pausa activa:silent'));
+
+    await tester.tap(find.text('Saltar'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(shell.calls.last, 'breakEnded');
+    await unmount(tester);
+  });
+
   testWidgets('"Start with Windows" switch saves and applies', (tester) async {
     await pumpApp(tester, repo: repo, clock: clock, shell: shell);
     await tester.tap(find.text('Ajustes'));
