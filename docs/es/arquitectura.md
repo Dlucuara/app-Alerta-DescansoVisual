@@ -43,7 +43,7 @@ flowchart TB
 - Un descanso que se atrasó dentro del horario activo de hoy (por ejemplo, si la app estuvo cerrada un rato) se lanza de inmediato; uno que caería después del horario activo pasa al día siguiente.
 - Una pausa activa también reinicia el conteo del 20-20-20. El micro descanso no se muestra si falta menos de 5 min para una pausa activa.
 - Posponer: 5 min, máximo 2 veces seguidas. Si al posponer se sale del horario activo, el aviso espera al día siguiente.
-- Pausar: el conteo vuelve a empezar cuando termina una pausa con tiempo o cuando se reactivan los avisos.
+- Pausar: la cuenta regresiva se congela. Cuando termina una pausa con tiempo o se reanuda, sigue donde iba (los próximos descansos se corren lo que duró la pausa).
 
 ## Cómo se disparan los avisos
 

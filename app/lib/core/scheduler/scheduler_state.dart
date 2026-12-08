@@ -11,6 +11,7 @@ final class SchedulerState {
     this.lastMicroBreakAt,
     this.snooze,
     this.consecutiveSnoozes = 0,
+    this.pausedAt,
     this.pausedUntil,
     this.pausedIndefinitely = false,
   });
@@ -27,8 +28,11 @@ final class SchedulerState {
   /// Snoozes in a row for the current break (RF-05).
   final int consecutiveSnoozes;
 
-  /// End of the last timed pause, or the moment reminders were resumed.
-  /// Interval counting never starts before this moment (RF-06).
+  /// When the current or last pause started (RF-06).
+  final DateTime? pausedAt;
+
+  /// End of a timed pause (RF-06). Last-break times are already shifted by
+  /// the pause length, so the countdown continues where it stopped.
   final DateTime? pausedUntil;
 
   /// Reminders are paused until the user resumes them (RF-06).
@@ -41,6 +45,7 @@ final class SchedulerState {
       other.lastMicroBreakAt == lastMicroBreakAt &&
       other.snooze == snooze &&
       other.consecutiveSnoozes == consecutiveSnoozes &&
+      other.pausedAt == pausedAt &&
       other.pausedUntil == pausedUntil &&
       other.pausedIndefinitely == pausedIndefinitely;
 
@@ -50,6 +55,7 @@ final class SchedulerState {
     lastMicroBreakAt,
     snooze,
     consecutiveSnoozes,
+    pausedAt,
     pausedUntil,
     pausedIndefinitely,
   );
@@ -58,6 +64,7 @@ final class SchedulerState {
   String toString() =>
       'SchedulerState(lastActive: $lastActiveBreakAt, '
       'lastMicro: $lastMicroBreakAt, snooze: $snooze, '
-      'consecutiveSnoozes: $consecutiveSnoozes, pausedUntil: $pausedUntil, '
+      'consecutiveSnoozes: $consecutiveSnoozes, pausedAt: $pausedAt, '
+      'pausedUntil: $pausedUntil, '
       'pausedIndefinitely: $pausedIndefinitely)';
 }

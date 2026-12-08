@@ -43,7 +43,7 @@ flowchart TB
 - A break that became overdue during today's active hours (for example the app was closed for a while) fires right away; a break that would fall after active hours moves to the next day.
 - An active break also restarts the 20-20-20 count. A micro break is not shown if an active break is due within 5 minutes.
 - Snooze: 5 min, at most 2 times in a row. A snooze that lands after active hours waits for the next day.
-- Pause: counting restarts when a timed pause ends or when reminders are resumed.
+- Pause: the countdown freezes. When a timed pause ends or the user resumes, it continues where it stopped (next breaks move later by the time spent paused).
 
 ## How reminders fire
 

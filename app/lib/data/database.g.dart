@@ -922,6 +922,17 @@ class $SchedulerStateTableTable extends SchedulerStateTable
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _pausedAtMeta = const VerificationMeta(
+    'pausedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> pausedAt = GeneratedColumn<DateTime>(
+    'paused_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _pausedUntilMeta = const VerificationMeta(
     'pausedUntil',
   );
@@ -954,6 +965,7 @@ class $SchedulerStateTableTable extends SchedulerStateTable
     snoozeKind,
     snoozeUntil,
     consecutiveSnoozes,
+    pausedAt,
     pausedUntil,
     pausedIndefinitely,
   ];
@@ -1010,6 +1022,12 @@ class $SchedulerStateTableTable extends SchedulerStateTable
     } else if (isInserting) {
       context.missing(_consecutiveSnoozesMeta);
     }
+    if (data.containsKey('paused_at')) {
+      context.handle(
+        _pausedAtMeta,
+        pausedAt.isAcceptableOrUnknown(data['paused_at']!, _pausedAtMeta),
+      );
+    }
     if (data.containsKey('paused_until')) {
       context.handle(
         _pausedUntilMeta,
@@ -1065,6 +1083,10 @@ class $SchedulerStateTableTable extends SchedulerStateTable
         DriftSqlType.int,
         data['${effectivePrefix}consecutive_snoozes'],
       )!,
+      pausedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}paused_at'],
+      ),
       pausedUntil: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}paused_until'],
@@ -1095,6 +1117,9 @@ class SchedulerStateRow extends DataClass
   final BreakKind? snoozeKind;
   final DateTime? snoozeUntil;
   final int consecutiveSnoozes;
+
+  /// Added in schema 4.
+  final DateTime? pausedAt;
   final DateTime? pausedUntil;
   final bool pausedIndefinitely;
   const SchedulerStateRow({
@@ -1104,6 +1129,7 @@ class SchedulerStateRow extends DataClass
     this.snoozeKind,
     this.snoozeUntil,
     required this.consecutiveSnoozes,
+    this.pausedAt,
     this.pausedUntil,
     required this.pausedIndefinitely,
   });
@@ -1126,6 +1152,9 @@ class SchedulerStateRow extends DataClass
       map['snooze_until'] = Variable<DateTime>(snoozeUntil);
     }
     map['consecutive_snoozes'] = Variable<int>(consecutiveSnoozes);
+    if (!nullToAbsent || pausedAt != null) {
+      map['paused_at'] = Variable<DateTime>(pausedAt);
+    }
     if (!nullToAbsent || pausedUntil != null) {
       map['paused_until'] = Variable<DateTime>(pausedUntil);
     }
@@ -1149,6 +1178,9 @@ class SchedulerStateRow extends DataClass
           ? const Value.absent()
           : Value(snoozeUntil),
       consecutiveSnoozes: Value(consecutiveSnoozes),
+      pausedAt: pausedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pausedAt),
       pausedUntil: pausedUntil == null && nullToAbsent
           ? const Value.absent()
           : Value(pausedUntil),
@@ -1174,6 +1206,7 @@ class SchedulerStateRow extends DataClass
       ),
       snoozeUntil: serializer.fromJson<DateTime?>(json['snoozeUntil']),
       consecutiveSnoozes: serializer.fromJson<int>(json['consecutiveSnoozes']),
+      pausedAt: serializer.fromJson<DateTime?>(json['pausedAt']),
       pausedUntil: serializer.fromJson<DateTime?>(json['pausedUntil']),
       pausedIndefinitely: serializer.fromJson<bool>(json['pausedIndefinitely']),
     );
@@ -1190,6 +1223,7 @@ class SchedulerStateRow extends DataClass
       ),
       'snoozeUntil': serializer.toJson<DateTime?>(snoozeUntil),
       'consecutiveSnoozes': serializer.toJson<int>(consecutiveSnoozes),
+      'pausedAt': serializer.toJson<DateTime?>(pausedAt),
       'pausedUntil': serializer.toJson<DateTime?>(pausedUntil),
       'pausedIndefinitely': serializer.toJson<bool>(pausedIndefinitely),
     };
@@ -1202,6 +1236,7 @@ class SchedulerStateRow extends DataClass
     Value<BreakKind?> snoozeKind = const Value.absent(),
     Value<DateTime?> snoozeUntil = const Value.absent(),
     int? consecutiveSnoozes,
+    Value<DateTime?> pausedAt = const Value.absent(),
     Value<DateTime?> pausedUntil = const Value.absent(),
     bool? pausedIndefinitely,
   }) => SchedulerStateRow(
@@ -1215,6 +1250,7 @@ class SchedulerStateRow extends DataClass
     snoozeKind: snoozeKind.present ? snoozeKind.value : this.snoozeKind,
     snoozeUntil: snoozeUntil.present ? snoozeUntil.value : this.snoozeUntil,
     consecutiveSnoozes: consecutiveSnoozes ?? this.consecutiveSnoozes,
+    pausedAt: pausedAt.present ? pausedAt.value : this.pausedAt,
     pausedUntil: pausedUntil.present ? pausedUntil.value : this.pausedUntil,
     pausedIndefinitely: pausedIndefinitely ?? this.pausedIndefinitely,
   );
@@ -1236,6 +1272,7 @@ class SchedulerStateRow extends DataClass
       consecutiveSnoozes: data.consecutiveSnoozes.present
           ? data.consecutiveSnoozes.value
           : this.consecutiveSnoozes,
+      pausedAt: data.pausedAt.present ? data.pausedAt.value : this.pausedAt,
       pausedUntil: data.pausedUntil.present
           ? data.pausedUntil.value
           : this.pausedUntil,
@@ -1254,6 +1291,7 @@ class SchedulerStateRow extends DataClass
           ..write('snoozeKind: $snoozeKind, ')
           ..write('snoozeUntil: $snoozeUntil, ')
           ..write('consecutiveSnoozes: $consecutiveSnoozes, ')
+          ..write('pausedAt: $pausedAt, ')
           ..write('pausedUntil: $pausedUntil, ')
           ..write('pausedIndefinitely: $pausedIndefinitely')
           ..write(')'))
@@ -1268,6 +1306,7 @@ class SchedulerStateRow extends DataClass
     snoozeKind,
     snoozeUntil,
     consecutiveSnoozes,
+    pausedAt,
     pausedUntil,
     pausedIndefinitely,
   );
@@ -1281,6 +1320,7 @@ class SchedulerStateRow extends DataClass
           other.snoozeKind == this.snoozeKind &&
           other.snoozeUntil == this.snoozeUntil &&
           other.consecutiveSnoozes == this.consecutiveSnoozes &&
+          other.pausedAt == this.pausedAt &&
           other.pausedUntil == this.pausedUntil &&
           other.pausedIndefinitely == this.pausedIndefinitely);
 }
@@ -1292,6 +1332,7 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
   final Value<BreakKind?> snoozeKind;
   final Value<DateTime?> snoozeUntil;
   final Value<int> consecutiveSnoozes;
+  final Value<DateTime?> pausedAt;
   final Value<DateTime?> pausedUntil;
   final Value<bool> pausedIndefinitely;
   const SchedulerStateTableCompanion({
@@ -1301,6 +1342,7 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
     this.snoozeKind = const Value.absent(),
     this.snoozeUntil = const Value.absent(),
     this.consecutiveSnoozes = const Value.absent(),
+    this.pausedAt = const Value.absent(),
     this.pausedUntil = const Value.absent(),
     this.pausedIndefinitely = const Value.absent(),
   });
@@ -1311,6 +1353,7 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
     this.snoozeKind = const Value.absent(),
     this.snoozeUntil = const Value.absent(),
     required int consecutiveSnoozes,
+    this.pausedAt = const Value.absent(),
     this.pausedUntil = const Value.absent(),
     required bool pausedIndefinitely,
   }) : consecutiveSnoozes = Value(consecutiveSnoozes),
@@ -1322,6 +1365,7 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
     Expression<String>? snoozeKind,
     Expression<DateTime>? snoozeUntil,
     Expression<int>? consecutiveSnoozes,
+    Expression<DateTime>? pausedAt,
     Expression<DateTime>? pausedUntil,
     Expression<bool>? pausedIndefinitely,
   }) {
@@ -1332,6 +1376,7 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
       if (snoozeKind != null) 'snooze_kind': snoozeKind,
       if (snoozeUntil != null) 'snooze_until': snoozeUntil,
       if (consecutiveSnoozes != null) 'consecutive_snoozes': consecutiveSnoozes,
+      if (pausedAt != null) 'paused_at': pausedAt,
       if (pausedUntil != null) 'paused_until': pausedUntil,
       if (pausedIndefinitely != null) 'paused_indefinitely': pausedIndefinitely,
     });
@@ -1344,6 +1389,7 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
     Value<BreakKind?>? snoozeKind,
     Value<DateTime?>? snoozeUntil,
     Value<int>? consecutiveSnoozes,
+    Value<DateTime?>? pausedAt,
     Value<DateTime?>? pausedUntil,
     Value<bool>? pausedIndefinitely,
   }) {
@@ -1354,6 +1400,7 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
       snoozeKind: snoozeKind ?? this.snoozeKind,
       snoozeUntil: snoozeUntil ?? this.snoozeUntil,
       consecutiveSnoozes: consecutiveSnoozes ?? this.consecutiveSnoozes,
+      pausedAt: pausedAt ?? this.pausedAt,
       pausedUntil: pausedUntil ?? this.pausedUntil,
       pausedIndefinitely: pausedIndefinitely ?? this.pausedIndefinitely,
     );
@@ -1382,6 +1429,9 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
     if (consecutiveSnoozes.present) {
       map['consecutive_snoozes'] = Variable<int>(consecutiveSnoozes.value);
     }
+    if (pausedAt.present) {
+      map['paused_at'] = Variable<DateTime>(pausedAt.value);
+    }
     if (pausedUntil.present) {
       map['paused_until'] = Variable<DateTime>(pausedUntil.value);
     }
@@ -1400,6 +1450,7 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
           ..write('snoozeKind: $snoozeKind, ')
           ..write('snoozeUntil: $snoozeUntil, ')
           ..write('consecutiveSnoozes: $consecutiveSnoozes, ')
+          ..write('pausedAt: $pausedAt, ')
           ..write('pausedUntil: $pausedUntil, ')
           ..write('pausedIndefinitely: $pausedIndefinitely')
           ..write(')'))
@@ -2381,6 +2432,7 @@ typedef $$SchedulerStateTableTableCreateCompanionBuilder =
       Value<BreakKind?> snoozeKind,
       Value<DateTime?> snoozeUntil,
       required int consecutiveSnoozes,
+      Value<DateTime?> pausedAt,
       Value<DateTime?> pausedUntil,
       required bool pausedIndefinitely,
     });
@@ -2392,6 +2444,7 @@ typedef $$SchedulerStateTableTableUpdateCompanionBuilder =
       Value<BreakKind?> snoozeKind,
       Value<DateTime?> snoozeUntil,
       Value<int> consecutiveSnoozes,
+      Value<DateTime?> pausedAt,
       Value<DateTime?> pausedUntil,
       Value<bool> pausedIndefinitely,
     });
@@ -2433,6 +2486,11 @@ class $$SchedulerStateTableTableFilterComposer
 
   ColumnFilters<int> get consecutiveSnoozes => $composableBuilder(
     column: $table.consecutiveSnoozes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get pausedAt => $composableBuilder(
+    column: $table.pausedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2486,6 +2544,11 @@ class $$SchedulerStateTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get pausedAt => $composableBuilder(
+    column: $table.pausedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get pausedUntil => $composableBuilder(
     column: $table.pausedUntil,
     builder: (column) => ColumnOrderings(column),
@@ -2534,6 +2597,9 @@ class $$SchedulerStateTableTableAnnotationComposer
     column: $table.consecutiveSnoozes,
     builder: (column) => column,
   );
+
+  GeneratedColumn<DateTime> get pausedAt =>
+      $composableBuilder(column: $table.pausedAt, builder: (column) => column);
 
   GeneratedColumn<DateTime> get pausedUntil => $composableBuilder(
     column: $table.pausedUntil,
@@ -2595,6 +2661,7 @@ class $$SchedulerStateTableTableTableManager
                 Value<BreakKind?> snoozeKind = const Value.absent(),
                 Value<DateTime?> snoozeUntil = const Value.absent(),
                 Value<int> consecutiveSnoozes = const Value.absent(),
+                Value<DateTime?> pausedAt = const Value.absent(),
                 Value<DateTime?> pausedUntil = const Value.absent(),
                 Value<bool> pausedIndefinitely = const Value.absent(),
               }) => SchedulerStateTableCompanion(
@@ -2604,6 +2671,7 @@ class $$SchedulerStateTableTableTableManager
                 snoozeKind: snoozeKind,
                 snoozeUntil: snoozeUntil,
                 consecutiveSnoozes: consecutiveSnoozes,
+                pausedAt: pausedAt,
                 pausedUntil: pausedUntil,
                 pausedIndefinitely: pausedIndefinitely,
               ),
@@ -2615,6 +2683,7 @@ class $$SchedulerStateTableTableTableManager
                 Value<BreakKind?> snoozeKind = const Value.absent(),
                 Value<DateTime?> snoozeUntil = const Value.absent(),
                 required int consecutiveSnoozes,
+                Value<DateTime?> pausedAt = const Value.absent(),
                 Value<DateTime?> pausedUntil = const Value.absent(),
                 required bool pausedIndefinitely,
               }) => SchedulerStateTableCompanion.insert(
@@ -2624,6 +2693,7 @@ class $$SchedulerStateTableTableTableManager
                 snoozeKind: snoozeKind,
                 snoozeUntil: snoozeUntil,
                 consecutiveSnoozes: consecutiveSnoozes,
+                pausedAt: pausedAt,
                 pausedUntil: pausedUntil,
                 pausedIndefinitely: pausedIndefinitely,
               ),

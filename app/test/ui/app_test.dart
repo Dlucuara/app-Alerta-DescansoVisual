@@ -98,8 +98,14 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('pause until resumed, then resume', (tester) async {
+  testWidgets('pause until resumed, then resume keeps the countdown', (
+    tester,
+  ) async {
+    // Opened at 8:30: next break at 9:30. Wait 10 min, then pause.
     await pumpApp(tester, repo: repo, clock: clock);
+    clock.now = DateTime(2026, 12, 7, 8, 40);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('50:00'), findsOneWidget);
     await tester.tap(find.text('Pausar'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     await tester.tap(find.text('Hasta reactivar'));
@@ -108,9 +114,14 @@ void main() {
     expect(find.text('Avisos pausados'), findsOneWidget);
     expect(repo.schedulerState.pausedIndefinitely, isTrue);
 
+    // Paused for 20 min; after resuming, still 50 min left.
+    clock.now = DateTime(2026, 12, 7, 9);
+    await tester.pump(const Duration(seconds: 1));
     await tester.tap(find.text('Reanudar'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     expect(find.text('Próxima pausa activa'), findsOneWidget);
+    expect(find.text('50:00'), findsOneWidget);
+    expect(find.text('a las 9:50'), findsOneWidget);
     await unmount(tester);
   });
 

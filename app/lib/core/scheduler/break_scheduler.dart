@@ -41,7 +41,8 @@ final class ScheduledBreak {
 ///   [BreakSettings.microSkipMargin] (RF-02).
 /// - Snoozing postpones the break by [BreakSettings.snoozeDuration], at most
 ///   [BreakSettings.maxConsecutiveSnoozes] times in a row (RF-05).
-/// - Pausing stops reminders; counting restarts when the pause ends (RF-06).
+/// - Pausing freezes the countdown; it continues where it stopped when the
+///   pause ends or the user resumes (RF-06).
 final class BreakScheduler {
   const BreakScheduler(this.settings);
 
@@ -75,18 +76,10 @@ final class BreakScheduler {
     final active = settings.activeBreak;
     final micro = settings.microBreak;
     final activeAt = active.enabled
-        ? _dueAt(
-            active.interval,
-            _floor(state.lastActiveBreakAt, pausedUntil),
-            earliest,
-          )
+        ? _dueAt(active.interval, state.lastActiveBreakAt, earliest)
         : null;
     var microAt = micro.enabled
-        ? _dueAt(
-            micro.interval,
-            _floor(state.lastMicroBreakAt, pausedUntil),
-            earliest,
-          )
+        ? _dueAt(micro.interval, state.lastMicroBreakAt, earliest)
         : null;
 
     if (activeAt != null &&
@@ -134,6 +127,7 @@ final class BreakScheduler {
         lastMicroBreakAt: state.lastMicroBreakAt,
         snooze: (kind: kind, until: at.add(settings.snoozeDuration)),
         consecutiveSnoozes: state.consecutiveSnoozes + 1,
+        pausedAt: state.pausedAt,
         pausedUntil: state.pausedUntil,
         pausedIndefinitely: state.pausedIndefinitely,
       );
@@ -142,6 +136,7 @@ final class BreakScheduler {
     return SchedulerState(
       lastActiveBreakAt: isActive ? at : state.lastActiveBreakAt,
       lastMicroBreakAt: at,
+      pausedAt: state.pausedAt,
       pausedUntil: state.pausedUntil,
       pausedIndefinitely: state.pausedIndefinitely,
     );
@@ -170,6 +165,7 @@ final class BreakScheduler {
       lastMicroBreakAt: micro,
       snooze: state.snooze,
       consecutiveSnoozes: state.consecutiveSnoozes,
+      pausedAt: state.pausedAt,
       pausedUntil: state.pausedUntil,
       pausedIndefinitely: state.pausedIndefinitely,
     );
@@ -189,32 +185,52 @@ final class BreakScheduler {
       lastMicroBreakAt: kind == BreakKind.micro ? now : state.lastMicroBreakAt,
       snooze: state.snooze,
       consecutiveSnoozes: state.consecutiveSnoozes,
+      pausedAt: state.pausedAt,
       pausedUntil: state.pausedUntil,
       pausedIndefinitely: state.pausedIndefinitely,
     );
   }
 
+  /// Whether reminders are paused at [now].
+  bool isPaused(SchedulerState state, DateTime now) =>
+      state.pausedIndefinitely || (state.pausedUntil?.isAfter(now) ?? false);
+
   /// Pauses reminders for [duration] from [now], or until [resume] when
-  /// [duration] is `null`. Clears any pending snooze.
+  /// [duration] is `null`. The countdown freezes: a timed pause moves the
+  /// next breaks later by [duration]. Clears any pending snooze.
   SchedulerState pause(
     SchedulerState state,
     DateTime now, {
     Duration? duration,
   }) {
+    final s = isPaused(state, now) ? resume(state, now) : state;
+    final shift = duration ?? Duration.zero;
     return SchedulerState(
-      lastActiveBreakAt: state.lastActiveBreakAt,
-      lastMicroBreakAt: state.lastMicroBreakAt,
-      pausedUntil: duration == null ? state.pausedUntil : now.add(duration),
+      lastActiveBreakAt: s.lastActiveBreakAt?.add(shift),
+      lastMicroBreakAt: s.lastMicroBreakAt?.add(shift),
+      pausedAt: now,
+      pausedUntil: duration == null ? null : now.add(duration),
       pausedIndefinitely: duration == null,
     );
   }
 
-  /// Resumes reminders at [now]; intervals count from this moment.
+  /// Resumes reminders at [now]. The countdown continues where it stopped:
+  /// next breaks move later by the time actually spent paused.
   SchedulerState resume(SchedulerState state, DateTime now) {
+    final pausedAt = state.pausedAt;
+    final until = state.pausedUntil;
+    var shift = Duration.zero;
+    if (state.pausedIndefinitely && pausedAt != null) {
+      shift = now.difference(pausedAt);
+    } else if (until != null && until.isAfter(now)) {
+      // Timed pause ended early: undo the part that did not happen.
+      shift = -until.difference(now);
+    }
     return SchedulerState(
-      lastActiveBreakAt: state.lastActiveBreakAt,
-      lastMicroBreakAt: state.lastMicroBreakAt,
-      pausedUntil: now,
+      lastActiveBreakAt: state.lastActiveBreakAt?.add(shift),
+      lastMicroBreakAt: state.lastMicroBreakAt?.add(shift),
+      snooze: state.snooze,
+      consecutiveSnoozes: state.consecutiveSnoozes,
     );
   }
 
@@ -242,12 +258,6 @@ final class BreakScheduler {
     BreakKind.active => settings.activeBreak,
     BreakKind.micro => settings.microBreak,
   };
-
-  static DateTime? _floor(DateTime? anchor, DateTime? floor) {
-    if (anchor == null) return floor;
-    if (floor == null) return anchor;
-    return _later(anchor, floor);
-  }
 
   static DateTime _later(DateTime a, DateTime b) => a.isAfter(b) ? a : b;
 }

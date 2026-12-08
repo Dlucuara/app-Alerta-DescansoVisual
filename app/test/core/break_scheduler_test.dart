@@ -276,25 +276,49 @@ void main() {
     });
   });
 
-  group('pause (RF-06)', () {
+  group('pause (RF-06): the countdown freezes', () {
     const s = BreakScheduler(defaults);
+    // Last break at 9:30, so the next one is due at 10:30.
+    final base = SchedulerState(lastActiveBreakAt: t(9, 30));
+    const hour = Duration(hours: 1);
 
-    test('a timed pause delays breaks and counting restarts after it', () {
-      final state = s.pause(empty, t(10), duration: const Duration(hours: 1));
-      expect(s.nextBreak(state, t(10, 1))!.at, t(12));
+    test('a timed pause moves the next break later by its length', () {
+      final state = s.pause(base, t(10), duration: hour);
+      expect(s.isPaused(state, t(10, 30)), isTrue);
+      expect(s.nextBreak(state, t(10, 1))!.at, t(11, 30));
+      // After the pause ends on its own: still 30 min left at 11:00.
+      expect(s.isPaused(state, t(11)), isFalse);
+      expect(s.nextBreak(state, t(11))!.at, t(11, 30));
     });
 
-    test('an indefinite pause stops breaks until resumed', () {
-      var state = s.pause(empty, t(10));
+    test('an indefinite pause keeps the remaining time until resumed', () {
+      var state = s.pause(base, t(10));
       expect(state.pausedIndefinitely, isTrue);
       expect(s.nextBreak(state, t(12)), isNull);
 
       state = s.resume(state, t(14));
       expect(state.pausedIndefinitely, isFalse);
-      expect(s.nextBreak(state, t(14))!.at, t(15));
+      expect(s.isPaused(state, t(14)), isFalse);
+      // 30 min were left when pausing at 10:00.
+      expect(s.nextBreak(state, t(14))!.at, t(14, 30));
     });
 
-    test('pausing clears a pending snooze', () {
+    test('resuming a timed pause early only counts the time paused', () {
+      var state = s.pause(base, t(10), duration: hour);
+      state = s.resume(state, t(10, 20));
+      expect(s.nextBreak(state, t(10, 20))!.at, t(10, 50));
+    });
+
+    test('pausing again while paused does not lose time', () {
+      var state = s.pause(base, t(10), duration: hour);
+      // At 10:15 switch to "until I resume": 15 min were paused so far.
+      state = s.pause(state, t(10, 15));
+      state = s.resume(state, t(10, 45));
+      // 30 min left at 10:00, paused 45 min in total.
+      expect(s.nextBreak(state, t(10, 45))!.at, t(11, 15));
+    });
+
+    test('pausing clears a pending snooze and keeps empty counts empty', () {
       var state = s.recordOutcome(
         empty,
         BreakKind.active,
@@ -303,7 +327,8 @@ void main() {
       );
       state = s.pause(state, t(9, 1), duration: const Duration(minutes: 30));
       expect(state.snooze, isNull);
-      expect(s.nextBreak(state, t(9, 2))!.at, t(10, 31));
+      expect(state.lastActiveBreakAt, isNull);
+      expect(s.nextBreak(state, t(9, 2))!.at, t(9, 31));
     });
   });
 

@@ -69,6 +69,7 @@ class BreakRepository {
             snoozeKind: Value(snooze?.kind),
             snoozeUntil: Value(snooze?.until),
             consecutiveSnoozes: s.consecutiveSnoozes,
+            pausedAt: Value(s.pausedAt),
             pausedUntil: Value(s.pausedUntil),
             pausedIndefinitely: s.pausedIndefinitely,
           ),
@@ -172,6 +173,7 @@ class BreakRepository {
       lastMicroBreakAt: r.lastMicroBreakAt,
       snooze: kind != null && until != null ? (kind: kind, until: until) : null,
       consecutiveSnoozes: r.consecutiveSnoozes,
+      pausedAt: r.pausedAt,
       pausedUntil: r.pausedUntil,
       pausedIndefinitely: r.pausedIndefinitely,
     );

@@ -50,6 +50,9 @@ class SchedulerStateTable extends Table {
   TextColumn get snoozeKind => textEnum<BreakKind>().nullable()();
   DateTimeColumn get snoozeUntil => dateTime().nullable()();
   IntColumn get consecutiveSnoozes => integer()();
+
+  /// Added in schema 4.
+  DateTimeColumn get pausedAt => dateTime().nullable()();
   DateTimeColumn get pausedUntil => dateTime().nullable()();
   BoolColumn get pausedIndefinitely => boolean()();
 
@@ -103,7 +106,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -113,6 +116,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 3) {
         await m.createTable(appearanceTable);
+      }
+      if (from < 4) {
+        await m.addColumn(schedulerStateTable, schedulerStateTable.pausedAt);
       }
     },
   );

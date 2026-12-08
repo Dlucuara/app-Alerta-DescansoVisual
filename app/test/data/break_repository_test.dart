@@ -78,7 +78,7 @@ void main() {
     );
   });
 
-  test('upgrades a schema 1 database: the hours limit starts off', () async {
+  test('upgrades a schema 1 database to the latest schema', () async {
     final old = AppDatabase(
       NativeDatabase.memory(
         setup: (raw) {
@@ -100,6 +100,20 @@ void main() {
           raw.execute('''
             INSERT INTO settings VALUES
               (1, 1, 2700, 300, 0, 1200, 20, 540, 1020, 300, 2, 300)''');
+          raw.execute('''
+            CREATE TABLE scheduler_state (
+              id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
+              last_active_break_at INTEGER NULL,
+              last_micro_break_at INTEGER NULL,
+              snooze_kind TEXT NULL,
+              snooze_until INTEGER NULL,
+              consecutive_snoozes INTEGER NOT NULL,
+              paused_until INTEGER NULL,
+              paused_indefinitely INTEGER NOT NULL
+            )''');
+          raw.execute('''
+            INSERT INTO scheduler_state VALUES
+              (1, 1796634000, NULL, NULL, NULL, 0, NULL, 0)''');
           raw.execute('PRAGMA user_version = 1');
         },
       ),
@@ -111,6 +125,9 @@ void main() {
     expect(settings.activeHours.start, const DayTime(9, 0));
     expect(settings.activeHours.enabled, isFalse);
     expect(await BreakRepository(old).loadAppearance(), const Appearance());
+    final st = await BreakRepository(old).loadSchedulerState();
+    expect(st.lastActiveBreakAt, isNotNull);
+    expect(st.pausedAt, isNull);
   });
 
   group('appearance', () {
@@ -142,6 +159,7 @@ void main() {
         lastMicroBreakAt: DateTime(2026, 12, 7, 9, 25),
         snooze: (kind: BreakKind.micro, until: DateTime(2026, 12, 7, 9, 50)),
         consecutiveSnoozes: 1,
+        pausedAt: DateTime(2026, 12, 7, 7),
         pausedUntil: DateTime(2026, 12, 7, 8),
         pausedIndefinitely: true,
       );
