@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Eye-break reminder app for Windows and Android (phone + tablet), built with Flutter. Owner: David (`Dlucuara`). Talk to David in Spanish.
+**Off Screen** ("blink & rest"; formerly Descanso Visual): eye-break reminder app for Windows and Android (phone + tablet), built with Flutter. Internal ids keep the old name (`descansovisual`, `DescansoVisual`) so data and settings carry over; do not rename them. Owner: David (`Dlucuara`). Talk to David in Spanish.
 
 ## Working agreement (most important)
 

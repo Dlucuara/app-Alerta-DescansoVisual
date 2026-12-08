@@ -25,6 +25,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - A break started with the Home "Start break now" button now also keeps the window on top and disables the close button (no notification, since the user started it).
 
 ### Changed
+- The app is now called **Off Screen** ("blink & rest"): app title, window, tray, notifications, Android label and Windows file info. Internal ids are unchanged (Android package id, `.exe` name, data folder `%APPDATA%\DescansoVisual`, notification and autostart id), so settings and history carry over.
 - Only release builds start with Windows. Development builds hide the setting and remove an entry that points to themselves, so a hidden copy no longer blocks `flutter run`.
 - Active hours (RF-07) are now an optional "Limit to a schedule" setting, off by default, so breaks happen every hour at any time. Database schema 2 adds the setting; existing databases are migrated.
 - Bigger break countdown: 300 px ring (shrinks on narrow screens) with larger, fixed-width digits.

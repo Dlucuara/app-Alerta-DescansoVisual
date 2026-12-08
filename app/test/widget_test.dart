@@ -9,7 +9,7 @@ void main() {
       repo: FakeBreakRepository(),
       clock: TestClock(DateTime(2026, 12, 7, 10)),
     );
-    expect(find.text('Descanso Visual'), findsOneWidget);
+    expect(find.text('Off Screen'), findsOneWidget);
     expect(find.text('Inicio'), findsOneWidget);
     expect(find.text('Historial'), findsOneWidget);
     await unmount(tester);
