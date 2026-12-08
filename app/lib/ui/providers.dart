@@ -24,3 +24,8 @@ final eventsOnDayProvider = StreamProvider.family<List<BreakEvent>, DateTime>((
 final appearanceProvider = StreamProvider<Appearance>((ref) {
   return ref.watch(breakRepositoryProvider).watchAppearance();
 });
+
+/// Whether the app starts with the operating system (Windows).
+final startWithSystemProvider = StreamProvider<bool>((ref) {
+  return ref.watch(breakRepositoryProvider).watchStartWithSystem();
+});

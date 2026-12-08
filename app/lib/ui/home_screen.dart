@@ -4,14 +4,17 @@ import 'package:material_ui/material_ui.dart';
 import '../core/core.dart';
 import '../l10n/app_localizations.dart';
 import 'break_controller.dart';
-import 'break_screen.dart';
 import 'format.dart';
 import 'history_screen.dart';
 import 'providers.dart';
 
 /// Countdown to the next break, quick actions and today's summary.
 class HomeScreen extends ConsumerWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, required this.onStartBreak});
+
+  /// Starts an active break now, through the app shell so the desktop
+  /// integration (window on top, close disabled) applies too.
+  final VoidCallback onStartBreak;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -80,11 +83,7 @@ class HomeScreen extends ConsumerWidget {
             FilledButton.icon(
               icon: const Icon(Icons.self_improvement),
               label: Text(l10n.startNow),
-              onPressed: () => showBreakScreen(
-                context,
-                kind: BreakKind.active,
-                duration: session.settings.activeBreak.duration,
-              ),
+              onPressed: onStartBreak,
             ),
             if (isPaused)
               OutlinedButton.icon(

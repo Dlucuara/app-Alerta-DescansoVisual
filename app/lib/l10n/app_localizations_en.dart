@@ -156,6 +156,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLimitHoursSubtitle => 'Only remind between these hours';
 
   @override
+  String get settingsStartWithWindows => 'Start with Windows';
+
+  @override
+  String get settingsStartWithWindowsSubtitle => 'Starts hidden in the tray';
+
+  @override
+  String get trayOpen => 'Open';
+
+  @override
+  String get trayPause30min => 'Pause 30 minutes';
+
+  @override
+  String get trayPause1h => 'Pause 1 hour';
+
+  @override
+  String get trayPauseUntilResumed => 'Pause until I resume';
+
+  @override
+  String get trayQuit => 'Quit';
+
+  @override
+  String trayNextActiveIn(int minutes) {
+    return 'next active break in $minutes min';
+  }
+
+  @override
+  String trayNextMicroIn(int minutes) {
+    return 'next 20-20-20 break in $minutes min';
+  }
+
+  @override
+  String get notificationBody => 'Time to rest your eyes.';
+
+  @override
   String get settingsDarkMode => 'Dark mode';
 
   @override

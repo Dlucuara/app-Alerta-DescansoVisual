@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/core.dart';
 import '../l10n/app_localizations.dart';
 import '../data/providers.dart';
+import '../platform/providers.dart';
 import 'break_controller.dart';
 import 'providers.dart';
 import 'theme.dart';
@@ -51,6 +52,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final active = s.activeBreak;
     final hours = s.activeHours;
     final look = ref.watch(appearanceProvider).value ?? const Appearance();
+    final shell = ref.watch(desktopShellProvider);
     void saveLook(Appearance a) =>
         ref.read(breakRepositoryProvider).saveAppearance(a);
 
@@ -131,6 +133,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           trailing: Text(hours.end.toString()),
           onTap: () => _pickTime(s, start: false),
         ),
+        if (shell.supportsStartWithSystem) ...[
+          const Divider(),
+          SwitchListTile(
+            secondary: const Icon(Icons.power_settings_new),
+            title: Text(l10n.settingsStartWithWindows),
+            subtitle: Text(l10n.settingsStartWithWindowsSubtitle),
+            value: ref.watch(startWithSystemProvider).value ?? true,
+            onChanged: (v) async {
+              await ref.read(breakRepositoryProvider).saveStartWithSystem(v);
+              await shell.setStartWithSystem(v);
+            },
+          ),
+        ],
         const Divider(),
         SwitchListTile(
           secondary: const Icon(Icons.dark_mode_outlined),

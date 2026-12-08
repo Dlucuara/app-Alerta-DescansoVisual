@@ -117,24 +117,43 @@ class _BreakScreenState extends ConsumerState<BreakScreen> {
                   children: [
                     Text(title, style: theme.textTheme.headlineSmall),
                     const SizedBox(height: 32),
-                    SizedBox.square(
-                      dimension: 220,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          CircularProgressIndicator(
-                            value: progress.toDouble(),
-                            strokeWidth: 8,
-                            backgroundColor:
-                                theme.colorScheme.surfaceContainerHighest,
-                          ),
-                          Center(
-                            child: Text(
-                              formatCountdown(remaining),
-                              style: theme.textTheme.displayMedium,
+                    ConstrainedBox(
+                      // Big enough to read from a step back; shrinks on
+                      // narrow phones.
+                      constraints: const BoxConstraints(
+                        maxWidth: 300,
+                        maxHeight: 300,
+                      ),
+                      child: AspectRatio(
+                        aspectRatio: 1,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            CircularProgressIndicator(
+                              value: progress.toDouble(),
+                              strokeWidth: 12,
+                              backgroundColor:
+                                  theme.colorScheme.surfaceContainerHighest,
                             ),
-                          ),
-                        ],
+                            Center(
+                              child: Padding(
+                                padding: const EdgeInsets.all(32),
+                                child: FittedBox(
+                                  child: Text(
+                                    formatCountdown(remaining),
+                                    style: theme.textTheme.displayLarge
+                                        ?.copyWith(
+                                          fontSize: 64,
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     const SizedBox(height: 32),

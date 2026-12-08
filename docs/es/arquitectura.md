@@ -48,7 +48,7 @@ flowchart TB
 ## Cómo se disparan los avisos
 
 - **Android:** el planificador calcula los próximos avisos del día y los entrega al sistema con `flutter_local_notifications` (`zonedSchedule`), así suenan aunque la app esté cerrada. Requiere permiso de alarmas exactas en Android 13+.
-- **Windows:** la app vive en la bandeja del sistema y lleva el temporizador en proceso, porque Windows no soporta notificaciones repetitivas del sistema.
+- **Windows:** la app lleva el temporizador en proceso, porque Windows no soporta notificaciones repetitivas del sistema. Un ícono en la bandeja muestra el tiempo restante y un menú (abrir, empezar descanso, pausar/reanudar, salir). Al llegar un descanso muestra una notificación de Windows y trae al frente la pantalla de descanso. La X oculta la ventana en la bandeja; "Salir" en el menú de la bandeja cierra la app. Arranca con Windows oculta en la bandeja (configurable) y solo corre una instancia. Detalles en el [ADR 0006](../adr/0006-windows-desktop-integration.md).
 
 ## Bloqueo de apps durante el descanso (Android)
 

@@ -15,9 +15,13 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - ES/EN localization with `flutter_localizations` (ARB files).
 - UI with bottom navigation: Home (countdown, start now, pause/resume, today's summary), break screen (dark, progress ring, random suggestion, snooze/skip), History by day and Settings.
 - Appearance settings: dark mode and nine accent colors, applied with Material 3 seed colors and tested for WCAG AA contrast. Database schema 3 adds the `appearance` table.
+- Windows integration (ADR 0006): tray icon with time left and menu, Windows notification and break screen in front when a break is due, start with Windows hidden in the tray (setting, on by default), single instance. The close button hides the window to the tray; "Quit" in the tray menu ends the app.
+- New app icon (eye on a dark rounded square), generated for Windows and the tray with `app/tool/make_icons.py`. Database schema 5 adds `desktop_settings`.
 
 ### Fixed
 - Pausing and resuming no longer restarts the countdown; it continues where it stopped. Database schema 4 stores when the pause started.
+- A break started with the Home "Start break now" button now also keeps the window on top and disables the close button (no notification, since the user started it).
 
 ### Changed
 - Active hours (RF-07) are now an optional "Limit to a schedule" setting, off by default, so breaks happen every hour at any time. Database schema 2 adds the setting; existing databases are migrated.
+- Bigger break countdown: 300 px ring (shrinks on narrow screens) with larger, fixed-width digits.

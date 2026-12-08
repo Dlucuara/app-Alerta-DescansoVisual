@@ -2018,6 +2018,216 @@ class AppearanceTableCompanion extends UpdateCompanion<AppearanceRow> {
   }
 }
 
+class $DesktopSettingsTableTable extends DesktopSettingsTable
+    with TableInfo<$DesktopSettingsTableTable, DesktopSettingsRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DesktopSettingsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    check: () => _isSingleRow,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _startWithSystemMeta = const VerificationMeta(
+    'startWithSystem',
+  );
+  @override
+  late final GeneratedColumn<bool> startWithSystem = GeneratedColumn<bool>(
+    'start_with_system',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("start_with_system" IN (0, 1))',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, startWithSystem];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'desktop_settings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DesktopSettingsRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('start_with_system')) {
+      context.handle(
+        _startWithSystemMeta,
+        startWithSystem.isAcceptableOrUnknown(
+          data['start_with_system']!,
+          _startWithSystemMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_startWithSystemMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DesktopSettingsRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DesktopSettingsRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      startWithSystem: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}start_with_system'],
+      )!,
+    );
+  }
+
+  @override
+  $DesktopSettingsTableTable createAlias(String alias) {
+    return $DesktopSettingsTableTable(attachedDatabase, alias);
+  }
+}
+
+class DesktopSettingsRow extends DataClass
+    implements Insertable<DesktopSettingsRow> {
+  final int id;
+  final bool startWithSystem;
+  const DesktopSettingsRow({required this.id, required this.startWithSystem});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['start_with_system'] = Variable<bool>(startWithSystem);
+    return map;
+  }
+
+  DesktopSettingsTableCompanion toCompanion(bool nullToAbsent) {
+    return DesktopSettingsTableCompanion(
+      id: Value(id),
+      startWithSystem: Value(startWithSystem),
+    );
+  }
+
+  factory DesktopSettingsRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DesktopSettingsRow(
+      id: serializer.fromJson<int>(json['id']),
+      startWithSystem: serializer.fromJson<bool>(json['startWithSystem']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'startWithSystem': serializer.toJson<bool>(startWithSystem),
+    };
+  }
+
+  DesktopSettingsRow copyWith({int? id, bool? startWithSystem}) =>
+      DesktopSettingsRow(
+        id: id ?? this.id,
+        startWithSystem: startWithSystem ?? this.startWithSystem,
+      );
+  DesktopSettingsRow copyWithCompanion(DesktopSettingsTableCompanion data) {
+    return DesktopSettingsRow(
+      id: data.id.present ? data.id.value : this.id,
+      startWithSystem: data.startWithSystem.present
+          ? data.startWithSystem.value
+          : this.startWithSystem,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DesktopSettingsRow(')
+          ..write('id: $id, ')
+          ..write('startWithSystem: $startWithSystem')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, startWithSystem);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DesktopSettingsRow &&
+          other.id == this.id &&
+          other.startWithSystem == this.startWithSystem);
+}
+
+class DesktopSettingsTableCompanion
+    extends UpdateCompanion<DesktopSettingsRow> {
+  final Value<int> id;
+  final Value<bool> startWithSystem;
+  const DesktopSettingsTableCompanion({
+    this.id = const Value.absent(),
+    this.startWithSystem = const Value.absent(),
+  });
+  DesktopSettingsTableCompanion.insert({
+    this.id = const Value.absent(),
+    required bool startWithSystem,
+  }) : startWithSystem = Value(startWithSystem);
+  static Insertable<DesktopSettingsRow> custom({
+    Expression<int>? id,
+    Expression<bool>? startWithSystem,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (startWithSystem != null) 'start_with_system': startWithSystem,
+    });
+  }
+
+  DesktopSettingsTableCompanion copyWith({
+    Value<int>? id,
+    Value<bool>? startWithSystem,
+  }) {
+    return DesktopSettingsTableCompanion(
+      id: id ?? this.id,
+      startWithSystem: startWithSystem ?? this.startWithSystem,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (startWithSystem.present) {
+      map['start_with_system'] = Variable<bool>(startWithSystem.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DesktopSettingsTableCompanion(')
+          ..write('id: $id, ')
+          ..write('startWithSystem: $startWithSystem')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2028,6 +2238,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $AppearanceTableTable appearanceTable = $AppearanceTableTable(
     this,
   );
+  late final $DesktopSettingsTableTable desktopSettingsTable =
+      $DesktopSettingsTableTable(this);
   late final Index breakEventsAt = Index(
     'break_events_at',
     'CREATE INDEX break_events_at ON break_events (at)',
@@ -2041,6 +2253,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     schedulerStateTable,
     breakEvents,
     appearanceTable,
+    desktopSettingsTable,
     breakEventsAt,
   ];
 }
@@ -3091,6 +3304,172 @@ typedef $$AppearanceTableTableProcessedTableManager =
       AppearanceRow,
       PrefetchHooks Function()
     >;
+typedef $$DesktopSettingsTableTableCreateCompanionBuilder =
+    DesktopSettingsTableCompanion Function({
+      Value<int> id,
+      required bool startWithSystem,
+    });
+typedef $$DesktopSettingsTableTableUpdateCompanionBuilder =
+    DesktopSettingsTableCompanion Function({
+      Value<int> id,
+      Value<bool> startWithSystem,
+    });
+
+class $$DesktopSettingsTableTableFilterComposer
+    extends Composer<_$AppDatabase, $DesktopSettingsTableTable> {
+  $$DesktopSettingsTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get startWithSystem => $composableBuilder(
+    column: $table.startWithSystem,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DesktopSettingsTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $DesktopSettingsTableTable> {
+  $$DesktopSettingsTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get startWithSystem => $composableBuilder(
+    column: $table.startWithSystem,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DesktopSettingsTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DesktopSettingsTableTable> {
+  $$DesktopSettingsTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<bool> get startWithSystem => $composableBuilder(
+    column: $table.startWithSystem,
+    builder: (column) => column,
+  );
+}
+
+class $$DesktopSettingsTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DesktopSettingsTableTable,
+          DesktopSettingsRow,
+          $$DesktopSettingsTableTableFilterComposer,
+          $$DesktopSettingsTableTableOrderingComposer,
+          $$DesktopSettingsTableTableAnnotationComposer,
+          $$DesktopSettingsTableTableCreateCompanionBuilder,
+          $$DesktopSettingsTableTableUpdateCompanionBuilder,
+          (
+            DesktopSettingsRow,
+            BaseReferences<
+              _$AppDatabase,
+              $DesktopSettingsTableTable,
+              DesktopSettingsRow
+            >,
+          ),
+          DesktopSettingsRow,
+          PrefetchHooks Function()
+        > {
+  $$DesktopSettingsTableTableTableManager(
+    _$AppDatabase db,
+    $DesktopSettingsTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DesktopSettingsTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DesktopSettingsTableTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$DesktopSettingsTableTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<bool> startWithSystem = const Value.absent(),
+              }) => DesktopSettingsTableCompanion(
+                id: id,
+                startWithSystem: startWithSystem,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required bool startWithSystem,
+              }) => DesktopSettingsTableCompanion.insert(
+                id: id,
+                startWithSystem: startWithSystem,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DesktopSettingsTableTable, DesktopSettingsRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $DesktopSettingsTableTable,
+                    DesktopSettingsRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DesktopSettingsTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DesktopSettingsTableTable,
+      DesktopSettingsRow,
+      $$DesktopSettingsTableTableFilterComposer,
+      $$DesktopSettingsTableTableOrderingComposer,
+      $$DesktopSettingsTableTableAnnotationComposer,
+      $$DesktopSettingsTableTableCreateCompanionBuilder,
+      $$DesktopSettingsTableTableUpdateCompanionBuilder,
+      (
+        DesktopSettingsRow,
+        BaseReferences<
+          _$AppDatabase,
+          $DesktopSettingsTableTable,
+          DesktopSettingsRow
+        >,
+      ),
+      DesktopSettingsRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3103,4 +3482,6 @@ class $AppDatabaseManager {
       $$BreakEventsTableTableManager(_db, _db.breakEvents);
   $$AppearanceTableTableTableManager get appearanceTable =>
       $$AppearanceTableTableTableManager(_db, _db.appearanceTable);
+  $$DesktopSettingsTableTableTableManager get desktopSettingsTable =>
+      $$DesktopSettingsTableTableTableManager(_db, _db.desktopSettingsTable);
 }

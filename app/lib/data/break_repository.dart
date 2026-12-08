@@ -105,6 +105,32 @@ class BreakRepository {
       ? const Appearance()
       : Appearance(darkMode: r.darkMode, accent: r.accent);
 
+  // Desktop
+
+  /// Whether the app starts with the operating system (Windows). Defaults to
+  /// true when nothing was saved.
+  Stream<bool> watchStartWithSystem() => _desktopQuery()
+      .watchSingleOrNull()
+      .map((r) => r?.startWithSystem ?? true);
+
+  Future<bool> loadStartWithSystem() async =>
+      (await _desktopQuery().getSingleOrNull())?.startWithSystem ?? true;
+
+  Future<void> saveStartWithSystem(bool value) {
+    return _db
+        .into(_db.desktopSettingsTable)
+        .insertOnConflictUpdate(
+          DesktopSettingsTableCompanion.insert(
+            id: const Value(_rowId),
+            startWithSystem: value,
+          ),
+        );
+  }
+
+  SimpleSelectStatement<$DesktopSettingsTableTable, DesktopSettingsRow>
+  _desktopQuery() =>
+      _db.select(_db.desktopSettingsTable)..where((t) => t.id.equals(_rowId));
+
   // History
 
   Future<void> addEvent(BreakEvent e) {

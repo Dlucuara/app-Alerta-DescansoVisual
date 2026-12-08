@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:descansovisual/core/core.dart';
 import 'package:descansovisual/data/break_repository.dart';
 import 'package:descansovisual/data/providers.dart';
+import 'package:descansovisual/platform/desktop_shell.dart';
+import 'package:descansovisual/platform/providers.dart';
 import 'package:descansovisual/ui/app.dart';
 import 'package:descansovisual/ui/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -51,6 +53,25 @@ class FakeBreakRepository implements BreakRepository {
     _changes.add(null);
   }
 
+  bool startWithSystem = true;
+
+  @override
+  Future<bool> loadStartWithSystem() async => startWithSystem;
+
+  @override
+  Stream<bool> watchStartWithSystem() async* {
+    yield startWithSystem;
+    await for (final _ in _changes.stream) {
+      yield startWithSystem;
+    }
+  }
+
+  @override
+  Future<void> saveStartWithSystem(bool value) async {
+    startWithSystem = value;
+    _changes.add(null);
+  }
+
   @override
   Future<SchedulerState> loadSchedulerState() async => schedulerState;
 
@@ -84,6 +105,56 @@ class FakeBreakRepository implements BreakRepository {
       .toList();
 }
 
+/// Records what the app asks of the desktop (tray, notifications, startup).
+class FakeDesktopShell implements DesktopShell {
+  FakeDesktopShell({this.supportsStartWithSystem = true});
+
+  @override
+  final bool supportsStartWithSystem;
+
+  DesktopActions? actions;
+  DesktopTexts? texts;
+  String? tooltip;
+  bool? paused;
+  bool? startWithSystem;
+  final calls = <String>[];
+
+  @override
+  Future<void> start(DesktopActions actions, DesktopTexts texts) async {
+    this.actions = actions;
+    this.texts = texts;
+    calls.add('start');
+  }
+
+  @override
+  void showWindow() => calls.add('showWindow');
+
+  @override
+  void updateStatus({required String tooltip, required bool paused}) {
+    this.tooltip = tooltip;
+    this.paused = paused;
+  }
+
+  @override
+  Future<void> breakStarted({
+    required String title,
+    required String body,
+    bool notify = true,
+  }) async => calls.add('breakStarted:$title${notify ? '' : ':silent'}');
+
+  @override
+  Future<void> breakEnded() async => calls.add('breakEnded');
+
+  @override
+  Future<void> setStartWithSystem(bool enabled) async {
+    startWithSystem = enabled;
+    calls.add('startWithSystem:$enabled');
+  }
+
+  @override
+  Future<void> dispose() async {}
+}
+
 /// A clock the test moves by hand.
 class TestClock {
   TestClock(this.now);
@@ -96,6 +167,7 @@ Future<void> pumpApp(
   WidgetTester tester, {
   required FakeBreakRepository repo,
   required TestClock clock,
+  DesktopShell shell = const NoopDesktopShell(),
   Locale locale = const Locale('es'),
 }) async {
   tester.platformDispatcher.localesTestValue = [locale];
@@ -109,6 +181,7 @@ Future<void> pumpApp(
       overrides: [
         breakRepositoryProvider.overrideWithValue(repo),
         nowProvider.overrideWithValue(clock.call),
+        desktopShellProvider.overrideWithValue(shell),
       ],
       child: const DescansoVisualApp(),
     ),

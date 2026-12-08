@@ -75,6 +75,19 @@ class AppearanceTable extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// Desktop preferences: a single row with id 1. Added in schema 5.
+@DataClassName('DesktopSettingsRow')
+class DesktopSettingsTable extends Table {
+  @override
+  String get tableName => 'desktop_settings';
+
+  IntColumn get id => integer().check(_isSingleRow)();
+  BoolColumn get startWithSystem => boolean()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 /// Break history (RF-09). Kept forever: a few rows per day.
 @DataClassName('BreakEventRow')
 @TableIndex(name: 'break_events_at', columns: {#at})
@@ -86,7 +99,13 @@ class BreakEvents extends Table {
 }
 
 @DriftDatabase(
-  tables: [SettingsTable, SchedulerStateTable, BreakEvents, AppearanceTable],
+  tables: [
+    SettingsTable,
+    SchedulerStateTable,
+    BreakEvents,
+    AppearanceTable,
+    DesktopSettingsTable,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
@@ -106,7 +125,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -119,6 +138,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 4) {
         await m.addColumn(schedulerStateTable, schedulerStateTable.pausedAt);
+      }
+      if (from < 5) {
+        await m.createTable(desktopSettingsTable);
       }
     },
   );

@@ -1,0 +1,97 @@
+/// Localized texts the desktop shell shows outside the Flutter UI (tray menu,
+/// notifications).
+final class DesktopTexts {
+  const DesktopTexts({
+    required this.open,
+    required this.startBreak,
+    required this.pause30min,
+    required this.pause1h,
+    required this.pauseUntilResumed,
+    required this.resume,
+    required this.quit,
+  });
+
+  final String open;
+  final String startBreak;
+  final String pause30min;
+  final String pause1h;
+  final String pauseUntilResumed;
+  final String resume;
+  final String quit;
+}
+
+/// What the user asked for from the tray or a notification.
+abstract interface class DesktopActions {
+  void openWindow();
+  void startBreakNow();
+  void pause(Duration? duration);
+  void resume();
+}
+
+/// Operating-system integration around the window: tray icon, bringing the
+/// window to the front, notifications and starting with the system.
+///
+/// [NoopDesktopShell] is used where there is no such integration (Android,
+/// tests); Windows uses `WindowsShell`.
+abstract interface class DesktopShell {
+  /// Whether "start with the system" can be configured.
+  bool get supportsStartWithSystem;
+
+  /// Sets up the tray and notifications. Call once, after the first frame.
+  Future<void> start(DesktopActions actions, DesktopTexts texts);
+
+  /// Shows, restores and focuses the app window.
+  void showWindow();
+
+  /// Updates the tray tooltip and whether the menu offers pause or resume.
+  void updateStatus({required String tooltip, required bool paused});
+
+  /// A break starts: notify and show the window in front of other windows.
+  /// [notify] is false when the user started the break themselves.
+  Future<void> breakStarted({
+    required String title,
+    required String body,
+    bool notify = true,
+  });
+
+  /// The break ended: the window no longer stays on top.
+  Future<void> breakEnded();
+
+  Future<void> setStartWithSystem(bool enabled);
+
+  /// Removes the tray icon. Call before the app exits.
+  Future<void> dispose();
+}
+
+/// Does nothing. For platforms without desktop integration and for tests.
+class NoopDesktopShell implements DesktopShell {
+  const NoopDesktopShell();
+
+  @override
+  bool get supportsStartWithSystem => false;
+
+  @override
+  Future<void> start(DesktopActions actions, DesktopTexts texts) async {}
+
+  @override
+  void showWindow() {}
+
+  @override
+  void updateStatus({required String tooltip, required bool paused}) {}
+
+  @override
+  Future<void> breakStarted({
+    required String title,
+    required String body,
+    bool notify = true,
+  }) async {}
+
+  @override
+  Future<void> breakEnded() async {}
+
+  @override
+  Future<void> setStartWithSystem(bool enabled) async {}
+
+  @override
+  Future<void> dispose() async {}
+}
