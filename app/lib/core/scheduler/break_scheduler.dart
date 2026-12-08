@@ -147,6 +147,53 @@ final class BreakScheduler {
     );
   }
 
+  /// Starts counting from [now] for each break kind whose last break is
+  /// missing or older than the current active window, so opening the app or
+  /// waking the device mid-morning does not fire a break right away.
+  ///
+  /// Call when the app starts and before showing a due break.
+  SchedulerState catchUp(SchedulerState state, DateTime now) {
+    DateTime fresh(DateTime? anchor) {
+      if (_hours.isAllDay) return anchor ?? now;
+      final windowStart = _hours.windowFor(now).start;
+      if (anchor != null && !anchor.isBefore(windowStart)) return anchor;
+      return _later(windowStart, now);
+    }
+
+    final active = fresh(state.lastActiveBreakAt);
+    final micro = fresh(state.lastMicroBreakAt);
+    if (active == state.lastActiveBreakAt && micro == state.lastMicroBreakAt) {
+      return state;
+    }
+    return SchedulerState(
+      lastActiveBreakAt: active,
+      lastMicroBreakAt: micro,
+      snooze: state.snooze,
+      consecutiveSnoozes: state.consecutiveSnoozes,
+      pausedUntil: state.pausedUntil,
+      pausedIndefinitely: state.pausedIndefinitely,
+    );
+  }
+
+  /// Restarts the count of [kind] from [now], for example when the user turns
+  /// that break on.
+  SchedulerState restartCount(
+    SchedulerState state,
+    BreakKind kind,
+    DateTime now,
+  ) {
+    return SchedulerState(
+      lastActiveBreakAt: kind == BreakKind.active
+          ? now
+          : state.lastActiveBreakAt,
+      lastMicroBreakAt: kind == BreakKind.micro ? now : state.lastMicroBreakAt,
+      snooze: state.snooze,
+      consecutiveSnoozes: state.consecutiveSnoozes,
+      pausedUntil: state.pausedUntil,
+      pausedIndefinitely: state.pausedIndefinitely,
+    );
+  }
+
   /// Pauses reminders for [duration] from [now], or until [resume] when
   /// [duration] is `null`. Clears any pending snooze.
   SchedulerState pause(

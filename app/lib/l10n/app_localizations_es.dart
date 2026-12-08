@@ -11,4 +11,140 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get appTitle => 'Descanso Visual';
+
+  @override
+  String get navHome => 'Inicio';
+
+  @override
+  String get navHistory => 'Historial';
+
+  @override
+  String get navSettings => 'Ajustes';
+
+  @override
+  String get nextActiveBreak => 'Próxima pausa activa';
+
+  @override
+  String get nextMicroBreak => 'Próximo descanso 20-20-20';
+
+  @override
+  String atTime(String time) {
+    return 'a las $time';
+  }
+
+  @override
+  String get noBreaksScheduled => 'No hay descansos programados';
+
+  @override
+  String get pausedIndefinitely => 'Avisos pausados';
+
+  @override
+  String pausedUntil(String time) {
+    return 'Pausado hasta las $time';
+  }
+
+  @override
+  String get startNow => 'Empezar descanso ahora';
+
+  @override
+  String get pause => 'Pausar';
+
+  @override
+  String get pause30min => '30 minutos';
+
+  @override
+  String get pause1h => '1 hora';
+
+  @override
+  String get pauseUntilResumed => 'Hasta reactivar';
+
+  @override
+  String get resume => 'Reanudar';
+
+  @override
+  String get todaySummary => 'Hoy';
+
+  @override
+  String get breakActiveTitle => 'Pausa activa';
+
+  @override
+  String get breakMicroTitle => 'Descanso 20-20-20';
+
+  @override
+  String snooze(int minutes) {
+    return 'Posponer $minutes min';
+  }
+
+  @override
+  String get skip => 'Saltar';
+
+  @override
+  String get tipLookFar => 'Mira algo que esté a unos 6 metros.';
+
+  @override
+  String get tipBlink => 'Parpadea despacio diez veces.';
+
+  @override
+  String get tipCloseEyes => 'Cierra los ojos y relaja la cara.';
+
+  @override
+  String get tipStretch => 'Ponte de pie y estira los brazos y la espalda.';
+
+  @override
+  String get tipWalk => 'Camina un poco.';
+
+  @override
+  String get tipNeck => 'Gira los hombros y mueve el cuello con suavidad.';
+
+  @override
+  String get tipWater => 'Toma un poco de agua.';
+
+  @override
+  String get historyEmpty => 'No hay descansos registrados este día.';
+
+  @override
+  String get previousDay => 'Día anterior';
+
+  @override
+  String get nextDay => 'Día siguiente';
+
+  @override
+  String get outcomeCompleted => 'Hecho';
+
+  @override
+  String get outcomeSnoozed => 'Pospuesto';
+
+  @override
+  String get outcomeSkipped => 'Saltado';
+
+  @override
+  String get outcomeInterrupted => 'Interrumpido';
+
+  @override
+  String get settingsActiveBreak => 'Pausa activa';
+
+  @override
+  String settingsEvery(int minutes) {
+    return 'Cada $minutes min';
+  }
+
+  @override
+  String settingsFor(int minutes) {
+    return 'Durante $minutes min';
+  }
+
+  @override
+  String get settingsMicroBreak => 'Micro descanso 20-20-20';
+
+  @override
+  String get settingsMicroSubtitle => 'Cada 20 min, mira a 6 m durante 20 s';
+
+  @override
+  String get settingsActiveHours => 'Horario activo';
+
+  @override
+  String get settingsStart => 'Inicio';
+
+  @override
+  String get settingsEnd => 'Fin';
 }

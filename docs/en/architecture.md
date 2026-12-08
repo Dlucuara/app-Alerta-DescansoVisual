@@ -38,7 +38,8 @@ flowchart TB
 `BreakScheduler` (`app/lib/core/scheduler/`) is pure: it gets the current time and a `SchedulerState` and returns the next break.
 
 - Intervals count from the end of the last break (completed, skipped or interrupted), or from the start of active hours, whichever is later.
-- An overdue break (for example after the app was closed) fires right away; a break that would fall after active hours moves to the next day.
+- If the last break is missing or from before today's active hours, counting starts when the app is running (opened, device woken up) instead of at the start of active hours, so no break fires right away. Turning a break on also starts its count.
+- A break that became overdue during today's active hours (for example the app was closed for a while) fires right away; a break that would fall after active hours moves to the next day.
 - An active break also restarts the 20-20-20 count. A micro break is not shown if an active break is due within 5 minutes.
 - Snooze: 5 min, at most 2 times in a row. A snooze that lands after active hours waits for the next day.
 - Pause: counting restarts when a timed pause ends or when reminders are resumed.

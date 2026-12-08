@@ -1,4 +1,52 @@
 {
   "@@locale": "es",
-  "appTitle": "Descanso Visual"
+  "appTitle": "Descanso Visual",
+
+  "navHome": "Inicio",
+  "navHistory": "Historial",
+  "navSettings": "Ajustes",
+
+  "nextActiveBreak": "Próxima pausa activa",
+  "nextMicroBreak": "Próximo descanso 20-20-20",
+  "atTime": "a las {time}",
+  "noBreaksScheduled": "No hay descansos programados",
+  "pausedIndefinitely": "Avisos pausados",
+  "pausedUntil": "Pausado hasta las {time}",
+  "startNow": "Empezar descanso ahora",
+  "pause": "Pausar",
+  "pause30min": "30 minutos",
+  "pause1h": "1 hora",
+  "pauseUntilResumed": "Hasta reactivar",
+  "resume": "Reanudar",
+  "todaySummary": "Hoy",
+
+  "breakActiveTitle": "Pausa activa",
+  "breakMicroTitle": "Descanso 20-20-20",
+  "snooze": "Posponer {minutes} min",
+  "skip": "Saltar",
+
+  "tipLookFar": "Mira algo que esté a unos 6 metros.",
+  "tipBlink": "Parpadea despacio diez veces.",
+  "tipCloseEyes": "Cierra los ojos y relaja la cara.",
+  "tipStretch": "Ponte de pie y estira los brazos y la espalda.",
+  "tipWalk": "Camina un poco.",
+  "tipNeck": "Gira los hombros y mueve el cuello con suavidad.",
+  "tipWater": "Toma un poco de agua.",
+
+  "historyEmpty": "No hay descansos registrados este día.",
+  "previousDay": "Día anterior",
+  "nextDay": "Día siguiente",
+  "outcomeCompleted": "Hecho",
+  "outcomeSnoozed": "Pospuesto",
+  "outcomeSkipped": "Saltado",
+  "outcomeInterrupted": "Interrumpido",
+
+  "settingsActiveBreak": "Pausa activa",
+  "settingsEvery": "Cada {minutes} min",
+  "settingsFor": "Durante {minutes} min",
+  "settingsMicroBreak": "Micro descanso 20-20-20",
+  "settingsMicroSubtitle": "Cada 20 min, mira a 6 m durante 20 s",
+  "settingsActiveHours": "Horario activo",
+  "settingsStart": "Inicio",
+  "settingsEnd": "Fin"
 }

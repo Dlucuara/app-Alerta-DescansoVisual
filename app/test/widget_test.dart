@@ -1,11 +1,17 @@
-import 'package:descansovisual/ui/app.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-void main() {
-  testWidgets('app starts and shows the home screen', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: DescansoVisualApp()));
+import 'ui/fakes.dart';
 
-    expect(find.text('Descanso Visual'), findsWidgets);
+void main() {
+  testWidgets('app starts and shows the bottom navigation', (tester) async {
+    await pumpApp(
+      tester,
+      repo: FakeBreakRepository(),
+      clock: TestClock(DateTime(2026, 12, 7, 10)),
+    );
+    expect(find.text('Descanso Visual'), findsOneWidget);
+    expect(find.text('Inicio'), findsOneWidget);
+    expect(find.text('Historial'), findsOneWidget);
+    await unmount(tester);
   });
 }

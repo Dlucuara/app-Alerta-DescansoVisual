@@ -11,4 +11,140 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appTitle => 'Descanso Visual';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navHistory => 'History';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get nextActiveBreak => 'Next active break';
+
+  @override
+  String get nextMicroBreak => 'Next 20-20-20 break';
+
+  @override
+  String atTime(String time) {
+    return 'at $time';
+  }
+
+  @override
+  String get noBreaksScheduled => 'No breaks scheduled';
+
+  @override
+  String get pausedIndefinitely => 'Reminders paused';
+
+  @override
+  String pausedUntil(String time) {
+    return 'Paused until $time';
+  }
+
+  @override
+  String get startNow => 'Start break now';
+
+  @override
+  String get pause => 'Pause';
+
+  @override
+  String get pause30min => '30 minutes';
+
+  @override
+  String get pause1h => '1 hour';
+
+  @override
+  String get pauseUntilResumed => 'Until I resume';
+
+  @override
+  String get resume => 'Resume';
+
+  @override
+  String get todaySummary => 'Today';
+
+  @override
+  String get breakActiveTitle => 'Active break';
+
+  @override
+  String get breakMicroTitle => '20-20-20 break';
+
+  @override
+  String snooze(int minutes) {
+    return 'Snooze $minutes min';
+  }
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get tipLookFar => 'Look at something about 6 m (20 ft) away.';
+
+  @override
+  String get tipBlink => 'Blink slowly ten times.';
+
+  @override
+  String get tipCloseEyes => 'Close your eyes and relax your face.';
+
+  @override
+  String get tipStretch => 'Stand up and stretch your arms and back.';
+
+  @override
+  String get tipWalk => 'Take a short walk.';
+
+  @override
+  String get tipNeck => 'Roll your shoulders and gently turn your neck.';
+
+  @override
+  String get tipWater => 'Drink some water.';
+
+  @override
+  String get historyEmpty => 'No breaks recorded on this day.';
+
+  @override
+  String get previousDay => 'Previous day';
+
+  @override
+  String get nextDay => 'Next day';
+
+  @override
+  String get outcomeCompleted => 'Completed';
+
+  @override
+  String get outcomeSnoozed => 'Snoozed';
+
+  @override
+  String get outcomeSkipped => 'Skipped';
+
+  @override
+  String get outcomeInterrupted => 'Interrupted';
+
+  @override
+  String get settingsActiveBreak => 'Active break';
+
+  @override
+  String settingsEvery(int minutes) {
+    return 'Every $minutes min';
+  }
+
+  @override
+  String settingsFor(int minutes) {
+    return 'For $minutes min';
+  }
+
+  @override
+  String get settingsMicroBreak => '20-20-20 micro break';
+
+  @override
+  String get settingsMicroSubtitle => 'Every 20 min, look 6 m away for 20 s';
+
+  @override
+  String get settingsActiveHours => 'Active hours';
+
+  @override
+  String get settingsStart => 'Start';
+
+  @override
+  String get settingsEnd => 'End';
 }

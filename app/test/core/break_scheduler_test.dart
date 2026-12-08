@@ -304,6 +304,69 @@ void main() {
     });
   });
 
+  group('catchUp and restartCount', () {
+    final s = BreakScheduler(withMicro);
+
+    test('opening the app mid-morning counts from now, not from 08:00', () {
+      final state = s.catchUp(empty, t(10, 30));
+      expect(state.lastActiveBreakAt, t(10, 30));
+      expect(state.lastMicroBreakAt, t(10, 30));
+      expect(s.nextBreak(state, t(10, 30))!.at, t(10, 50));
+    });
+
+    test('breaks from a previous day are replaced; today\'s are kept', () {
+      final state = SchedulerState(
+        lastActiveBreakAt: t(9, 30),
+        lastMicroBreakAt: t(21, 0, 6),
+      );
+      final caught = s.catchUp(state, t(10));
+      expect(caught.lastActiveBreakAt, t(9, 30));
+      expect(caught.lastMicroBreakAt, t(10));
+    });
+
+    test('before active hours, counting starts when they start', () {
+      expect(s.catchUp(empty, t(6)).lastActiveBreakAt, t(8));
+    });
+
+    test('returns the same state when nothing is stale', () {
+      final state = SchedulerState(
+        lastActiveBreakAt: t(9),
+        lastMicroBreakAt: t(9),
+      );
+      expect(identical(s.catchUp(state, t(9, 10)), state), isTrue);
+    });
+
+    test('all-day hours only fill missing breaks', () {
+      final allDay = BreakScheduler(
+        withMicro.copyWith(
+          activeHours: const ActiveHours(
+            start: DayTime(0, 0),
+            end: DayTime(0, 0),
+          ),
+        ),
+      );
+      final state = allDay.catchUp(
+        SchedulerState(lastActiveBreakAt: t(1, 0, 1)),
+        t(10),
+      );
+      expect(state.lastActiveBreakAt, t(1, 0, 1));
+      expect(state.lastMicroBreakAt, t(10));
+    });
+
+    test('restartCount resets only the given kind', () {
+      final state = SchedulerState(
+        lastActiveBreakAt: t(9),
+        lastMicroBreakAt: t(9),
+      );
+      final micro = s.restartCount(state, BreakKind.micro, t(11));
+      expect(micro.lastActiveBreakAt, t(9));
+      expect(micro.lastMicroBreakAt, t(11));
+      final active = s.restartCount(state, BreakKind.active, t(11));
+      expect(active.lastActiveBreakAt, t(11));
+      expect(active.lastMicroBreakAt, t(9));
+    });
+  });
+
   test('SchedulerState and ScheduledBreak value equality', () {
     const a = SchedulerState(consecutiveSnoozes: 1);
     expect(a, const SchedulerState(consecutiveSnoozes: 1));

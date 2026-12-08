@@ -1,17 +1,128 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/core.dart';
 import '../l10n/app_localizations.dart';
+import 'break_controller.dart';
+import 'break_screen.dart';
+import 'format.dart';
+import 'history_screen.dart';
+import 'providers.dart';
 
-/// Placeholder home screen until the break and settings screens exist.
-class HomeScreen extends StatelessWidget {
+/// Countdown to the next break, quick actions and today's summary.
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.appTitle)),
-      body: Center(child: Text(l10n.appTitle)),
+    final theme = Theme.of(context);
+    final session = ref.watch(breakControllerProvider).value;
+    if (session == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    final now = ref.watch(tickerProvider).value ?? ref.read(nowProvider)();
+    final controller = ref.read(breakControllerProvider.notifier);
+    final st = session.schedulerState;
+    final pausedUntil = st.pausedUntil;
+    final isPaused =
+        st.pausedIndefinitely ||
+        (pausedUntil != null && pausedUntil.isAfter(now));
+    final next = session.nextBreak;
+
+    final List<Widget> status;
+    if (st.pausedIndefinitely) {
+      status = [
+        Text(l10n.pausedIndefinitely, style: theme.textTheme.titleLarge),
+      ];
+    } else if (isPaused) {
+      status = [
+        Text(
+          l10n.pausedUntil(formatTime(context, pausedUntil!)),
+          style: theme.textTheme.titleLarge,
+        ),
+      ];
+    } else if (next == null) {
+      status = [
+        Text(l10n.noBreaksScheduled, style: theme.textTheme.titleLarge),
+      ];
+    } else {
+      status = [
+        Text(
+          next.kind == BreakKind.active
+              ? l10n.nextActiveBreak
+              : l10n.nextMicroBreak,
+          style: theme.textTheme.titleMedium,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          formatCountdown(next.at.difference(now)),
+          style: theme.textTheme.displayLarge,
+        ),
+        Text(
+          l10n.atTime(formatTime(context, next.at)),
+          style: theme.textTheme.bodyLarge,
+        ),
+      ];
+    }
+
+    return ListView(
+      padding: const EdgeInsets.all(24),
+      children: [
+        const SizedBox(height: 24),
+        ...status.map((w) => Center(child: w)),
+        const SizedBox(height: 32),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            FilledButton.icon(
+              icon: const Icon(Icons.self_improvement),
+              label: Text(l10n.startNow),
+              onPressed: () => showBreakScreen(
+                context,
+                kind: BreakKind.active,
+                duration: session.settings.activeBreak.duration,
+              ),
+            ),
+            if (isPaused)
+              OutlinedButton.icon(
+                icon: const Icon(Icons.play_arrow),
+                label: Text(l10n.resume),
+                onPressed: controller.resume,
+              )
+            else
+              MenuAnchor(
+                menuChildren: [
+                  MenuItemButton(
+                    onPressed: () =>
+                        controller.pause(duration: const Duration(minutes: 30)),
+                    child: Text(l10n.pause30min),
+                  ),
+                  MenuItemButton(
+                    onPressed: () =>
+                        controller.pause(duration: const Duration(hours: 1)),
+                    child: Text(l10n.pause1h),
+                  ),
+                  MenuItemButton(
+                    onPressed: () => controller.pause(),
+                    child: Text(l10n.pauseUntilResumed),
+                  ),
+                ],
+                builder: (context, menu, _) => OutlinedButton.icon(
+                  icon: const Icon(Icons.pause),
+                  label: Text(l10n.pause),
+                  onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 40),
+        Text(l10n.todaySummary, style: theme.textTheme.titleMedium),
+        const SizedBox(height: 8),
+        DaySummary(day: DateTime(now.year, now.month, now.day)),
+      ],
     );
   }
 }

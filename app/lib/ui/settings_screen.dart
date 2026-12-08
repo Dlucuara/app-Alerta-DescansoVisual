@@ -1,0 +1,129 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../core/core.dart';
+import '../l10n/app_localizations.dart';
+import 'break_controller.dart';
+
+/// Break settings (RF-01, RF-02, RF-07). Changes are saved immediately.
+class SettingsScreen extends ConsumerStatefulWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  /// Slider values while dragging; saved on release.
+  BreakSettings? _draft;
+
+  void _save(BreakSettings s) {
+    setState(() => _draft = null);
+    ref.read(breakControllerProvider.notifier).updateSettings(s);
+  }
+
+  Future<void> _pickTime(BreakSettings s, {required bool start}) async {
+    final current = start ? s.activeHours.start : s.activeHours.end;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: current.hour, minute: current.minute),
+    );
+    if (picked == null) return;
+    final time = DayTime(picked.hour, picked.minute);
+    _save(
+      s.copyWith(
+        activeHours: start
+            ? ActiveHours(start: time, end: s.activeHours.end)
+            : ActiveHours(start: s.activeHours.start, end: time),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final saved = ref.watch(breakControllerProvider).value?.settings;
+    if (saved == null) return const Center(child: CircularProgressIndicator());
+    final s = _draft ?? saved;
+    final active = s.activeBreak;
+    final theme = Theme.of(context);
+
+    return ListView(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      children: [
+        SwitchListTile(
+          title: Text(l10n.settingsActiveBreak),
+          value: active.enabled,
+          onChanged: (v) =>
+              _save(s.copyWith(activeBreak: active.copyWith(enabled: v))),
+        ),
+        ListTile(
+          enabled: active.enabled,
+          title: Text(l10n.settingsEvery(active.interval.inMinutes)),
+          subtitle: Slider(
+            min: BreakSettings.minActiveInterval.inMinutes.toDouble(),
+            max: BreakSettings.maxActiveInterval.inMinutes.toDouble(),
+            divisions: 18,
+            value: active.interval.inMinutes.toDouble(),
+            onChanged: active.enabled
+                ? (v) => setState(
+                    () => _draft = s.copyWith(
+                      activeBreak: active.copyWith(
+                        interval: Duration(minutes: v.round()),
+                      ),
+                    ),
+                  )
+                : null,
+            onChangeEnd: (_) => _save(_draft ?? s),
+          ),
+        ),
+        ListTile(
+          enabled: active.enabled,
+          title: Text(l10n.settingsFor(active.duration.inMinutes)),
+          subtitle: Slider(
+            min: BreakSettings.minActiveDuration.inMinutes.toDouble(),
+            max: BreakSettings.maxActiveDuration.inMinutes.toDouble(),
+            divisions: 14,
+            value: active.duration.inMinutes.toDouble(),
+            onChanged: active.enabled
+                ? (v) => setState(
+                    () => _draft = s.copyWith(
+                      activeBreak: active.copyWith(
+                        duration: Duration(minutes: v.round()),
+                      ),
+                    ),
+                  )
+                : null,
+            onChangeEnd: (_) => _save(_draft ?? s),
+          ),
+        ),
+        const Divider(),
+        SwitchListTile(
+          title: Text(l10n.settingsMicroBreak),
+          subtitle: Text(l10n.settingsMicroSubtitle),
+          value: s.microBreak.enabled,
+          onChanged: (v) =>
+              _save(s.copyWith(microBreak: s.microBreak.copyWith(enabled: v))),
+        ),
+        const Divider(),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: Text(
+            l10n.settingsActiveHours,
+            style: theme.textTheme.titleSmall,
+          ),
+        ),
+        ListTile(
+          title: Text(l10n.settingsStart),
+          trailing: Text(s.activeHours.start.toString()),
+          onTap: () => _pickTime(s, start: true),
+        ),
+        ListTile(
+          title: Text(l10n.settingsEnd),
+          trailing: Text(s.activeHours.end.toString()),
+          onTap: () => _pickTime(s, start: false),
+        ),
+      ],
+    );
+  }
+}
