@@ -8,3 +8,5 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Project research, requirements, architecture and roadmap (English and Spanish).
 - ADR 0001 (Flutter), ADR 0002 (serverless MVP) and ADR 0003 (Android app blocking during breaks).
 - CI workflow skeleton.
+- Flutter project in `app/` for Windows and Android (package id `com.dlucuara.descansovisual`), with `flutter_lints` and Riverpod.
+- ADR 0004 (Riverpod for state management).
