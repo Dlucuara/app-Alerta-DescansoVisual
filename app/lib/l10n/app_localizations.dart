@@ -137,6 +137,18 @@ abstract class AppLocalizations {
   /// **'at {time}'**
   String atTime(String time);
 
+  /// No description provided for @tomorrowAtTime.
+  ///
+  /// In en, this message translates to:
+  /// **'tomorrow at {time}'**
+  String tomorrowAtTime(String time);
+
+  /// No description provided for @onDateAtTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} at {time}'**
+  String onDateAtTime(String date, String time);
+
   /// No description provided for @noBreaksScheduled.
   ///
   /// In en, this message translates to:

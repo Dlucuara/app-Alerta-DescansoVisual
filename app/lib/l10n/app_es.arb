@@ -9,6 +9,8 @@
   "nextActiveBreak": "Próxima pausa activa",
   "nextMicroBreak": "Próximo descanso 20-20-20",
   "atTime": "a las {time}",
+  "tomorrowAtTime": "mañana a las {time}",
+  "onDateAtTime": "el {date} a las {time}",
   "noBreaksScheduled": "No hay descansos programados",
   "pausedIndefinitely": "Avisos pausados",
   "pausedUntil": "Pausado hasta las {time}",

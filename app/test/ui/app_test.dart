@@ -25,6 +25,17 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('a break after active hours shows that it is tomorrow', (
+    tester,
+  ) async {
+    clock.now = DateTime(2026, 12, 7, 21, 30);
+    repo.schedulerState = SchedulerState(lastActiveBreakAt: clock.now);
+    await pumpApp(tester, repo: repo, clock: clock);
+    expect(find.text('mañana a las 9:00'), findsOneWidget);
+    expect(find.text('11:30:00'), findsOneWidget);
+    await unmount(tester);
+  });
+
   testWidgets('texts switch to English', (tester) async {
     await pumpApp(tester, repo: repo, clock: clock, locale: const Locale('en'));
     expect(find.text('Next active break'), findsOneWidget);

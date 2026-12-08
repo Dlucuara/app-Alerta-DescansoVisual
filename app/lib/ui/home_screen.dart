@@ -60,7 +60,7 @@ class HomeScreen extends ConsumerWidget {
           style: theme.textTheme.displayLarge,
         ),
         Text(
-          l10n.atTime(formatTime(context, next.at)),
+          _whenText(context, l10n, next.at, now),
           style: theme.textTheme.bodyLarge,
         ),
       ];
@@ -125,4 +125,23 @@ class HomeScreen extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// "at 9:00", "tomorrow at 9:00" or "Dec 9 at 9:00", relative to [now].
+String _whenText(
+  BuildContext context,
+  AppLocalizations l10n,
+  DateTime at,
+  DateTime now,
+) {
+  final time = formatTime(context, at);
+  final days = DateTime(
+    at.year,
+    at.month,
+    at.day,
+  ).difference(DateTime(now.year, now.month, now.day)).inDays;
+  if (days <= 0) return l10n.atTime(time);
+  if (days == 1) return l10n.tomorrowAtTime(time);
+  final date = MaterialLocalizations.of(context).formatMediumDate(at);
+  return l10n.onDateAtTime(date, time);
 }

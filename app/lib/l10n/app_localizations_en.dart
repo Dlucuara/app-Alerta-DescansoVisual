@@ -33,6 +33,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String tomorrowAtTime(String time) {
+    return 'tomorrow at $time';
+  }
+
+  @override
+  String onDateAtTime(String date, String time) {
+    return '$date at $time';
+  }
+
+  @override
   String get noBreaksScheduled => 'No breaks scheduled';
 
   @override
