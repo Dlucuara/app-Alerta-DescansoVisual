@@ -1,0 +1,319 @@
+import 'package:descansovisual/core/core.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+DateTime t(int hour, [int minute = 0, int day = 7]) =>
+    DateTime(2026, 12, day, hour, minute);
+
+const min = Duration(minutes: 1);
+
+void main() {
+  const defaults = BreakSettings();
+  final withMicro = defaults.copyWith(
+    microBreak: defaults.microBreak.copyWith(enabled: true),
+  );
+  const empty = SchedulerState();
+
+  group('active break (RF-01, RF-07)', () {
+    const s = BreakScheduler(defaults);
+
+    test('first break of the day is one interval after active hours start', () {
+      expect(
+        s.nextBreak(empty, t(6)),
+        ScheduledBreak(kind: BreakKind.active, at: t(9), duration: min * 5),
+      );
+      expect(s.nextBreak(empty, t(8, 30))!.at, t(9));
+    });
+
+    test('counts from the end of the last break', () {
+      final state = s.recordOutcome(
+        empty,
+        BreakKind.active,
+        BreakOutcome.completed,
+        t(9, 5),
+      );
+      expect(s.nextBreak(state, t(9, 10))!.at, t(10, 5));
+    });
+
+    test('skipped and interrupted breaks also restart the count', () {
+      for (final outcome in [BreakOutcome.skipped, BreakOutcome.interrupted]) {
+        final state = s.recordOutcome(empty, BreakKind.active, outcome, t(11));
+        expect(s.nextBreak(state, t(11))!.at, t(12));
+      }
+    });
+
+    test('an overdue break fires now', () {
+      final state = s.recordOutcome(
+        empty,
+        BreakKind.active,
+        BreakOutcome.completed,
+        t(9),
+      );
+      expect(s.nextBreak(state, t(11, 30))!.at, t(11, 30));
+    });
+
+    test('a break from a previous day does not count', () {
+      final state = s.recordOutcome(
+        empty,
+        BreakKind.active,
+        BreakOutcome.completed,
+        t(21, 30, 6),
+      );
+      expect(s.nextBreak(state, t(7))!.at, t(9));
+    });
+
+    test(
+      'a break that would fall after active hours moves to the next day',
+      () {
+        final state = s.recordOutcome(
+          empty,
+          BreakKind.active,
+          BreakOutcome.completed,
+          t(21, 30),
+        );
+        expect(s.nextBreak(state, t(21, 31))!.at, t(9, 0, 8));
+        expect(s.nextBreak(empty, t(23))!.at, t(9, 0, 8));
+      },
+    );
+
+    test('interval longer than active hours never fires', () {
+      final short = BreakScheduler(
+        defaults.copyWith(
+          activeHours: const ActiveHours(
+            start: DayTime(8, 0),
+            end: DayTime(8, 30),
+          ),
+        ),
+      );
+      expect(short.nextBreak(empty, t(7)), isNull);
+    });
+
+    test('all-day hours count from now when there is no previous break', () {
+      final allDay = BreakScheduler(
+        defaults.copyWith(
+          activeHours: const ActiveHours(
+            start: DayTime(0, 0),
+            end: DayTime(0, 0),
+          ),
+        ),
+      );
+      expect(allDay.nextBreak(empty, t(23, 30))!.at, t(0, 30, 8));
+      final state = allDay.recordOutcome(
+        empty,
+        BreakKind.active,
+        BreakOutcome.completed,
+        t(23),
+      );
+      expect(allDay.nextBreak(state, t(23, 10))!.at, t(0, 0, 8));
+    });
+
+    test('no rule enabled means no break', () {
+      final off = BreakScheduler(
+        defaults.copyWith(
+          activeBreak: defaults.activeBreak.copyWith(enabled: false),
+        ),
+      );
+      expect(off.nextBreak(empty, t(10)), isNull);
+    });
+  });
+
+  group('micro break 20-20-20 (RF-02)', () {
+    final s = BreakScheduler(withMicro);
+
+    test('is off by default', () {
+      expect(
+        const BreakScheduler(defaults).nextBreak(empty, t(8))!.kind,
+        BreakKind.active,
+      );
+    });
+
+    test('fires every 20 minutes for 20 seconds when enabled', () {
+      expect(
+        s.nextBreak(empty, t(8)),
+        ScheduledBreak(
+          kind: BreakKind.micro,
+          at: t(8, 20),
+          duration: const Duration(seconds: 20),
+        ),
+      );
+      final state = s.recordOutcome(
+        empty,
+        BreakKind.micro,
+        BreakOutcome.completed,
+        t(8, 20),
+      );
+      expect(s.nextBreak(state, t(8, 21))!.at, t(8, 40));
+    });
+
+    test('is dropped when an active break is due within 5 minutes', () {
+      // Micro at 8:40 completed; next micro would be 9:00, same as active.
+      final state = s.recordOutcome(
+        empty,
+        BreakKind.micro,
+        BreakOutcome.completed,
+        t(8, 40),
+      );
+      expect(s.nextBreak(state, t(8, 41))!.kind, BreakKind.active);
+
+      // Micro at 8:37 → next would be 8:57, 3 min before active at 9:00.
+      final close = s.recordOutcome(
+        empty,
+        BreakKind.micro,
+        BreakOutcome.completed,
+        t(8, 37),
+      );
+      expect(s.nextBreak(close, t(8, 38))!.kind, BreakKind.active);
+
+      // Micro at 8:30 → next 8:50, 10 min before active: kept.
+      final far = s.recordOutcome(
+        empty,
+        BreakKind.micro,
+        BreakOutcome.completed,
+        t(8, 30),
+      );
+      expect(s.nextBreak(far, t(8, 31))!.at, t(8, 50));
+    });
+
+    test('an active break restarts the micro count', () {
+      final state = s.recordOutcome(
+        empty,
+        BreakKind.active,
+        BreakOutcome.completed,
+        t(9, 5),
+      );
+      expect(s.nextBreak(state, t(9, 6))!.at, t(9, 25));
+    });
+
+    test('a micro break does not restart the active count', () {
+      var state = s.recordOutcome(
+        empty,
+        BreakKind.active,
+        BreakOutcome.completed,
+        t(9),
+      );
+      state = s.recordOutcome(
+        state,
+        BreakKind.micro,
+        BreakOutcome.completed,
+        t(9, 20),
+      );
+      expect(state.lastActiveBreakAt, t(9));
+    });
+
+    test('works alone when the active break is disabled', () {
+      final onlyMicro = BreakScheduler(
+        withMicro.copyWith(
+          activeBreak: withMicro.activeBreak.copyWith(enabled: false),
+        ),
+      );
+      expect(onlyMicro.nextBreak(empty, t(8))!.kind, BreakKind.micro);
+    });
+  });
+
+  group('snooze (RF-05)', () {
+    const s = BreakScheduler(defaults);
+
+    test('postpones the break 5 minutes, at most twice in a row', () {
+      var state = s.recordOutcome(
+        empty,
+        BreakKind.active,
+        BreakOutcome.snoozed,
+        t(9),
+      );
+      expect(s.nextBreak(state, t(9))!.at, t(9, 5));
+      expect(s.canSnooze(state), isTrue);
+
+      state = s.recordOutcome(
+        state,
+        BreakKind.active,
+        BreakOutcome.snoozed,
+        t(9, 5),
+      );
+      expect(
+        s.nextBreak(state, t(9, 5)),
+        ScheduledBreak(kind: BreakKind.active, at: t(9, 10), duration: min * 5),
+      );
+      expect(s.canSnooze(state), isFalse);
+      expect(
+        () => s.recordOutcome(
+          state,
+          BreakKind.active,
+          BreakOutcome.snoozed,
+          t(9, 10),
+        ),
+        throwsStateError,
+      );
+    });
+
+    test('taking or skipping the break resets the snooze count', () {
+      var state = s.recordOutcome(
+        empty,
+        BreakKind.active,
+        BreakOutcome.snoozed,
+        t(9),
+      );
+      state = s.recordOutcome(
+        state,
+        BreakKind.active,
+        BreakOutcome.skipped,
+        t(9, 5),
+      );
+      expect(state.consecutiveSnoozes, 0);
+      expect(state.snooze, isNull);
+      expect(s.nextBreak(state, t(9, 5))!.at, t(10, 5));
+    });
+
+    test('a snooze that lands outside active hours is ignored', () {
+      final state = s.recordOutcome(
+        empty,
+        BreakKind.active,
+        BreakOutcome.snoozed,
+        t(21, 58),
+      );
+      expect(s.nextBreak(state, t(21, 59))!.at, t(9, 0, 8));
+    });
+  });
+
+  group('pause (RF-06)', () {
+    const s = BreakScheduler(defaults);
+
+    test('a timed pause delays breaks and counting restarts after it', () {
+      final state = s.pause(empty, t(10), duration: const Duration(hours: 1));
+      expect(s.nextBreak(state, t(10, 1))!.at, t(12));
+    });
+
+    test('an indefinite pause stops breaks until resumed', () {
+      var state = s.pause(empty, t(10));
+      expect(state.pausedIndefinitely, isTrue);
+      expect(s.nextBreak(state, t(12)), isNull);
+
+      state = s.resume(state, t(14));
+      expect(state.pausedIndefinitely, isFalse);
+      expect(s.nextBreak(state, t(14))!.at, t(15));
+    });
+
+    test('pausing clears a pending snooze', () {
+      var state = s.recordOutcome(
+        empty,
+        BreakKind.active,
+        BreakOutcome.snoozed,
+        t(9),
+      );
+      state = s.pause(state, t(9, 1), duration: const Duration(minutes: 30));
+      expect(state.snooze, isNull);
+      expect(s.nextBreak(state, t(9, 2))!.at, t(10, 31));
+    });
+  });
+
+  test('SchedulerState and ScheduledBreak value equality', () {
+    const a = SchedulerState(consecutiveSnoozes: 1);
+    expect(a, const SchedulerState(consecutiveSnoozes: 1));
+    expect(a.hashCode, const SchedulerState(consecutiveSnoozes: 1).hashCode);
+    expect(a.toString(), contains('consecutiveSnoozes: 1'));
+    final b = ScheduledBreak(kind: BreakKind.micro, at: t(8), duration: min);
+    expect(
+      b.hashCode,
+      ScheduledBreak(kind: BreakKind.micro, at: t(8), duration: min).hashCode,
+    );
+    expect(b.toString(), contains('micro'));
+  });
+}
