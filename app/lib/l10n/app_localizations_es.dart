@@ -156,6 +156,40 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsLimitHoursSubtitle => 'Solo avisar entre estas horas';
 
   @override
+  String get settingsStartWithWindows => 'Iniciar con Windows';
+
+  @override
+  String get settingsStartWithWindowsSubtitle => 'Arranca oculta en la bandeja';
+
+  @override
+  String get trayOpen => 'Abrir';
+
+  @override
+  String get trayPause30min => 'Pausar 30 minutos';
+
+  @override
+  String get trayPause1h => 'Pausar 1 hora';
+
+  @override
+  String get trayPauseUntilResumed => 'Pausar hasta reactivar';
+
+  @override
+  String get trayQuit => 'Salir';
+
+  @override
+  String trayNextActiveIn(int minutes) {
+    return 'próxima pausa activa en $minutes min';
+  }
+
+  @override
+  String trayNextMicroIn(int minutes) {
+    return 'próximo descanso 20-20-20 en $minutes min';
+  }
+
+  @override
+  String get notificationBody => 'Es hora de descansar la vista.';
+
+  @override
   String get settingsDarkMode => 'Modo oscuro';
 
   @override

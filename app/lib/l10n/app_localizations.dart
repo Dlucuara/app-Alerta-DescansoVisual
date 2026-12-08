@@ -359,6 +359,66 @@ abstract class AppLocalizations {
   /// **'Only remind between these hours'**
   String get settingsLimitHoursSubtitle;
 
+  /// No description provided for @settingsStartWithWindows.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with Windows'**
+  String get settingsStartWithWindows;
+
+  /// No description provided for @settingsStartWithWindowsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts hidden in the tray'**
+  String get settingsStartWithWindowsSubtitle;
+
+  /// No description provided for @trayOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get trayOpen;
+
+  /// No description provided for @trayPause30min.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause 30 minutes'**
+  String get trayPause30min;
+
+  /// No description provided for @trayPause1h.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause 1 hour'**
+  String get trayPause1h;
+
+  /// No description provided for @trayPauseUntilResumed.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause until I resume'**
+  String get trayPauseUntilResumed;
+
+  /// No description provided for @trayQuit.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit'**
+  String get trayQuit;
+
+  /// No description provided for @trayNextActiveIn.
+  ///
+  /// In en, this message translates to:
+  /// **'next active break in {minutes} min'**
+  String trayNextActiveIn(int minutes);
+
+  /// No description provided for @trayNextMicroIn.
+  ///
+  /// In en, this message translates to:
+  /// **'next 20-20-20 break in {minutes} min'**
+  String trayNextMicroIn(int minutes);
+
+  /// No description provided for @notificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to rest your eyes.'**
+  String get notificationBody;
+
   /// No description provided for @settingsDarkMode.
   ///
   /// In en, this message translates to:

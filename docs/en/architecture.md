@@ -48,7 +48,7 @@ flowchart TB
 ## How reminders fire
 
 - **Android:** the scheduler computes the day's upcoming reminders and hands them to the OS via `flutter_local_notifications` (`zonedSchedule`), so they fire with the app closed. Needs the exact-alarm permission on Android 13+.
-- **Windows:** the app lives in the system tray and runs the timer in-process, since Windows does not support repeating system notifications.
+- **Windows:** the app runs the timer in-process, since Windows does not support repeating system notifications. A tray icon shows the time left and a menu (open, start a break, pause/resume, quit). When a break is due the app shows a Windows notification and brings the break screen to the front. It starts with Windows hidden in the tray (configurable) and only one instance runs. Details in [ADR 0006](../adr/0006-windows-desktop-integration.md).
 
 ## Blocking apps during the break (Android)
 

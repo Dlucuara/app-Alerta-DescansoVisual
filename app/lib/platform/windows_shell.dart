@@ -1,0 +1,177 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:launch_at_startup/launch_at_startup.dart';
+import 'package:tray_manager/tray_manager.dart' as tray;
+import 'package:window_manager/window_manager.dart' as win;
+
+import 'desktop_shell.dart';
+
+/// Windows integration (RF-03, RF-08): tray icon with remaining time and a
+/// menu, Windows notifications, bringing the window to the front for a break,
+/// and starting with Windows (hidden, with `--hidden`).
+class WindowsShell implements DesktopShell {
+  WindowsShell();
+
+  static const _appName = 'Descanso Visual';
+  static const _appUserModelId = 'Dlucuara.DescansoVisual';
+  static const _notificationGuid = '0f9c4f5e-6b0a-4f63-9a43-5f8f3c1d2e71';
+  static const _breakNotificationId = 1;
+
+  final _notifications = FlutterLocalNotificationsPlugin();
+  tray.TrayIcon? _trayIcon;
+  DesktopActions? _actions;
+  DesktopTexts? _texts;
+  bool? _menuPaused;
+  String? _tooltip;
+
+  win.Window? get _window => win.WindowManager.instance.getCurrent();
+
+  @override
+  bool get supportsStartWithSystem => true;
+
+  @override
+  Future<void> start(DesktopActions actions, DesktopTexts texts) async {
+    _actions = actions;
+    _texts = texts;
+
+    await _notifications.initialize(
+      settings: const InitializationSettings(
+        windows: WindowsInitializationSettings(
+          appName: _appName,
+          appUserModelId: _appUserModelId,
+          guid: _notificationGuid,
+        ),
+      ),
+      onDidReceiveNotificationResponse: (_) => actions.openWindow(),
+    );
+
+    final icon = tray.TrayIcon.create();
+    if (icon == null) return;
+    icon.icon = tray.ImageAsset.fromAsset('assets/tray_icon.png');
+    icon.setTooltip(_appName);
+    icon.setContextMenuTrigger(tray.ContextMenuTrigger.rightClicked);
+    icon.addListener((event) {
+      if (event is tray.TrayIconClickedEvent ||
+          event is tray.TrayIconDoubleClickedEvent) {
+        actions.openWindow();
+      }
+    });
+    icon.setVisible(true);
+    _trayIcon = icon;
+    _buildMenu(paused: false);
+
+    // Remove the tray icon when the window closes (the app then exits).
+    _window?.addListener((event) {
+      if (event is win.WindowClosedEvent) unawaited(dispose());
+    });
+  }
+
+  void _buildMenu({required bool paused}) {
+    final icon = _trayIcon;
+    final texts = _texts;
+    final actions = _actions;
+    if (icon == null || texts == null || actions == null) return;
+    _menuPaused = paused;
+
+    final menu = tray.Menu.create();
+    if (menu == null) return;
+    void add(String label, void Function() onClick) {
+      final item = tray.MenuItem.createWithLabelAndType(
+        label,
+        tray.MenuItemType.normal,
+      );
+      if (item == null) return;
+      item.addListener((event) {
+        if (event is tray.MenuItemClickedEvent) onClick();
+      });
+      menu.addItem(item);
+    }
+
+    add(texts.open, actions.openWindow);
+    add(texts.startBreak, actions.startBreakNow);
+    menu.addSeparator();
+    if (paused) {
+      add(texts.resume, actions.resume);
+    } else {
+      add(texts.pause30min, () => actions.pause(const Duration(minutes: 30)));
+      add(texts.pause1h, () => actions.pause(const Duration(hours: 1)));
+      add(texts.pauseUntilResumed, () => actions.pause(null));
+    }
+    menu.addSeparator();
+    add(texts.quit, _quit);
+    icon.setContextMenu(menu);
+  }
+
+  @override
+  void updateStatus({required String tooltip, required bool paused}) {
+    if (tooltip != _tooltip) {
+      _tooltip = tooltip;
+      _trayIcon?.setTooltip(tooltip);
+    }
+    if (paused != _menuPaused) _buildMenu(paused: paused);
+  }
+
+  @override
+  void showWindow() {
+    final window = _window;
+    if (window == null) return;
+    if (window.isMinimized) window.restore();
+    window.show();
+    window.focus();
+  }
+
+  @override
+  Future<void> breakStarted({
+    required String title,
+    required String body,
+  }) async {
+    await _notifications.show(
+      id: _breakNotificationId,
+      title: title,
+      body: body,
+      notificationDetails: const NotificationDetails(
+        windows: WindowsNotificationDetails(),
+      ),
+    );
+    showWindow();
+    _window?.isAlwaysOnTop = true;
+  }
+
+  @override
+  Future<void> breakEnded() async {
+    _window?.isAlwaysOnTop = false;
+    await _notifications.cancel(id: _breakNotificationId);
+  }
+
+  @override
+  Future<void> setStartWithSystem(bool enabled) async {
+    if (!LaunchAtLogin.isSupported()) return;
+    final login = LaunchAtLogin.createWithIdAndDisplayName(
+      _appUserModelId,
+      _appName,
+    );
+    if (login == null) return;
+    try {
+      // Enabling rewrites the entry, which keeps the path up to date if the
+      // app was moved. `--hidden` starts it in the tray.
+      login.setProgram(Platform.resolvedExecutable, const ['--hidden']);
+      enabled ? login.enable() : login.disable();
+    } finally {
+      login.dispose();
+    }
+  }
+
+  Future<void> _quit() async {
+    await dispose();
+    _window?.close();
+  }
+
+  @override
+  Future<void> dispose() async {
+    _trayIcon?.setVisible(false);
+    _trayIcon?.dispose();
+    _trayIcon = null;
+  }
+}

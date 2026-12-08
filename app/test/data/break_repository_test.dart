@@ -128,6 +128,19 @@ void main() {
     final st = await BreakRepository(old).loadSchedulerState();
     expect(st.lastActiveBreakAt, isNotNull);
     expect(st.pausedAt, isNull);
+    expect(await BreakRepository(old).loadStartWithSystem(), isTrue);
+  });
+
+  test('start with system defaults to true and round trips', () async {
+    expect(await repo.loadStartWithSystem(), isTrue);
+    final expectation = expectLater(
+      repo.watchStartWithSystem(),
+      emitsInOrder([true, false]),
+    );
+    await pumpEventQueue();
+    await repo.saveStartWithSystem(false);
+    await expectation;
+    expect(await repo.loadStartWithSystem(), isFalse);
   });
 
   group('appearance', () {

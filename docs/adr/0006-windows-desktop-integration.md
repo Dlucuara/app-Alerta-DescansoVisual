@@ -1,0 +1,24 @@
+# ADR 0006: Windows desktop integration
+
+- Status: Accepted
+- Date: 2026-12-07
+
+## Context
+
+On Windows the timer runs in-process (see architecture), so the app must keep running without a visible window, start with Windows, and get the user's attention when a break is due (RF-03, RF-08).
+
+## Decision
+
+- Packages: `tray_manager` (tray icon, tooltip with remaining time, menu), `window_manager` (show, restore, focus, always on top during a break), `launch_at_startup` (start with Windows) and `flutter_local_notifications` (Windows notifications; the same package will serve Android). We use their new native APIs, not the deprecated 0.5.x bridges.
+- All of it lives behind the `DesktopShell` interface in `app/lib/platform/`; `WindowsShell` implements it and `NoopDesktopShell` is used on other platforms and in tests.
+- Behaviour chosen by the owner: the window's close button quits the app; "Start with Windows" is on by default and can be turned off in Settings; when started with Windows (`--hidden`) the app starts hidden in the tray; when a break is due it shows a notification and brings the break screen to the front, on top of other windows until the break ends.
+- The native runner (`app/windows/runner/`) allows a single instance (a second launch shows the existing window) and skips showing the window on start with `--hidden`.
+- The "start with Windows" preference is stored in the `desktop_settings` table (schema 5) and applied on every launch.
+
+## Consequences
+
+- Breaks reach the user while the window is hidden or minimized.
+- Running a debug build registers that build's path to start with Windows; turn the switch off in Settings if that is not wanted.
+- Two more native-heavy dependencies (`nativeapi`) to keep up to date.
+
+> Resumen (ES): En Windows usamos tray_manager, window_manager, launch_at_startup y flutter_local_notifications detrás de la interfaz `DesktopShell`. La X cierra la app, arranca con Windows (oculta en la bandeja, desactivable) y al llegar un descanso muestra una notificación y la pantalla de descanso al frente. Una sola instancia.
