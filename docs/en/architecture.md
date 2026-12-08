@@ -28,7 +28,7 @@ flowchart TB
 
 | Layer | Folder | Responsibility |
 | --- | --- | --- |
-| UI | `app/lib/ui/` | Screens and view state |
+| UI | `app/lib/ui/` | Screens and view state (Riverpod providers, see ADR 0004) |
 | Core | `app/lib/core/` | Models (`BreakRule`, `BreakEvent`) and scheduler; no Flutter dependencies |
 | Data | `app/lib/data/` | Repository and local database (e.g. SQLite with Drift) |
 | Platform | `app/lib/platform/` | Android notifications/alarms, Windows tray and autostart |

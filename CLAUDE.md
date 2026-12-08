@@ -12,7 +12,7 @@ Eye-break reminder app for Windows and Android (phone + tablet), built with Flut
 
 - Client: Flutter (Dart) in `app/`, targets `windows` and `android` only.
 - Later phase: sync API in `server/` with NestJS + TypeORM + PostgreSQL (not started).
-- Decisions: `docs/adr/` (0001 Flutter, 0002 serverless MVP, 0003 Android break lock).
+- Decisions: `docs/adr/` (0001 Flutter, 0002 serverless MVP, 0003 Android break lock, 0004 Riverpod).
 
 ## Layout
 
@@ -25,7 +25,7 @@ app/android/       native Kotlin (overlay foreground service, platform channel)
 docs/en, docs/es   bilingual docs; docs/adr for decisions
 ```
 
-The Flutter project in `app/` does not exist yet. Create it with `flutter create --platforms=windows,android app` only when David asks.
+Android package id: `com.dlucuara.descansovisual`. State management: Riverpod (providers outside `core/`).
 
 ## Commands (run from `app/`)
 

@@ -28,7 +28,7 @@ flowchart TB
 
 | Capa | Carpeta | Responsabilidad |
 | --- | --- | --- |
-| Interfaz | `app/lib/ui/` | Pantallas y estado de la vista |
+| Interfaz | `app/lib/ui/` | Pantallas y estado de la vista (providers de Riverpod, ver ADR 0004) |
 | Núcleo | `app/lib/core/` | Modelos (`BreakRule`, `BreakEvent`) y planificador; sin dependencias de Flutter |
 | Datos | `app/lib/data/` | Repositorio y base local (p. ej. SQLite con Drift) |
 | Plataforma | `app/lib/platform/` | Notificaciones/alarmas en Android, bandeja e inicio automático en Windows |
