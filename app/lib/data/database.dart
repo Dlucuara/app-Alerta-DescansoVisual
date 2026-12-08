@@ -1,0 +1,74 @@
+import 'package:drift/drift.dart';
+import 'package:drift_flutter/drift_flutter.dart';
+
+import '../core/core.dart';
+
+part 'database.g.dart';
+
+/// Restricts a table to the single row with id 1.
+const _isSingleRow = CustomExpression<bool>('id = 1');
+
+/// User settings: a single row with id 1. Durations are stored in seconds and
+/// times of day in minutes since midnight.
+@DataClassName('SettingsRow')
+class SettingsTable extends Table {
+  @override
+  String get tableName => 'settings';
+
+  IntColumn get id => integer().check(_isSingleRow)();
+  BoolColumn get activeEnabled => boolean()();
+  IntColumn get activeIntervalSeconds => integer()();
+  IntColumn get activeDurationSeconds => integer()();
+  BoolColumn get microEnabled => boolean()();
+  IntColumn get microIntervalSeconds => integer()();
+  IntColumn get microDurationSeconds => integer()();
+  IntColumn get activeHoursStartMinutes => integer()();
+  IntColumn get activeHoursEndMinutes => integer()();
+  IntColumn get snoozeSeconds => integer()();
+  IntColumn get maxConsecutiveSnoozes => integer()();
+  IntColumn get microSkipMarginSeconds => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Scheduler state that must survive restarts: a single row with id 1.
+@DataClassName('SchedulerStateRow')
+class SchedulerStateTable extends Table {
+  @override
+  String get tableName => 'scheduler_state';
+
+  IntColumn get id => integer().check(_isSingleRow)();
+  DateTimeColumn get lastActiveBreakAt => dateTime().nullable()();
+  DateTimeColumn get lastMicroBreakAt => dateTime().nullable()();
+  TextColumn get snoozeKind => textEnum<BreakKind>().nullable()();
+  DateTimeColumn get snoozeUntil => dateTime().nullable()();
+  IntColumn get consecutiveSnoozes => integer()();
+  DateTimeColumn get pausedUntil => dateTime().nullable()();
+  BoolColumn get pausedIndefinitely => boolean()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Break history (RF-09). Kept forever: a few rows per day.
+@DataClassName('BreakEventRow')
+@TableIndex(name: 'break_events_at', columns: {#at})
+class BreakEvents extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get kind => textEnum<BreakKind>()();
+  TextColumn get outcome => textEnum<BreakOutcome>()();
+  DateTimeColumn get at => dateTime()();
+}
+
+@DriftDatabase(tables: [SettingsTable, SchedulerStateTable, BreakEvents])
+class AppDatabase extends _$AppDatabase {
+  AppDatabase(super.executor);
+
+  /// Opens the on-device database file.
+  factory AppDatabase.open() =>
+      AppDatabase(driftDatabase(name: 'descanso_visual'));
+
+  @override
+  int get schemaVersion => 1;
+}
