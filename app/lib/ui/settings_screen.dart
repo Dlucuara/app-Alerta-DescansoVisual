@@ -3,7 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/core.dart';
 import '../l10n/app_localizations.dart';
+import '../data/providers.dart';
 import 'break_controller.dart';
+import 'providers.dart';
+import 'theme.dart';
 
 /// Break settings (RF-01, RF-02, RF-07). Changes are saved immediately.
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -47,6 +50,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final s = _draft ?? saved;
     final active = s.activeBreak;
     final hours = s.activeHours;
+    final look = ref.watch(appearanceProvider).value ?? const Appearance();
+    void saveLook(Appearance a) =>
+        ref.read(breakRepositoryProvider).saveAppearance(a);
 
     return ListView(
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -125,7 +131,89 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           trailing: Text(hours.end.toString()),
           onTap: () => _pickTime(s, start: false),
         ),
+        const Divider(),
+        SwitchListTile(
+          secondary: const Icon(Icons.dark_mode_outlined),
+          title: Text(l10n.settingsDarkMode),
+          value: look.darkMode,
+          onChanged: (v) => saveLook(look.copyWith(darkMode: v)),
+        ),
+        ListTile(
+          leading: const Icon(Icons.palette_outlined),
+          title: Text(l10n.settingsColor),
+          subtitle: Text(accentName(l10n, look.accent)),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              for (final accent in AccentColor.values)
+                _ColorSwatch(
+                  accent: accent,
+                  label: accentName(l10n, accent),
+                  selected: accent == look.accent,
+                  dark: look.darkMode,
+                  onTap: () => saveLook(look.copyWith(accent: accent)),
+                ),
+            ],
+          ),
+        ),
       ],
+    );
+  }
+}
+
+/// A round, selectable color sample. Shows the primary color the theme will
+/// use, with a check mark when selected.
+class _ColorSwatch extends StatelessWidget {
+  const _ColorSwatch({
+    required this.accent,
+    required this.label,
+    required this.selected,
+    required this.dark,
+    required this.onTap,
+  });
+
+  final AccentColor accent;
+  final String label;
+  final bool selected;
+  final bool dark;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = buildTheme(
+      accent,
+      dark ? Brightness.dark : Brightness.light,
+    ).colorScheme;
+    return Semantics(
+      label: label,
+      selected: selected,
+      button: true,
+      child: Tooltip(
+        message: label,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: scheme.primary,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: selected
+                    ? Theme.of(context).colorScheme.onSurface
+                    : Colors.transparent,
+                width: 3,
+              ),
+            ),
+            child: selected ? Icon(Icons.check, color: scheme.onPrimary) : null,
+          ),
+        ),
+      ),
     );
   }
 }

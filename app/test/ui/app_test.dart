@@ -114,6 +114,38 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('dark mode and accent color are saved and applied', (
+    tester,
+  ) async {
+    await pumpApp(tester, repo: repo, clock: clock);
+    await tester.tap(find.text('Ajustes'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+
+    await tester.scrollUntilVisible(find.text('Modo oscuro'), 200);
+    await tester.tap(find.text('Modo oscuro'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(repo.appearance.darkMode, isTrue);
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+      ThemeMode.dark,
+    );
+
+    await tester.scrollUntilVisible(find.byTooltip('Azul'), 200);
+    await tester.tap(find.byTooltip('Azul'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(repo.appearance.accent, AccentColor.blue);
+    expect(find.text('Azul'), findsWidgets);
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(
+      app.darkTheme!.colorScheme.primary,
+      ColorScheme.fromSeed(
+        seedColor: Colors.blue,
+        brightness: Brightness.dark,
+      ).primary,
+    );
+    await unmount(tester);
+  });
+
   testWidgets('history lists the events of the day', (tester) async {
     repo.events.addAll([
       BreakEvent(

@@ -50,6 +50,17 @@
   "settingsMicroSubtitle": "Cada 20 min, mira a 6 m durante 20 s",
   "settingsLimitHours": "Limitar a un horario",
   "settingsLimitHoursSubtitle": "Solo avisar entre estas horas",
+  "settingsDarkMode": "Modo oscuro",
+  "settingsColor": "Color",
+  "colorTeal": "Verde azulado",
+  "colorBlue": "Azul",
+  "colorIndigo": "Índigo",
+  "colorPurple": "Morado",
+  "colorPink": "Rosa",
+  "colorRed": "Rojo",
+  "colorOrange": "Naranja",
+  "colorYellow": "Amarillo",
+  "colorGreen": "Verde",
   "settingsStart": "Inicio",
   "settingsEnd": "Fin"
 }

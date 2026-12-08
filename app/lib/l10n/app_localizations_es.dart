@@ -156,6 +156,39 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsLimitHoursSubtitle => 'Solo avisar entre estas horas';
 
   @override
+  String get settingsDarkMode => 'Modo oscuro';
+
+  @override
+  String get settingsColor => 'Color';
+
+  @override
+  String get colorTeal => 'Verde azulado';
+
+  @override
+  String get colorBlue => 'Azul';
+
+  @override
+  String get colorIndigo => 'Índigo';
+
+  @override
+  String get colorPurple => 'Morado';
+
+  @override
+  String get colorPink => 'Rosa';
+
+  @override
+  String get colorRed => 'Rojo';
+
+  @override
+  String get colorOrange => 'Naranja';
+
+  @override
+  String get colorYellow => 'Amarillo';
+
+  @override
+  String get colorGreen => 'Verde';
+
+  @override
   String get settingsStart => 'Inicio';
 
   @override

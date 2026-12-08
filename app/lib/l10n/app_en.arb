@@ -58,6 +58,17 @@
   "settingsMicroSubtitle": "Every 20 min, look 6 m away for 20 s",
   "settingsLimitHours": "Limit to a schedule",
   "settingsLimitHoursSubtitle": "Only remind between these hours",
+  "settingsDarkMode": "Dark mode",
+  "settingsColor": "Color",
+  "colorTeal": "Teal",
+  "colorBlue": "Blue",
+  "colorIndigo": "Indigo",
+  "colorPurple": "Purple",
+  "colorPink": "Pink",
+  "colorRed": "Red",
+  "colorOrange": "Orange",
+  "colorYellow": "Yellow",
+  "colorGreen": "Green",
   "settingsStart": "Start",
   "settingsEnd": "End"
 }

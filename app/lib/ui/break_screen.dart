@@ -8,6 +8,7 @@ import '../l10n/app_localizations.dart';
 import 'break_controller.dart';
 import 'format.dart';
 import 'providers.dart';
+import 'theme.dart';
 
 /// Opens the break screen and waits until the break ends.
 Future<void> showBreakScreen(
@@ -96,19 +97,17 @@ class _BreakScreenState extends ConsumerState<BreakScreen> {
         ? l10n.breakActiveTitle
         : l10n.breakMicroTitle;
 
-    final theme = ThemeData(
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: Colors.teal,
-        brightness: Brightness.dark,
-      ),
-    );
+    // Always dark and calm, tinted with the user's accent color.
+    final accent =
+        ref.watch(appearanceProvider).value?.accent ?? AccentColor.teal;
+    final theme = buildTheme(accent, Brightness.dark);
 
     return PopScope(
       canPop: false,
       child: Theme(
         data: theme,
         child: Scaffold(
-          backgroundColor: const Color(0xFF0B1214),
+          backgroundColor: theme.colorScheme.surfaceContainerLowest,
           body: SafeArea(
             child: Center(
               child: SingleChildScrollView(

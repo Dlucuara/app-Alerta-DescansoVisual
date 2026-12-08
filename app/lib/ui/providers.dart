@@ -19,3 +19,8 @@ final eventsOnDayProvider = StreamProvider.family<List<BreakEvent>, DateTime>((
 ) {
   return ref.watch(breakRepositoryProvider).watchEventsOn(day);
 });
+
+/// The saved look of the app (light/dark, accent color).
+final appearanceProvider = StreamProvider<Appearance>((ref) {
+  return ref.watch(breakRepositoryProvider).watchAppearance();
+});

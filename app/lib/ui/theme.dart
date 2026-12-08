@@ -1,0 +1,38 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../core/core.dart';
+import '../l10n/app_localizations.dart';
+
+/// Seed color for each accent. Material 3 derives the whole palette from it
+/// with accessible contrast, in light and dark mode.
+Color accentSeed(AccentColor accent) => switch (accent) {
+  AccentColor.teal => Colors.teal,
+  AccentColor.blue => Colors.blue,
+  AccentColor.indigo => Colors.indigo,
+  AccentColor.purple => Colors.deepPurple,
+  AccentColor.pink => Colors.pink,
+  AccentColor.red => Colors.red,
+  AccentColor.orange => Colors.deepOrange,
+  AccentColor.amber => Colors.amber,
+  AccentColor.green => Colors.green,
+};
+
+String accentName(AppLocalizations l10n, AccentColor accent) =>
+    switch (accent) {
+      AccentColor.teal => l10n.colorTeal,
+      AccentColor.blue => l10n.colorBlue,
+      AccentColor.indigo => l10n.colorIndigo,
+      AccentColor.purple => l10n.colorPurple,
+      AccentColor.pink => l10n.colorPink,
+      AccentColor.red => l10n.colorRed,
+      AccentColor.orange => l10n.colorOrange,
+      AccentColor.amber => l10n.colorYellow,
+      AccentColor.green => l10n.colorGreen,
+    };
+
+ThemeData buildTheme(AccentColor accent, Brightness brightness) => ThemeData(
+  colorScheme: ColorScheme.fromSeed(
+    seedColor: accentSeed(accent),
+    brightness: brightness,
+  ),
+);

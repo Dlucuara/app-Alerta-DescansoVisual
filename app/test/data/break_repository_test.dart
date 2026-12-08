@@ -110,6 +110,25 @@ void main() {
     expect(settings.activeBreak.interval, const Duration(minutes: 45));
     expect(settings.activeHours.start, const DayTime(9, 0));
     expect(settings.activeHours.enabled, isFalse);
+    expect(await BreakRepository(old).loadAppearance(), const Appearance());
+  });
+
+  group('appearance', () {
+    test('defaults to light and teal', () async {
+      expect(await repo.loadAppearance(), const Appearance());
+    });
+
+    test('round trip and watch', () async {
+      const look = Appearance(darkMode: true, accent: AccentColor.amber);
+      final expectation = expectLater(
+        repo.watchAppearance(),
+        emitsInOrder([const Appearance(), look]),
+      );
+      await pumpEventQueue();
+      await repo.saveAppearance(look);
+      await expectation;
+      expect(await repo.loadAppearance(), look);
+    });
   });
 
   group('scheduler state', () {

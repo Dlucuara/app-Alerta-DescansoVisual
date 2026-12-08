@@ -1711,6 +1711,262 @@ class BreakEventsCompanion extends UpdateCompanion<BreakEventRow> {
   }
 }
 
+class $AppearanceTableTable extends AppearanceTable
+    with TableInfo<$AppearanceTableTable, AppearanceRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AppearanceTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    check: () => _isSingleRow,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _darkModeMeta = const VerificationMeta(
+    'darkMode',
+  );
+  @override
+  late final GeneratedColumn<bool> darkMode = GeneratedColumn<bool>(
+    'dark_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("dark_mode" IN (0, 1))',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<AccentColor, String> accent =
+      GeneratedColumn<String>(
+        'accent',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<AccentColor>($AppearanceTableTable.$converteraccent);
+  @override
+  List<GeneratedColumn> get $columns => [id, darkMode, accent];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'appearance';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AppearanceRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('dark_mode')) {
+      context.handle(
+        _darkModeMeta,
+        darkMode.isAcceptableOrUnknown(data['dark_mode']!, _darkModeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_darkModeMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AppearanceRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AppearanceRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      darkMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}dark_mode'],
+      )!,
+      accent: $AppearanceTableTable.$converteraccent.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}accent'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  $AppearanceTableTable createAlias(String alias) {
+    return $AppearanceTableTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<AccentColor, String, String> $converteraccent =
+      const EnumNameConverter<AccentColor>(AccentColor.values);
+}
+
+class AppearanceRow extends DataClass implements Insertable<AppearanceRow> {
+  final int id;
+  final bool darkMode;
+  final AccentColor accent;
+  const AppearanceRow({
+    required this.id,
+    required this.darkMode,
+    required this.accent,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['dark_mode'] = Variable<bool>(darkMode);
+    {
+      map['accent'] = Variable<String>(
+        $AppearanceTableTable.$converteraccent.toSql(accent),
+      );
+    }
+    return map;
+  }
+
+  AppearanceTableCompanion toCompanion(bool nullToAbsent) {
+    return AppearanceTableCompanion(
+      id: Value(id),
+      darkMode: Value(darkMode),
+      accent: Value(accent),
+    );
+  }
+
+  factory AppearanceRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AppearanceRow(
+      id: serializer.fromJson<int>(json['id']),
+      darkMode: serializer.fromJson<bool>(json['darkMode']),
+      accent: $AppearanceTableTable.$converteraccent.fromJson(
+        serializer.fromJson<String>(json['accent']),
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'darkMode': serializer.toJson<bool>(darkMode),
+      'accent': serializer.toJson<String>(
+        $AppearanceTableTable.$converteraccent.toJson(accent),
+      ),
+    };
+  }
+
+  AppearanceRow copyWith({int? id, bool? darkMode, AccentColor? accent}) =>
+      AppearanceRow(
+        id: id ?? this.id,
+        darkMode: darkMode ?? this.darkMode,
+        accent: accent ?? this.accent,
+      );
+  AppearanceRow copyWithCompanion(AppearanceTableCompanion data) {
+    return AppearanceRow(
+      id: data.id.present ? data.id.value : this.id,
+      darkMode: data.darkMode.present ? data.darkMode.value : this.darkMode,
+      accent: data.accent.present ? data.accent.value : this.accent,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AppearanceRow(')
+          ..write('id: $id, ')
+          ..write('darkMode: $darkMode, ')
+          ..write('accent: $accent')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, darkMode, accent);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AppearanceRow &&
+          other.id == this.id &&
+          other.darkMode == this.darkMode &&
+          other.accent == this.accent);
+}
+
+class AppearanceTableCompanion extends UpdateCompanion<AppearanceRow> {
+  final Value<int> id;
+  final Value<bool> darkMode;
+  final Value<AccentColor> accent;
+  const AppearanceTableCompanion({
+    this.id = const Value.absent(),
+    this.darkMode = const Value.absent(),
+    this.accent = const Value.absent(),
+  });
+  AppearanceTableCompanion.insert({
+    this.id = const Value.absent(),
+    required bool darkMode,
+    required AccentColor accent,
+  }) : darkMode = Value(darkMode),
+       accent = Value(accent);
+  static Insertable<AppearanceRow> custom({
+    Expression<int>? id,
+    Expression<bool>? darkMode,
+    Expression<String>? accent,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (darkMode != null) 'dark_mode': darkMode,
+      if (accent != null) 'accent': accent,
+    });
+  }
+
+  AppearanceTableCompanion copyWith({
+    Value<int>? id,
+    Value<bool>? darkMode,
+    Value<AccentColor>? accent,
+  }) {
+    return AppearanceTableCompanion(
+      id: id ?? this.id,
+      darkMode: darkMode ?? this.darkMode,
+      accent: accent ?? this.accent,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (darkMode.present) {
+      map['dark_mode'] = Variable<bool>(darkMode.value);
+    }
+    if (accent.present) {
+      map['accent'] = Variable<String>(
+        $AppearanceTableTable.$converteraccent.toSql(accent.value),
+      );
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AppearanceTableCompanion(')
+          ..write('id: $id, ')
+          ..write('darkMode: $darkMode, ')
+          ..write('accent: $accent')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1718,6 +1974,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SchedulerStateTableTable schedulerStateTable =
       $SchedulerStateTableTable(this);
   late final $BreakEventsTable breakEvents = $BreakEventsTable(this);
+  late final $AppearanceTableTable appearanceTable = $AppearanceTableTable(
+    this,
+  );
   late final Index breakEventsAt = Index(
     'break_events_at',
     'CREATE INDEX break_events_at ON break_events (at)',
@@ -1730,6 +1989,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     settingsTable,
     schedulerStateTable,
     breakEvents,
+    appearanceTable,
     breakEventsAt,
   ];
 }
@@ -2593,6 +2853,174 @@ typedef $$BreakEventsTableProcessedTableManager =
       BreakEventRow,
       PrefetchHooks Function()
     >;
+typedef $$AppearanceTableTableCreateCompanionBuilder =
+    AppearanceTableCompanion Function({
+      Value<int> id,
+      required bool darkMode,
+      required AccentColor accent,
+    });
+typedef $$AppearanceTableTableUpdateCompanionBuilder =
+    AppearanceTableCompanion Function({
+      Value<int> id,
+      Value<bool> darkMode,
+      Value<AccentColor> accent,
+    });
+
+class $$AppearanceTableTableFilterComposer
+    extends Composer<_$AppDatabase, $AppearanceTableTable> {
+  $$AppearanceTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get darkMode => $composableBuilder(
+    column: $table.darkMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<AccentColor, AccentColor, String> get accent =>
+      $composableBuilder(
+        column: $table.accent,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+}
+
+class $$AppearanceTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $AppearanceTableTable> {
+  $$AppearanceTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get darkMode => $composableBuilder(
+    column: $table.darkMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get accent => $composableBuilder(
+    column: $table.accent,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AppearanceTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AppearanceTableTable> {
+  $$AppearanceTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<bool> get darkMode =>
+      $composableBuilder(column: $table.darkMode, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<AccentColor, String> get accent =>
+      $composableBuilder(column: $table.accent, builder: (column) => column);
+}
+
+class $$AppearanceTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AppearanceTableTable,
+          AppearanceRow,
+          $$AppearanceTableTableFilterComposer,
+          $$AppearanceTableTableOrderingComposer,
+          $$AppearanceTableTableAnnotationComposer,
+          $$AppearanceTableTableCreateCompanionBuilder,
+          $$AppearanceTableTableUpdateCompanionBuilder,
+          (
+            AppearanceRow,
+            BaseReferences<_$AppDatabase, $AppearanceTableTable, AppearanceRow>,
+          ),
+          AppearanceRow,
+          PrefetchHooks Function()
+        > {
+  $$AppearanceTableTableTableManager(
+    _$AppDatabase db,
+    $AppearanceTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AppearanceTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AppearanceTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AppearanceTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<bool> darkMode = const Value.absent(),
+                Value<AccentColor> accent = const Value.absent(),
+              }) => AppearanceTableCompanion(
+                id: id,
+                darkMode: darkMode,
+                accent: accent,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required bool darkMode,
+                required AccentColor accent,
+              }) => AppearanceTableCompanion.insert(
+                id: id,
+                darkMode: darkMode,
+                accent: accent,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AppearanceTableTable, AppearanceRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $AppearanceTableTable,
+                    AppearanceRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AppearanceTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AppearanceTableTable,
+      AppearanceRow,
+      $$AppearanceTableTableFilterComposer,
+      $$AppearanceTableTableOrderingComposer,
+      $$AppearanceTableTableAnnotationComposer,
+      $$AppearanceTableTableCreateCompanionBuilder,
+      $$AppearanceTableTableUpdateCompanionBuilder,
+      (
+        AppearanceRow,
+        BaseReferences<_$AppDatabase, $AppearanceTableTable, AppearanceRow>,
+      ),
+      AppearanceRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2603,4 +3031,6 @@ class $AppDatabaseManager {
       $$SchedulerStateTableTableTableManager(_db, _db.schedulerStateTable);
   $$BreakEventsTableTableManager get breakEvents =>
       $$BreakEventsTableTableManager(_db, _db.breakEvents);
+  $$AppearanceTableTableTableManager get appearanceTable =>
+      $$AppearanceTableTableTableManager(_db, _db.appearanceTable);
 }

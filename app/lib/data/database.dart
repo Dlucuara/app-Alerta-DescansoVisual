@@ -57,6 +57,21 @@ class SchedulerStateTable extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// Look of the app (light/dark, accent color): a single row with id 1.
+/// Added in schema 3.
+@DataClassName('AppearanceRow')
+class AppearanceTable extends Table {
+  @override
+  String get tableName => 'appearance';
+
+  IntColumn get id => integer().check(_isSingleRow)();
+  BoolColumn get darkMode => boolean()();
+  TextColumn get accent => textEnum<AccentColor>()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 /// Break history (RF-09). Kept forever: a few rows per day.
 @DataClassName('BreakEventRow')
 @TableIndex(name: 'break_events_at', columns: {#at})
@@ -67,7 +82,9 @@ class BreakEvents extends Table {
   DateTimeColumn get at => dateTime()();
 }
 
-@DriftDatabase(tables: [SettingsTable, SchedulerStateTable, BreakEvents])
+@DriftDatabase(
+  tables: [SettingsTable, SchedulerStateTable, BreakEvents, AppearanceTable],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
@@ -86,13 +103,16 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (m, from, to) async {
       if (from < 2) {
         await m.addColumn(settingsTable, settingsTable.activeHoursEnabled);
+      }
+      if (from < 3) {
+        await m.createTable(appearanceTable);
       }
     },
   );

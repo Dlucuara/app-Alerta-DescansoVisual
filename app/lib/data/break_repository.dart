@@ -75,6 +75,35 @@ class BreakRepository {
         );
   }
 
+  // Appearance
+
+  /// The saved look of the app, or the defaults (light, teal).
+  Stream<Appearance> watchAppearance() =>
+      _appearanceQuery().watchSingleOrNull().map(_appearanceFromRow);
+
+  Future<Appearance> loadAppearance() async =>
+      _appearanceFromRow(await _appearanceQuery().getSingleOrNull());
+
+  Future<void> saveAppearance(Appearance a) {
+    return _db
+        .into(_db.appearanceTable)
+        .insertOnConflictUpdate(
+          AppearanceTableCompanion.insert(
+            id: const Value(_rowId),
+            darkMode: a.darkMode,
+            accent: a.accent,
+          ),
+        );
+  }
+
+  SimpleSelectStatement<$AppearanceTableTable, AppearanceRow>
+  _appearanceQuery() =>
+      _db.select(_db.appearanceTable)..where((t) => t.id.equals(_rowId));
+
+  static Appearance _appearanceFromRow(AppearanceRow? r) => r == null
+      ? const Appearance()
+      : Appearance(darkMode: r.darkMode, accent: r.accent);
+
   // History
 
   Future<void> addEvent(BreakEvent e) {

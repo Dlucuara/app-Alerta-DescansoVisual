@@ -35,6 +35,16 @@ void main() {
     expect(withActive(duration: const Duration(minutes: 16)).isValid, isFalse);
   });
 
+  test('appearance defaults, copyWith and equality', () {
+    const a = Appearance();
+    expect(a.darkMode, isFalse);
+    expect(a.accent, AccentColor.teal);
+    final b = a.copyWith(darkMode: true, accent: AccentColor.red);
+    expect(b, const Appearance(darkMode: true, accent: AccentColor.red));
+    expect(b.hashCode, b.copyWith().hashCode);
+    expect(b.toString(), contains('red'));
+  });
+
   test('value equality and copyWith', () {
     const s = BreakSettings();
     final copy = s.copyWith(

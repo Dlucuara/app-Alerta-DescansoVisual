@@ -14,6 +14,7 @@ class FakeBreakRepository implements BreakRepository {
   BreakSettings settings = const BreakSettings();
   SchedulerState schedulerState = const SchedulerState();
   final events = <BreakEvent>[];
+  Appearance appearance = const Appearance();
   final _changes = StreamController<void>.broadcast();
 
   @override
@@ -30,6 +31,23 @@ class FakeBreakRepository implements BreakRepository {
   @override
   Future<void> saveSettings(BreakSettings s) async {
     settings = s;
+    _changes.add(null);
+  }
+
+  @override
+  Future<Appearance> loadAppearance() async => appearance;
+
+  @override
+  Stream<Appearance> watchAppearance() async* {
+    yield appearance;
+    await for (final _ in _changes.stream) {
+      yield appearance;
+    }
+  }
+
+  @override
+  Future<void> saveAppearance(Appearance a) async {
+    appearance = a;
     _changes.add(null);
   }
 

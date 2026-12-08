@@ -14,6 +14,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Local storage with Drift (SQLite): settings, scheduler state and full break history, via `BreakRepository` (ADR 0005).
 - ES/EN localization with `flutter_localizations` (ARB files).
 - UI with bottom navigation: Home (countdown, start now, pause/resume, today's summary), break screen (dark, progress ring, random suggestion, snooze/skip), History by day and Settings.
+- Appearance settings: dark mode and nine accent colors, applied with Material 3 seed colors and tested for WCAG AA contrast. Database schema 3 adds the `appearance` table.
 
 ### Changed
 - Active hours (RF-07) are now an optional "Limit to a schedule" setting, off by default, so breaks happen every hour at any time. Database schema 2 adds the setting; existing databases are migrated.

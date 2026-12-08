@@ -30,7 +30,7 @@ flowchart TB
 | --- | --- | --- |
 | UI | `app/lib/ui/` | Screens and view state (Riverpod providers, see ADR 0004) |
 | Core | `app/lib/core/` | Models (`BreakRule`, `BreakEvent`) and scheduler; no Flutter dependencies |
-| Data | `app/lib/data/` | `BreakRepository` and local SQLite database with Drift: settings, scheduler state and full history (ADR 0005) |
+| Data | `app/lib/data/` | `BreakRepository` and local SQLite database with Drift: settings, scheduler state, appearance and full history (ADR 0005) |
 | Platform | `app/lib/platform/` | Android notifications/alarms, Windows tray and autostart |
 
 ## Scheduler rules
