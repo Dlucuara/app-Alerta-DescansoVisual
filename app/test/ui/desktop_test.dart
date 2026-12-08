@@ -23,7 +23,7 @@ void main() {
     expect(shell.texts!.quit, 'Salir');
 
     await advance(tester, clock, const Duration(seconds: 1));
-    expect(shell.tooltip, 'Descanso Visual · próxima pausa activa en 60 min');
+    expect(shell.tooltip, 'Off Screen · próxima pausa activa en 60 min');
     expect(shell.paused, isFalse);
     await unmount(tester);
   });
@@ -54,7 +54,7 @@ void main() {
     await advance(tester, clock, const Duration(seconds: 1));
     expect(repo.schedulerState.pausedIndefinitely, isTrue);
     expect(shell.paused, isTrue);
-    expect(shell.tooltip, 'Descanso Visual · Avisos pausados');
+    expect(shell.tooltip, 'Off Screen · Avisos pausados');
 
     shell.actions!.resume();
     await advance(tester, clock, const Duration(seconds: 1));

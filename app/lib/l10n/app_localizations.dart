@@ -98,7 +98,7 @@ abstract class AppLocalizations {
   /// App name; not translated.
   ///
   /// In en, this message translates to:
-  /// **'Descanso Visual'**
+  /// **'Off Screen'**
   String get appTitle;
 
   /// No description provided for @navHome.

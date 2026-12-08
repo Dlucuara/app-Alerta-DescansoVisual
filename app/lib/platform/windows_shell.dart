@@ -15,7 +15,9 @@ import 'desktop_shell.dart';
 class WindowsShell implements DesktopShell {
   WindowsShell();
 
-  static const _appName = 'Descanso Visual';
+  static const _appName = 'Off Screen';
+  // Internal ids keep the original name so notifications, the autostart
+  // entry and the data folder carry over from earlier versions.
   static const _appUserModelId = 'Dlucuara.DescansoVisual';
   static const _notificationGuid = '0f9c4f5e-6b0a-4f63-9a43-5f8f3c1d2e71';
   static const _breakNotificationId = 1;

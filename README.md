@@ -1,4 +1,4 @@
-# app-Alerta-DescansoVisual
+# Off Screen – blink & rest
 
 > 🇪🇸 [Leer en español](README.es.md)
 

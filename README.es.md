@@ -1,4 +1,4 @@
-# app-Alerta-DescansoVisual
+# Off Screen – parpadea y descansa
 
 > 🇬🇧 [Read in English](README.md)
 

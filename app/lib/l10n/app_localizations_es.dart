@@ -10,7 +10,7 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
-  String get appTitle => 'Descanso Visual';
+  String get appTitle => 'Off Screen';
 
   @override
   String get navHome => 'Inicio';
