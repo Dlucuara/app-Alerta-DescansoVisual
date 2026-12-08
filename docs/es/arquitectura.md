@@ -30,7 +30,7 @@ flowchart TB
 | --- | --- | --- |
 | Interfaz | `app/lib/ui/` | Pantallas y estado de la vista (providers de Riverpod, ver ADR 0004) |
 | Núcleo | `app/lib/core/` | Modelos (`BreakRule`, `BreakEvent`) y planificador; sin dependencias de Flutter |
-| Datos | `app/lib/data/` | Repositorio y base local (p. ej. SQLite con Drift) |
+| Datos | `app/lib/data/` | `BreakRepository` y base SQLite local con Drift: ajustes, estado del planificador e historial completo (ADR 0005) |
 | Plataforma | `app/lib/platform/` | Notificaciones/alarmas en Android, bandeja e inicio automático en Windows |
 
 ## Reglas del planificador

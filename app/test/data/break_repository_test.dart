@@ -1,0 +1,136 @@
+import 'package:descansovisual/core/core.dart';
+import 'package:descansovisual/data/break_repository.dart';
+import 'package:descansovisual/data/database.dart';
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  late AppDatabase db;
+  late BreakRepository repo;
+
+  setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
+
+  setUp(() {
+    db = AppDatabase(NativeDatabase.memory());
+    repo = BreakRepository(db);
+  });
+
+  tearDown(() => db.close());
+
+  group('settings', () {
+    test('defaults when nothing was saved', () async {
+      expect(await repo.loadSettings(), const BreakSettings());
+    });
+
+    test('round trip and overwrite keep a single row', () async {
+      const base = BreakSettings();
+      final custom = base.copyWith(
+        activeBreak: base.activeBreak.copyWith(
+          interval: const Duration(minutes: 45),
+          duration: const Duration(minutes: 3),
+        ),
+        microBreak: base.microBreak.copyWith(enabled: true),
+        activeHours: const ActiveHours(
+          start: DayTime(22, 30),
+          end: DayTime(6, 15),
+        ),
+        snoozeDuration: const Duration(minutes: 10),
+        maxConsecutiveSnoozes: 1,
+        microSkipMargin: const Duration(minutes: 2),
+      );
+      await repo.saveSettings(base);
+      await repo.saveSettings(custom);
+
+      expect(await repo.loadSettings(), custom);
+      expect(await db.select(db.settingsTable).get(), hasLength(1));
+    });
+
+    test('rejects invalid settings', () async {
+      const base = BreakSettings();
+      final invalid = base.copyWith(
+        activeBreak: base.activeBreak.copyWith(
+          interval: const Duration(minutes: 5),
+        ),
+      );
+      expect(() => repo.saveSettings(invalid), throwsArgumentError);
+    });
+
+    test('watchSettings emits defaults, then saved values', () async {
+      final custom = const BreakSettings().copyWith(maxConsecutiveSnoozes: 0);
+      final expectation = expectLater(
+        repo.watchSettings(),
+        emitsInOrder([const BreakSettings(), custom]),
+      );
+      await pumpEventQueue();
+      await repo.saveSettings(custom);
+      await expectation;
+    });
+  });
+
+  test('single-row tables reject any id other than 1', () async {
+    await expectLater(
+      db.customStatement(
+        'INSERT INTO scheduler_state (id, consecutive_snoozes, '
+        'paused_indefinitely) VALUES (2, 0, 0)',
+      ),
+      throwsA(isA<SqliteException>()),
+    );
+  });
+
+  group('scheduler state', () {
+    test('empty on first launch', () async {
+      expect(await repo.loadSchedulerState(), const SchedulerState());
+    });
+
+    test('round trip, including snooze and pause, then clearing', () async {
+      final state = SchedulerState(
+        lastActiveBreakAt: DateTime(2026, 12, 7, 9, 5),
+        lastMicroBreakAt: DateTime(2026, 12, 7, 9, 25),
+        snooze: (kind: BreakKind.micro, until: DateTime(2026, 12, 7, 9, 50)),
+        consecutiveSnoozes: 1,
+        pausedUntil: DateTime(2026, 12, 7, 8),
+        pausedIndefinitely: true,
+      );
+      await repo.saveSchedulerState(state);
+      expect(await repo.loadSchedulerState(), state);
+
+      await repo.saveSchedulerState(const SchedulerState());
+      expect(await repo.loadSchedulerState(), const SchedulerState());
+      expect(await db.select(db.schedulerStateTable).get(), hasLength(1));
+    });
+  });
+
+  group('history (RF-09)', () {
+    BreakEvent event(BreakOutcome outcome, DateTime at) =>
+        BreakEvent(kind: BreakKind.active, outcome: outcome, at: at);
+
+    test('returns only the events of the given day, oldest first', () async {
+      final late = event(BreakOutcome.skipped, DateTime(2026, 12, 7, 21));
+      final early = event(BreakOutcome.completed, DateTime(2026, 12, 7, 9));
+      await repo.addEvent(
+        event(BreakOutcome.completed, DateTime(2026, 12, 6, 23, 59)),
+      );
+      await repo.addEvent(late);
+      await repo.addEvent(early);
+      await repo.addEvent(event(BreakOutcome.snoozed, DateTime(2026, 12, 8)));
+
+      expect(await repo.eventsOn(DateTime(2026, 12, 7, 15)), [early, late]);
+    });
+
+    test('watchEventsOn emits when an event is added', () async {
+      final day = DateTime(2026, 12, 7);
+      final e = event(BreakOutcome.interrupted, DateTime(2026, 12, 7, 10));
+      final expectation = expectLater(
+        repo.watchEventsOn(day),
+        emitsInOrder([
+          isEmpty,
+          [e],
+        ]),
+      );
+      await pumpEventQueue();
+      await repo.addEvent(e);
+      await expectation;
+    });
+  });
+}

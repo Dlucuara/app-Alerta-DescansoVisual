@@ -1,0 +1,2529 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'database.dart';
+
+// ignore_for_file: type=lint
+class $SettingsTableTable extends SettingsTable
+    with TableInfo<$SettingsTableTable, SettingsRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SettingsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    check: () => _isSingleRow,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _activeEnabledMeta = const VerificationMeta(
+    'activeEnabled',
+  );
+  @override
+  late final GeneratedColumn<bool> activeEnabled = GeneratedColumn<bool>(
+    'active_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active_enabled" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _activeIntervalSecondsMeta =
+      const VerificationMeta('activeIntervalSeconds');
+  @override
+  late final GeneratedColumn<int> activeIntervalSeconds = GeneratedColumn<int>(
+    'active_interval_seconds',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _activeDurationSecondsMeta =
+      const VerificationMeta('activeDurationSeconds');
+  @override
+  late final GeneratedColumn<int> activeDurationSeconds = GeneratedColumn<int>(
+    'active_duration_seconds',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _microEnabledMeta = const VerificationMeta(
+    'microEnabled',
+  );
+  @override
+  late final GeneratedColumn<bool> microEnabled = GeneratedColumn<bool>(
+    'micro_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("micro_enabled" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _microIntervalSecondsMeta =
+      const VerificationMeta('microIntervalSeconds');
+  @override
+  late final GeneratedColumn<int> microIntervalSeconds = GeneratedColumn<int>(
+    'micro_interval_seconds',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _microDurationSecondsMeta =
+      const VerificationMeta('microDurationSeconds');
+  @override
+  late final GeneratedColumn<int> microDurationSeconds = GeneratedColumn<int>(
+    'micro_duration_seconds',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _activeHoursStartMinutesMeta =
+      const VerificationMeta('activeHoursStartMinutes');
+  @override
+  late final GeneratedColumn<int> activeHoursStartMinutes =
+      GeneratedColumn<int>(
+        'active_hours_start_minutes',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _activeHoursEndMinutesMeta =
+      const VerificationMeta('activeHoursEndMinutes');
+  @override
+  late final GeneratedColumn<int> activeHoursEndMinutes = GeneratedColumn<int>(
+    'active_hours_end_minutes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _snoozeSecondsMeta = const VerificationMeta(
+    'snoozeSeconds',
+  );
+  @override
+  late final GeneratedColumn<int> snoozeSeconds = GeneratedColumn<int>(
+    'snooze_seconds',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _maxConsecutiveSnoozesMeta =
+      const VerificationMeta('maxConsecutiveSnoozes');
+  @override
+  late final GeneratedColumn<int> maxConsecutiveSnoozes = GeneratedColumn<int>(
+    'max_consecutive_snoozes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _microSkipMarginSecondsMeta =
+      const VerificationMeta('microSkipMarginSeconds');
+  @override
+  late final GeneratedColumn<int> microSkipMarginSeconds = GeneratedColumn<int>(
+    'micro_skip_margin_seconds',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    activeEnabled,
+    activeIntervalSeconds,
+    activeDurationSeconds,
+    microEnabled,
+    microIntervalSeconds,
+    microDurationSeconds,
+    activeHoursStartMinutes,
+    activeHoursEndMinutes,
+    snoozeSeconds,
+    maxConsecutiveSnoozes,
+    microSkipMarginSeconds,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'settings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SettingsRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('active_enabled')) {
+      context.handle(
+        _activeEnabledMeta,
+        activeEnabled.isAcceptableOrUnknown(
+          data['active_enabled']!,
+          _activeEnabledMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_activeEnabledMeta);
+    }
+    if (data.containsKey('active_interval_seconds')) {
+      context.handle(
+        _activeIntervalSecondsMeta,
+        activeIntervalSeconds.isAcceptableOrUnknown(
+          data['active_interval_seconds']!,
+          _activeIntervalSecondsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_activeIntervalSecondsMeta);
+    }
+    if (data.containsKey('active_duration_seconds')) {
+      context.handle(
+        _activeDurationSecondsMeta,
+        activeDurationSeconds.isAcceptableOrUnknown(
+          data['active_duration_seconds']!,
+          _activeDurationSecondsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_activeDurationSecondsMeta);
+    }
+    if (data.containsKey('micro_enabled')) {
+      context.handle(
+        _microEnabledMeta,
+        microEnabled.isAcceptableOrUnknown(
+          data['micro_enabled']!,
+          _microEnabledMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_microEnabledMeta);
+    }
+    if (data.containsKey('micro_interval_seconds')) {
+      context.handle(
+        _microIntervalSecondsMeta,
+        microIntervalSeconds.isAcceptableOrUnknown(
+          data['micro_interval_seconds']!,
+          _microIntervalSecondsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_microIntervalSecondsMeta);
+    }
+    if (data.containsKey('micro_duration_seconds')) {
+      context.handle(
+        _microDurationSecondsMeta,
+        microDurationSeconds.isAcceptableOrUnknown(
+          data['micro_duration_seconds']!,
+          _microDurationSecondsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_microDurationSecondsMeta);
+    }
+    if (data.containsKey('active_hours_start_minutes')) {
+      context.handle(
+        _activeHoursStartMinutesMeta,
+        activeHoursStartMinutes.isAcceptableOrUnknown(
+          data['active_hours_start_minutes']!,
+          _activeHoursStartMinutesMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_activeHoursStartMinutesMeta);
+    }
+    if (data.containsKey('active_hours_end_minutes')) {
+      context.handle(
+        _activeHoursEndMinutesMeta,
+        activeHoursEndMinutes.isAcceptableOrUnknown(
+          data['active_hours_end_minutes']!,
+          _activeHoursEndMinutesMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_activeHoursEndMinutesMeta);
+    }
+    if (data.containsKey('snooze_seconds')) {
+      context.handle(
+        _snoozeSecondsMeta,
+        snoozeSeconds.isAcceptableOrUnknown(
+          data['snooze_seconds']!,
+          _snoozeSecondsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_snoozeSecondsMeta);
+    }
+    if (data.containsKey('max_consecutive_snoozes')) {
+      context.handle(
+        _maxConsecutiveSnoozesMeta,
+        maxConsecutiveSnoozes.isAcceptableOrUnknown(
+          data['max_consecutive_snoozes']!,
+          _maxConsecutiveSnoozesMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_maxConsecutiveSnoozesMeta);
+    }
+    if (data.containsKey('micro_skip_margin_seconds')) {
+      context.handle(
+        _microSkipMarginSecondsMeta,
+        microSkipMarginSeconds.isAcceptableOrUnknown(
+          data['micro_skip_margin_seconds']!,
+          _microSkipMarginSecondsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_microSkipMarginSecondsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SettingsRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SettingsRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      activeEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active_enabled'],
+      )!,
+      activeIntervalSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}active_interval_seconds'],
+      )!,
+      activeDurationSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}active_duration_seconds'],
+      )!,
+      microEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}micro_enabled'],
+      )!,
+      microIntervalSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}micro_interval_seconds'],
+      )!,
+      microDurationSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}micro_duration_seconds'],
+      )!,
+      activeHoursStartMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}active_hours_start_minutes'],
+      )!,
+      activeHoursEndMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}active_hours_end_minutes'],
+      )!,
+      snoozeSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}snooze_seconds'],
+      )!,
+      maxConsecutiveSnoozes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}max_consecutive_snoozes'],
+      )!,
+      microSkipMarginSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}micro_skip_margin_seconds'],
+      )!,
+    );
+  }
+
+  @override
+  $SettingsTableTable createAlias(String alias) {
+    return $SettingsTableTable(attachedDatabase, alias);
+  }
+}
+
+class SettingsRow extends DataClass implements Insertable<SettingsRow> {
+  final int id;
+  final bool activeEnabled;
+  final int activeIntervalSeconds;
+  final int activeDurationSeconds;
+  final bool microEnabled;
+  final int microIntervalSeconds;
+  final int microDurationSeconds;
+  final int activeHoursStartMinutes;
+  final int activeHoursEndMinutes;
+  final int snoozeSeconds;
+  final int maxConsecutiveSnoozes;
+  final int microSkipMarginSeconds;
+  const SettingsRow({
+    required this.id,
+    required this.activeEnabled,
+    required this.activeIntervalSeconds,
+    required this.activeDurationSeconds,
+    required this.microEnabled,
+    required this.microIntervalSeconds,
+    required this.microDurationSeconds,
+    required this.activeHoursStartMinutes,
+    required this.activeHoursEndMinutes,
+    required this.snoozeSeconds,
+    required this.maxConsecutiveSnoozes,
+    required this.microSkipMarginSeconds,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['active_enabled'] = Variable<bool>(activeEnabled);
+    map['active_interval_seconds'] = Variable<int>(activeIntervalSeconds);
+    map['active_duration_seconds'] = Variable<int>(activeDurationSeconds);
+    map['micro_enabled'] = Variable<bool>(microEnabled);
+    map['micro_interval_seconds'] = Variable<int>(microIntervalSeconds);
+    map['micro_duration_seconds'] = Variable<int>(microDurationSeconds);
+    map['active_hours_start_minutes'] = Variable<int>(activeHoursStartMinutes);
+    map['active_hours_end_minutes'] = Variable<int>(activeHoursEndMinutes);
+    map['snooze_seconds'] = Variable<int>(snoozeSeconds);
+    map['max_consecutive_snoozes'] = Variable<int>(maxConsecutiveSnoozes);
+    map['micro_skip_margin_seconds'] = Variable<int>(microSkipMarginSeconds);
+    return map;
+  }
+
+  SettingsTableCompanion toCompanion(bool nullToAbsent) {
+    return SettingsTableCompanion(
+      id: Value(id),
+      activeEnabled: Value(activeEnabled),
+      activeIntervalSeconds: Value(activeIntervalSeconds),
+      activeDurationSeconds: Value(activeDurationSeconds),
+      microEnabled: Value(microEnabled),
+      microIntervalSeconds: Value(microIntervalSeconds),
+      microDurationSeconds: Value(microDurationSeconds),
+      activeHoursStartMinutes: Value(activeHoursStartMinutes),
+      activeHoursEndMinutes: Value(activeHoursEndMinutes),
+      snoozeSeconds: Value(snoozeSeconds),
+      maxConsecutiveSnoozes: Value(maxConsecutiveSnoozes),
+      microSkipMarginSeconds: Value(microSkipMarginSeconds),
+    );
+  }
+
+  factory SettingsRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SettingsRow(
+      id: serializer.fromJson<int>(json['id']),
+      activeEnabled: serializer.fromJson<bool>(json['activeEnabled']),
+      activeIntervalSeconds: serializer.fromJson<int>(
+        json['activeIntervalSeconds'],
+      ),
+      activeDurationSeconds: serializer.fromJson<int>(
+        json['activeDurationSeconds'],
+      ),
+      microEnabled: serializer.fromJson<bool>(json['microEnabled']),
+      microIntervalSeconds: serializer.fromJson<int>(
+        json['microIntervalSeconds'],
+      ),
+      microDurationSeconds: serializer.fromJson<int>(
+        json['microDurationSeconds'],
+      ),
+      activeHoursStartMinutes: serializer.fromJson<int>(
+        json['activeHoursStartMinutes'],
+      ),
+      activeHoursEndMinutes: serializer.fromJson<int>(
+        json['activeHoursEndMinutes'],
+      ),
+      snoozeSeconds: serializer.fromJson<int>(json['snoozeSeconds']),
+      maxConsecutiveSnoozes: serializer.fromJson<int>(
+        json['maxConsecutiveSnoozes'],
+      ),
+      microSkipMarginSeconds: serializer.fromJson<int>(
+        json['microSkipMarginSeconds'],
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'activeEnabled': serializer.toJson<bool>(activeEnabled),
+      'activeIntervalSeconds': serializer.toJson<int>(activeIntervalSeconds),
+      'activeDurationSeconds': serializer.toJson<int>(activeDurationSeconds),
+      'microEnabled': serializer.toJson<bool>(microEnabled),
+      'microIntervalSeconds': serializer.toJson<int>(microIntervalSeconds),
+      'microDurationSeconds': serializer.toJson<int>(microDurationSeconds),
+      'activeHoursStartMinutes': serializer.toJson<int>(
+        activeHoursStartMinutes,
+      ),
+      'activeHoursEndMinutes': serializer.toJson<int>(activeHoursEndMinutes),
+      'snoozeSeconds': serializer.toJson<int>(snoozeSeconds),
+      'maxConsecutiveSnoozes': serializer.toJson<int>(maxConsecutiveSnoozes),
+      'microSkipMarginSeconds': serializer.toJson<int>(microSkipMarginSeconds),
+    };
+  }
+
+  SettingsRow copyWith({
+    int? id,
+    bool? activeEnabled,
+    int? activeIntervalSeconds,
+    int? activeDurationSeconds,
+    bool? microEnabled,
+    int? microIntervalSeconds,
+    int? microDurationSeconds,
+    int? activeHoursStartMinutes,
+    int? activeHoursEndMinutes,
+    int? snoozeSeconds,
+    int? maxConsecutiveSnoozes,
+    int? microSkipMarginSeconds,
+  }) => SettingsRow(
+    id: id ?? this.id,
+    activeEnabled: activeEnabled ?? this.activeEnabled,
+    activeIntervalSeconds: activeIntervalSeconds ?? this.activeIntervalSeconds,
+    activeDurationSeconds: activeDurationSeconds ?? this.activeDurationSeconds,
+    microEnabled: microEnabled ?? this.microEnabled,
+    microIntervalSeconds: microIntervalSeconds ?? this.microIntervalSeconds,
+    microDurationSeconds: microDurationSeconds ?? this.microDurationSeconds,
+    activeHoursStartMinutes:
+        activeHoursStartMinutes ?? this.activeHoursStartMinutes,
+    activeHoursEndMinutes: activeHoursEndMinutes ?? this.activeHoursEndMinutes,
+    snoozeSeconds: snoozeSeconds ?? this.snoozeSeconds,
+    maxConsecutiveSnoozes: maxConsecutiveSnoozes ?? this.maxConsecutiveSnoozes,
+    microSkipMarginSeconds:
+        microSkipMarginSeconds ?? this.microSkipMarginSeconds,
+  );
+  SettingsRow copyWithCompanion(SettingsTableCompanion data) {
+    return SettingsRow(
+      id: data.id.present ? data.id.value : this.id,
+      activeEnabled: data.activeEnabled.present
+          ? data.activeEnabled.value
+          : this.activeEnabled,
+      activeIntervalSeconds: data.activeIntervalSeconds.present
+          ? data.activeIntervalSeconds.value
+          : this.activeIntervalSeconds,
+      activeDurationSeconds: data.activeDurationSeconds.present
+          ? data.activeDurationSeconds.value
+          : this.activeDurationSeconds,
+      microEnabled: data.microEnabled.present
+          ? data.microEnabled.value
+          : this.microEnabled,
+      microIntervalSeconds: data.microIntervalSeconds.present
+          ? data.microIntervalSeconds.value
+          : this.microIntervalSeconds,
+      microDurationSeconds: data.microDurationSeconds.present
+          ? data.microDurationSeconds.value
+          : this.microDurationSeconds,
+      activeHoursStartMinutes: data.activeHoursStartMinutes.present
+          ? data.activeHoursStartMinutes.value
+          : this.activeHoursStartMinutes,
+      activeHoursEndMinutes: data.activeHoursEndMinutes.present
+          ? data.activeHoursEndMinutes.value
+          : this.activeHoursEndMinutes,
+      snoozeSeconds: data.snoozeSeconds.present
+          ? data.snoozeSeconds.value
+          : this.snoozeSeconds,
+      maxConsecutiveSnoozes: data.maxConsecutiveSnoozes.present
+          ? data.maxConsecutiveSnoozes.value
+          : this.maxConsecutiveSnoozes,
+      microSkipMarginSeconds: data.microSkipMarginSeconds.present
+          ? data.microSkipMarginSeconds.value
+          : this.microSkipMarginSeconds,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SettingsRow(')
+          ..write('id: $id, ')
+          ..write('activeEnabled: $activeEnabled, ')
+          ..write('activeIntervalSeconds: $activeIntervalSeconds, ')
+          ..write('activeDurationSeconds: $activeDurationSeconds, ')
+          ..write('microEnabled: $microEnabled, ')
+          ..write('microIntervalSeconds: $microIntervalSeconds, ')
+          ..write('microDurationSeconds: $microDurationSeconds, ')
+          ..write('activeHoursStartMinutes: $activeHoursStartMinutes, ')
+          ..write('activeHoursEndMinutes: $activeHoursEndMinutes, ')
+          ..write('snoozeSeconds: $snoozeSeconds, ')
+          ..write('maxConsecutiveSnoozes: $maxConsecutiveSnoozes, ')
+          ..write('microSkipMarginSeconds: $microSkipMarginSeconds')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    activeEnabled,
+    activeIntervalSeconds,
+    activeDurationSeconds,
+    microEnabled,
+    microIntervalSeconds,
+    microDurationSeconds,
+    activeHoursStartMinutes,
+    activeHoursEndMinutes,
+    snoozeSeconds,
+    maxConsecutiveSnoozes,
+    microSkipMarginSeconds,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SettingsRow &&
+          other.id == this.id &&
+          other.activeEnabled == this.activeEnabled &&
+          other.activeIntervalSeconds == this.activeIntervalSeconds &&
+          other.activeDurationSeconds == this.activeDurationSeconds &&
+          other.microEnabled == this.microEnabled &&
+          other.microIntervalSeconds == this.microIntervalSeconds &&
+          other.microDurationSeconds == this.microDurationSeconds &&
+          other.activeHoursStartMinutes == this.activeHoursStartMinutes &&
+          other.activeHoursEndMinutes == this.activeHoursEndMinutes &&
+          other.snoozeSeconds == this.snoozeSeconds &&
+          other.maxConsecutiveSnoozes == this.maxConsecutiveSnoozes &&
+          other.microSkipMarginSeconds == this.microSkipMarginSeconds);
+}
+
+class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
+  final Value<int> id;
+  final Value<bool> activeEnabled;
+  final Value<int> activeIntervalSeconds;
+  final Value<int> activeDurationSeconds;
+  final Value<bool> microEnabled;
+  final Value<int> microIntervalSeconds;
+  final Value<int> microDurationSeconds;
+  final Value<int> activeHoursStartMinutes;
+  final Value<int> activeHoursEndMinutes;
+  final Value<int> snoozeSeconds;
+  final Value<int> maxConsecutiveSnoozes;
+  final Value<int> microSkipMarginSeconds;
+  const SettingsTableCompanion({
+    this.id = const Value.absent(),
+    this.activeEnabled = const Value.absent(),
+    this.activeIntervalSeconds = const Value.absent(),
+    this.activeDurationSeconds = const Value.absent(),
+    this.microEnabled = const Value.absent(),
+    this.microIntervalSeconds = const Value.absent(),
+    this.microDurationSeconds = const Value.absent(),
+    this.activeHoursStartMinutes = const Value.absent(),
+    this.activeHoursEndMinutes = const Value.absent(),
+    this.snoozeSeconds = const Value.absent(),
+    this.maxConsecutiveSnoozes = const Value.absent(),
+    this.microSkipMarginSeconds = const Value.absent(),
+  });
+  SettingsTableCompanion.insert({
+    this.id = const Value.absent(),
+    required bool activeEnabled,
+    required int activeIntervalSeconds,
+    required int activeDurationSeconds,
+    required bool microEnabled,
+    required int microIntervalSeconds,
+    required int microDurationSeconds,
+    required int activeHoursStartMinutes,
+    required int activeHoursEndMinutes,
+    required int snoozeSeconds,
+    required int maxConsecutiveSnoozes,
+    required int microSkipMarginSeconds,
+  }) : activeEnabled = Value(activeEnabled),
+       activeIntervalSeconds = Value(activeIntervalSeconds),
+       activeDurationSeconds = Value(activeDurationSeconds),
+       microEnabled = Value(microEnabled),
+       microIntervalSeconds = Value(microIntervalSeconds),
+       microDurationSeconds = Value(microDurationSeconds),
+       activeHoursStartMinutes = Value(activeHoursStartMinutes),
+       activeHoursEndMinutes = Value(activeHoursEndMinutes),
+       snoozeSeconds = Value(snoozeSeconds),
+       maxConsecutiveSnoozes = Value(maxConsecutiveSnoozes),
+       microSkipMarginSeconds = Value(microSkipMarginSeconds);
+  static Insertable<SettingsRow> custom({
+    Expression<int>? id,
+    Expression<bool>? activeEnabled,
+    Expression<int>? activeIntervalSeconds,
+    Expression<int>? activeDurationSeconds,
+    Expression<bool>? microEnabled,
+    Expression<int>? microIntervalSeconds,
+    Expression<int>? microDurationSeconds,
+    Expression<int>? activeHoursStartMinutes,
+    Expression<int>? activeHoursEndMinutes,
+    Expression<int>? snoozeSeconds,
+    Expression<int>? maxConsecutiveSnoozes,
+    Expression<int>? microSkipMarginSeconds,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (activeEnabled != null) 'active_enabled': activeEnabled,
+      if (activeIntervalSeconds != null)
+        'active_interval_seconds': activeIntervalSeconds,
+      if (activeDurationSeconds != null)
+        'active_duration_seconds': activeDurationSeconds,
+      if (microEnabled != null) 'micro_enabled': microEnabled,
+      if (microIntervalSeconds != null)
+        'micro_interval_seconds': microIntervalSeconds,
+      if (microDurationSeconds != null)
+        'micro_duration_seconds': microDurationSeconds,
+      if (activeHoursStartMinutes != null)
+        'active_hours_start_minutes': activeHoursStartMinutes,
+      if (activeHoursEndMinutes != null)
+        'active_hours_end_minutes': activeHoursEndMinutes,
+      if (snoozeSeconds != null) 'snooze_seconds': snoozeSeconds,
+      if (maxConsecutiveSnoozes != null)
+        'max_consecutive_snoozes': maxConsecutiveSnoozes,
+      if (microSkipMarginSeconds != null)
+        'micro_skip_margin_seconds': microSkipMarginSeconds,
+    });
+  }
+
+  SettingsTableCompanion copyWith({
+    Value<int>? id,
+    Value<bool>? activeEnabled,
+    Value<int>? activeIntervalSeconds,
+    Value<int>? activeDurationSeconds,
+    Value<bool>? microEnabled,
+    Value<int>? microIntervalSeconds,
+    Value<int>? microDurationSeconds,
+    Value<int>? activeHoursStartMinutes,
+    Value<int>? activeHoursEndMinutes,
+    Value<int>? snoozeSeconds,
+    Value<int>? maxConsecutiveSnoozes,
+    Value<int>? microSkipMarginSeconds,
+  }) {
+    return SettingsTableCompanion(
+      id: id ?? this.id,
+      activeEnabled: activeEnabled ?? this.activeEnabled,
+      activeIntervalSeconds:
+          activeIntervalSeconds ?? this.activeIntervalSeconds,
+      activeDurationSeconds:
+          activeDurationSeconds ?? this.activeDurationSeconds,
+      microEnabled: microEnabled ?? this.microEnabled,
+      microIntervalSeconds: microIntervalSeconds ?? this.microIntervalSeconds,
+      microDurationSeconds: microDurationSeconds ?? this.microDurationSeconds,
+      activeHoursStartMinutes:
+          activeHoursStartMinutes ?? this.activeHoursStartMinutes,
+      activeHoursEndMinutes:
+          activeHoursEndMinutes ?? this.activeHoursEndMinutes,
+      snoozeSeconds: snoozeSeconds ?? this.snoozeSeconds,
+      maxConsecutiveSnoozes:
+          maxConsecutiveSnoozes ?? this.maxConsecutiveSnoozes,
+      microSkipMarginSeconds:
+          microSkipMarginSeconds ?? this.microSkipMarginSeconds,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (activeEnabled.present) {
+      map['active_enabled'] = Variable<bool>(activeEnabled.value);
+    }
+    if (activeIntervalSeconds.present) {
+      map['active_interval_seconds'] = Variable<int>(
+        activeIntervalSeconds.value,
+      );
+    }
+    if (activeDurationSeconds.present) {
+      map['active_duration_seconds'] = Variable<int>(
+        activeDurationSeconds.value,
+      );
+    }
+    if (microEnabled.present) {
+      map['micro_enabled'] = Variable<bool>(microEnabled.value);
+    }
+    if (microIntervalSeconds.present) {
+      map['micro_interval_seconds'] = Variable<int>(microIntervalSeconds.value);
+    }
+    if (microDurationSeconds.present) {
+      map['micro_duration_seconds'] = Variable<int>(microDurationSeconds.value);
+    }
+    if (activeHoursStartMinutes.present) {
+      map['active_hours_start_minutes'] = Variable<int>(
+        activeHoursStartMinutes.value,
+      );
+    }
+    if (activeHoursEndMinutes.present) {
+      map['active_hours_end_minutes'] = Variable<int>(
+        activeHoursEndMinutes.value,
+      );
+    }
+    if (snoozeSeconds.present) {
+      map['snooze_seconds'] = Variable<int>(snoozeSeconds.value);
+    }
+    if (maxConsecutiveSnoozes.present) {
+      map['max_consecutive_snoozes'] = Variable<int>(
+        maxConsecutiveSnoozes.value,
+      );
+    }
+    if (microSkipMarginSeconds.present) {
+      map['micro_skip_margin_seconds'] = Variable<int>(
+        microSkipMarginSeconds.value,
+      );
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SettingsTableCompanion(')
+          ..write('id: $id, ')
+          ..write('activeEnabled: $activeEnabled, ')
+          ..write('activeIntervalSeconds: $activeIntervalSeconds, ')
+          ..write('activeDurationSeconds: $activeDurationSeconds, ')
+          ..write('microEnabled: $microEnabled, ')
+          ..write('microIntervalSeconds: $microIntervalSeconds, ')
+          ..write('microDurationSeconds: $microDurationSeconds, ')
+          ..write('activeHoursStartMinutes: $activeHoursStartMinutes, ')
+          ..write('activeHoursEndMinutes: $activeHoursEndMinutes, ')
+          ..write('snoozeSeconds: $snoozeSeconds, ')
+          ..write('maxConsecutiveSnoozes: $maxConsecutiveSnoozes, ')
+          ..write('microSkipMarginSeconds: $microSkipMarginSeconds')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SchedulerStateTableTable extends SchedulerStateTable
+    with TableInfo<$SchedulerStateTableTable, SchedulerStateRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SchedulerStateTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    check: () => _isSingleRow,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastActiveBreakAtMeta = const VerificationMeta(
+    'lastActiveBreakAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastActiveBreakAt =
+      GeneratedColumn<DateTime>(
+        'last_active_break_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _lastMicroBreakAtMeta = const VerificationMeta(
+    'lastMicroBreakAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastMicroBreakAt =
+      GeneratedColumn<DateTime>(
+        'last_micro_break_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  @override
+  late final GeneratedColumnWithTypeConverter<BreakKind?, String> snoozeKind =
+      GeneratedColumn<String>(
+        'snooze_kind',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<BreakKind?>(
+        $SchedulerStateTableTable.$convertersnoozeKindn,
+      );
+  static const VerificationMeta _snoozeUntilMeta = const VerificationMeta(
+    'snoozeUntil',
+  );
+  @override
+  late final GeneratedColumn<DateTime> snoozeUntil = GeneratedColumn<DateTime>(
+    'snooze_until',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _consecutiveSnoozesMeta =
+      const VerificationMeta('consecutiveSnoozes');
+  @override
+  late final GeneratedColumn<int> consecutiveSnoozes = GeneratedColumn<int>(
+    'consecutive_snoozes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pausedUntilMeta = const VerificationMeta(
+    'pausedUntil',
+  );
+  @override
+  late final GeneratedColumn<DateTime> pausedUntil = GeneratedColumn<DateTime>(
+    'paused_until',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pausedIndefinitelyMeta =
+      const VerificationMeta('pausedIndefinitely');
+  @override
+  late final GeneratedColumn<bool> pausedIndefinitely = GeneratedColumn<bool>(
+    'paused_indefinitely',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("paused_indefinitely" IN (0, 1))',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    lastActiveBreakAt,
+    lastMicroBreakAt,
+    snoozeKind,
+    snoozeUntil,
+    consecutiveSnoozes,
+    pausedUntil,
+    pausedIndefinitely,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'scheduler_state';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SchedulerStateRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('last_active_break_at')) {
+      context.handle(
+        _lastActiveBreakAtMeta,
+        lastActiveBreakAt.isAcceptableOrUnknown(
+          data['last_active_break_at']!,
+          _lastActiveBreakAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_micro_break_at')) {
+      context.handle(
+        _lastMicroBreakAtMeta,
+        lastMicroBreakAt.isAcceptableOrUnknown(
+          data['last_micro_break_at']!,
+          _lastMicroBreakAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('snooze_until')) {
+      context.handle(
+        _snoozeUntilMeta,
+        snoozeUntil.isAcceptableOrUnknown(
+          data['snooze_until']!,
+          _snoozeUntilMeta,
+        ),
+      );
+    }
+    if (data.containsKey('consecutive_snoozes')) {
+      context.handle(
+        _consecutiveSnoozesMeta,
+        consecutiveSnoozes.isAcceptableOrUnknown(
+          data['consecutive_snoozes']!,
+          _consecutiveSnoozesMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_consecutiveSnoozesMeta);
+    }
+    if (data.containsKey('paused_until')) {
+      context.handle(
+        _pausedUntilMeta,
+        pausedUntil.isAcceptableOrUnknown(
+          data['paused_until']!,
+          _pausedUntilMeta,
+        ),
+      );
+    }
+    if (data.containsKey('paused_indefinitely')) {
+      context.handle(
+        _pausedIndefinitelyMeta,
+        pausedIndefinitely.isAcceptableOrUnknown(
+          data['paused_indefinitely']!,
+          _pausedIndefinitelyMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_pausedIndefinitelyMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SchedulerStateRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SchedulerStateRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      lastActiveBreakAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_active_break_at'],
+      ),
+      lastMicroBreakAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_micro_break_at'],
+      ),
+      snoozeKind: $SchedulerStateTableTable.$convertersnoozeKindn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}snooze_kind'],
+        ),
+      ),
+      snoozeUntil: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}snooze_until'],
+      ),
+      consecutiveSnoozes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}consecutive_snoozes'],
+      )!,
+      pausedUntil: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}paused_until'],
+      ),
+      pausedIndefinitely: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}paused_indefinitely'],
+      )!,
+    );
+  }
+
+  @override
+  $SchedulerStateTableTable createAlias(String alias) {
+    return $SchedulerStateTableTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<BreakKind, String, String> $convertersnoozeKind =
+      const EnumNameConverter<BreakKind>(BreakKind.values);
+  static JsonTypeConverter2<BreakKind?, String?, String?>
+  $convertersnoozeKindn = JsonTypeConverter2.asNullable($convertersnoozeKind);
+}
+
+class SchedulerStateRow extends DataClass
+    implements Insertable<SchedulerStateRow> {
+  final int id;
+  final DateTime? lastActiveBreakAt;
+  final DateTime? lastMicroBreakAt;
+  final BreakKind? snoozeKind;
+  final DateTime? snoozeUntil;
+  final int consecutiveSnoozes;
+  final DateTime? pausedUntil;
+  final bool pausedIndefinitely;
+  const SchedulerStateRow({
+    required this.id,
+    this.lastActiveBreakAt,
+    this.lastMicroBreakAt,
+    this.snoozeKind,
+    this.snoozeUntil,
+    required this.consecutiveSnoozes,
+    this.pausedUntil,
+    required this.pausedIndefinitely,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || lastActiveBreakAt != null) {
+      map['last_active_break_at'] = Variable<DateTime>(lastActiveBreakAt);
+    }
+    if (!nullToAbsent || lastMicroBreakAt != null) {
+      map['last_micro_break_at'] = Variable<DateTime>(lastMicroBreakAt);
+    }
+    if (!nullToAbsent || snoozeKind != null) {
+      map['snooze_kind'] = Variable<String>(
+        $SchedulerStateTableTable.$convertersnoozeKindn.toSql(snoozeKind),
+      );
+    }
+    if (!nullToAbsent || snoozeUntil != null) {
+      map['snooze_until'] = Variable<DateTime>(snoozeUntil);
+    }
+    map['consecutive_snoozes'] = Variable<int>(consecutiveSnoozes);
+    if (!nullToAbsent || pausedUntil != null) {
+      map['paused_until'] = Variable<DateTime>(pausedUntil);
+    }
+    map['paused_indefinitely'] = Variable<bool>(pausedIndefinitely);
+    return map;
+  }
+
+  SchedulerStateTableCompanion toCompanion(bool nullToAbsent) {
+    return SchedulerStateTableCompanion(
+      id: Value(id),
+      lastActiveBreakAt: lastActiveBreakAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastActiveBreakAt),
+      lastMicroBreakAt: lastMicroBreakAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastMicroBreakAt),
+      snoozeKind: snoozeKind == null && nullToAbsent
+          ? const Value.absent()
+          : Value(snoozeKind),
+      snoozeUntil: snoozeUntil == null && nullToAbsent
+          ? const Value.absent()
+          : Value(snoozeUntil),
+      consecutiveSnoozes: Value(consecutiveSnoozes),
+      pausedUntil: pausedUntil == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pausedUntil),
+      pausedIndefinitely: Value(pausedIndefinitely),
+    );
+  }
+
+  factory SchedulerStateRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SchedulerStateRow(
+      id: serializer.fromJson<int>(json['id']),
+      lastActiveBreakAt: serializer.fromJson<DateTime?>(
+        json['lastActiveBreakAt'],
+      ),
+      lastMicroBreakAt: serializer.fromJson<DateTime?>(
+        json['lastMicroBreakAt'],
+      ),
+      snoozeKind: $SchedulerStateTableTable.$convertersnoozeKindn.fromJson(
+        serializer.fromJson<String?>(json['snoozeKind']),
+      ),
+      snoozeUntil: serializer.fromJson<DateTime?>(json['snoozeUntil']),
+      consecutiveSnoozes: serializer.fromJson<int>(json['consecutiveSnoozes']),
+      pausedUntil: serializer.fromJson<DateTime?>(json['pausedUntil']),
+      pausedIndefinitely: serializer.fromJson<bool>(json['pausedIndefinitely']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'lastActiveBreakAt': serializer.toJson<DateTime?>(lastActiveBreakAt),
+      'lastMicroBreakAt': serializer.toJson<DateTime?>(lastMicroBreakAt),
+      'snoozeKind': serializer.toJson<String?>(
+        $SchedulerStateTableTable.$convertersnoozeKindn.toJson(snoozeKind),
+      ),
+      'snoozeUntil': serializer.toJson<DateTime?>(snoozeUntil),
+      'consecutiveSnoozes': serializer.toJson<int>(consecutiveSnoozes),
+      'pausedUntil': serializer.toJson<DateTime?>(pausedUntil),
+      'pausedIndefinitely': serializer.toJson<bool>(pausedIndefinitely),
+    };
+  }
+
+  SchedulerStateRow copyWith({
+    int? id,
+    Value<DateTime?> lastActiveBreakAt = const Value.absent(),
+    Value<DateTime?> lastMicroBreakAt = const Value.absent(),
+    Value<BreakKind?> snoozeKind = const Value.absent(),
+    Value<DateTime?> snoozeUntil = const Value.absent(),
+    int? consecutiveSnoozes,
+    Value<DateTime?> pausedUntil = const Value.absent(),
+    bool? pausedIndefinitely,
+  }) => SchedulerStateRow(
+    id: id ?? this.id,
+    lastActiveBreakAt: lastActiveBreakAt.present
+        ? lastActiveBreakAt.value
+        : this.lastActiveBreakAt,
+    lastMicroBreakAt: lastMicroBreakAt.present
+        ? lastMicroBreakAt.value
+        : this.lastMicroBreakAt,
+    snoozeKind: snoozeKind.present ? snoozeKind.value : this.snoozeKind,
+    snoozeUntil: snoozeUntil.present ? snoozeUntil.value : this.snoozeUntil,
+    consecutiveSnoozes: consecutiveSnoozes ?? this.consecutiveSnoozes,
+    pausedUntil: pausedUntil.present ? pausedUntil.value : this.pausedUntil,
+    pausedIndefinitely: pausedIndefinitely ?? this.pausedIndefinitely,
+  );
+  SchedulerStateRow copyWithCompanion(SchedulerStateTableCompanion data) {
+    return SchedulerStateRow(
+      id: data.id.present ? data.id.value : this.id,
+      lastActiveBreakAt: data.lastActiveBreakAt.present
+          ? data.lastActiveBreakAt.value
+          : this.lastActiveBreakAt,
+      lastMicroBreakAt: data.lastMicroBreakAt.present
+          ? data.lastMicroBreakAt.value
+          : this.lastMicroBreakAt,
+      snoozeKind: data.snoozeKind.present
+          ? data.snoozeKind.value
+          : this.snoozeKind,
+      snoozeUntil: data.snoozeUntil.present
+          ? data.snoozeUntil.value
+          : this.snoozeUntil,
+      consecutiveSnoozes: data.consecutiveSnoozes.present
+          ? data.consecutiveSnoozes.value
+          : this.consecutiveSnoozes,
+      pausedUntil: data.pausedUntil.present
+          ? data.pausedUntil.value
+          : this.pausedUntil,
+      pausedIndefinitely: data.pausedIndefinitely.present
+          ? data.pausedIndefinitely.value
+          : this.pausedIndefinitely,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SchedulerStateRow(')
+          ..write('id: $id, ')
+          ..write('lastActiveBreakAt: $lastActiveBreakAt, ')
+          ..write('lastMicroBreakAt: $lastMicroBreakAt, ')
+          ..write('snoozeKind: $snoozeKind, ')
+          ..write('snoozeUntil: $snoozeUntil, ')
+          ..write('consecutiveSnoozes: $consecutiveSnoozes, ')
+          ..write('pausedUntil: $pausedUntil, ')
+          ..write('pausedIndefinitely: $pausedIndefinitely')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    lastActiveBreakAt,
+    lastMicroBreakAt,
+    snoozeKind,
+    snoozeUntil,
+    consecutiveSnoozes,
+    pausedUntil,
+    pausedIndefinitely,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SchedulerStateRow &&
+          other.id == this.id &&
+          other.lastActiveBreakAt == this.lastActiveBreakAt &&
+          other.lastMicroBreakAt == this.lastMicroBreakAt &&
+          other.snoozeKind == this.snoozeKind &&
+          other.snoozeUntil == this.snoozeUntil &&
+          other.consecutiveSnoozes == this.consecutiveSnoozes &&
+          other.pausedUntil == this.pausedUntil &&
+          other.pausedIndefinitely == this.pausedIndefinitely);
+}
+
+class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
+  final Value<int> id;
+  final Value<DateTime?> lastActiveBreakAt;
+  final Value<DateTime?> lastMicroBreakAt;
+  final Value<BreakKind?> snoozeKind;
+  final Value<DateTime?> snoozeUntil;
+  final Value<int> consecutiveSnoozes;
+  final Value<DateTime?> pausedUntil;
+  final Value<bool> pausedIndefinitely;
+  const SchedulerStateTableCompanion({
+    this.id = const Value.absent(),
+    this.lastActiveBreakAt = const Value.absent(),
+    this.lastMicroBreakAt = const Value.absent(),
+    this.snoozeKind = const Value.absent(),
+    this.snoozeUntil = const Value.absent(),
+    this.consecutiveSnoozes = const Value.absent(),
+    this.pausedUntil = const Value.absent(),
+    this.pausedIndefinitely = const Value.absent(),
+  });
+  SchedulerStateTableCompanion.insert({
+    this.id = const Value.absent(),
+    this.lastActiveBreakAt = const Value.absent(),
+    this.lastMicroBreakAt = const Value.absent(),
+    this.snoozeKind = const Value.absent(),
+    this.snoozeUntil = const Value.absent(),
+    required int consecutiveSnoozes,
+    this.pausedUntil = const Value.absent(),
+    required bool pausedIndefinitely,
+  }) : consecutiveSnoozes = Value(consecutiveSnoozes),
+       pausedIndefinitely = Value(pausedIndefinitely);
+  static Insertable<SchedulerStateRow> custom({
+    Expression<int>? id,
+    Expression<DateTime>? lastActiveBreakAt,
+    Expression<DateTime>? lastMicroBreakAt,
+    Expression<String>? snoozeKind,
+    Expression<DateTime>? snoozeUntil,
+    Expression<int>? consecutiveSnoozes,
+    Expression<DateTime>? pausedUntil,
+    Expression<bool>? pausedIndefinitely,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (lastActiveBreakAt != null) 'last_active_break_at': lastActiveBreakAt,
+      if (lastMicroBreakAt != null) 'last_micro_break_at': lastMicroBreakAt,
+      if (snoozeKind != null) 'snooze_kind': snoozeKind,
+      if (snoozeUntil != null) 'snooze_until': snoozeUntil,
+      if (consecutiveSnoozes != null) 'consecutive_snoozes': consecutiveSnoozes,
+      if (pausedUntil != null) 'paused_until': pausedUntil,
+      if (pausedIndefinitely != null) 'paused_indefinitely': pausedIndefinitely,
+    });
+  }
+
+  SchedulerStateTableCompanion copyWith({
+    Value<int>? id,
+    Value<DateTime?>? lastActiveBreakAt,
+    Value<DateTime?>? lastMicroBreakAt,
+    Value<BreakKind?>? snoozeKind,
+    Value<DateTime?>? snoozeUntil,
+    Value<int>? consecutiveSnoozes,
+    Value<DateTime?>? pausedUntil,
+    Value<bool>? pausedIndefinitely,
+  }) {
+    return SchedulerStateTableCompanion(
+      id: id ?? this.id,
+      lastActiveBreakAt: lastActiveBreakAt ?? this.lastActiveBreakAt,
+      lastMicroBreakAt: lastMicroBreakAt ?? this.lastMicroBreakAt,
+      snoozeKind: snoozeKind ?? this.snoozeKind,
+      snoozeUntil: snoozeUntil ?? this.snoozeUntil,
+      consecutiveSnoozes: consecutiveSnoozes ?? this.consecutiveSnoozes,
+      pausedUntil: pausedUntil ?? this.pausedUntil,
+      pausedIndefinitely: pausedIndefinitely ?? this.pausedIndefinitely,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (lastActiveBreakAt.present) {
+      map['last_active_break_at'] = Variable<DateTime>(lastActiveBreakAt.value);
+    }
+    if (lastMicroBreakAt.present) {
+      map['last_micro_break_at'] = Variable<DateTime>(lastMicroBreakAt.value);
+    }
+    if (snoozeKind.present) {
+      map['snooze_kind'] = Variable<String>(
+        $SchedulerStateTableTable.$convertersnoozeKindn.toSql(snoozeKind.value),
+      );
+    }
+    if (snoozeUntil.present) {
+      map['snooze_until'] = Variable<DateTime>(snoozeUntil.value);
+    }
+    if (consecutiveSnoozes.present) {
+      map['consecutive_snoozes'] = Variable<int>(consecutiveSnoozes.value);
+    }
+    if (pausedUntil.present) {
+      map['paused_until'] = Variable<DateTime>(pausedUntil.value);
+    }
+    if (pausedIndefinitely.present) {
+      map['paused_indefinitely'] = Variable<bool>(pausedIndefinitely.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SchedulerStateTableCompanion(')
+          ..write('id: $id, ')
+          ..write('lastActiveBreakAt: $lastActiveBreakAt, ')
+          ..write('lastMicroBreakAt: $lastMicroBreakAt, ')
+          ..write('snoozeKind: $snoozeKind, ')
+          ..write('snoozeUntil: $snoozeUntil, ')
+          ..write('consecutiveSnoozes: $consecutiveSnoozes, ')
+          ..write('pausedUntil: $pausedUntil, ')
+          ..write('pausedIndefinitely: $pausedIndefinitely')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $BreakEventsTable extends BreakEvents
+    with TableInfo<$BreakEventsTable, BreakEventRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BreakEventsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<BreakKind, String> kind =
+      GeneratedColumn<String>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<BreakKind>($BreakEventsTable.$converterkind);
+  @override
+  late final GeneratedColumnWithTypeConverter<BreakOutcome, String> outcome =
+      GeneratedColumn<String>(
+        'outcome',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<BreakOutcome>($BreakEventsTable.$converteroutcome);
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<DateTime> at = GeneratedColumn<DateTime>(
+    'at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, kind, outcome, at];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'break_events';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<BreakEventRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    } else if (isInserting) {
+      context.missing(_atMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BreakEventRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BreakEventRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      kind: $BreakEventsTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      outcome: $BreakEventsTable.$converteroutcome.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}outcome'],
+        )!,
+      ),
+      at: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}at'],
+      )!,
+    );
+  }
+
+  @override
+  $BreakEventsTable createAlias(String alias) {
+    return $BreakEventsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<BreakKind, String, String> $converterkind =
+      const EnumNameConverter<BreakKind>(BreakKind.values);
+  static JsonTypeConverter2<BreakOutcome, String, String> $converteroutcome =
+      const EnumNameConverter<BreakOutcome>(BreakOutcome.values);
+}
+
+class BreakEventRow extends DataClass implements Insertable<BreakEventRow> {
+  final int id;
+  final BreakKind kind;
+  final BreakOutcome outcome;
+  final DateTime at;
+  const BreakEventRow({
+    required this.id,
+    required this.kind,
+    required this.outcome,
+    required this.at,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    {
+      map['kind'] = Variable<String>(
+        $BreakEventsTable.$converterkind.toSql(kind),
+      );
+    }
+    {
+      map['outcome'] = Variable<String>(
+        $BreakEventsTable.$converteroutcome.toSql(outcome),
+      );
+    }
+    map['at'] = Variable<DateTime>(at);
+    return map;
+  }
+
+  BreakEventsCompanion toCompanion(bool nullToAbsent) {
+    return BreakEventsCompanion(
+      id: Value(id),
+      kind: Value(kind),
+      outcome: Value(outcome),
+      at: Value(at),
+    );
+  }
+
+  factory BreakEventRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BreakEventRow(
+      id: serializer.fromJson<int>(json['id']),
+      kind: $BreakEventsTable.$converterkind.fromJson(
+        serializer.fromJson<String>(json['kind']),
+      ),
+      outcome: $BreakEventsTable.$converteroutcome.fromJson(
+        serializer.fromJson<String>(json['outcome']),
+      ),
+      at: serializer.fromJson<DateTime>(json['at']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'kind': serializer.toJson<String>(
+        $BreakEventsTable.$converterkind.toJson(kind),
+      ),
+      'outcome': serializer.toJson<String>(
+        $BreakEventsTable.$converteroutcome.toJson(outcome),
+      ),
+      'at': serializer.toJson<DateTime>(at),
+    };
+  }
+
+  BreakEventRow copyWith({
+    int? id,
+    BreakKind? kind,
+    BreakOutcome? outcome,
+    DateTime? at,
+  }) => BreakEventRow(
+    id: id ?? this.id,
+    kind: kind ?? this.kind,
+    outcome: outcome ?? this.outcome,
+    at: at ?? this.at,
+  );
+  BreakEventRow copyWithCompanion(BreakEventsCompanion data) {
+    return BreakEventRow(
+      id: data.id.present ? data.id.value : this.id,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      outcome: data.outcome.present ? data.outcome.value : this.outcome,
+      at: data.at.present ? data.at.value : this.at,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BreakEventRow(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('outcome: $outcome, ')
+          ..write('at: $at')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, kind, outcome, at);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BreakEventRow &&
+          other.id == this.id &&
+          other.kind == this.kind &&
+          other.outcome == this.outcome &&
+          other.at == this.at);
+}
+
+class BreakEventsCompanion extends UpdateCompanion<BreakEventRow> {
+  final Value<int> id;
+  final Value<BreakKind> kind;
+  final Value<BreakOutcome> outcome;
+  final Value<DateTime> at;
+  const BreakEventsCompanion({
+    this.id = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.outcome = const Value.absent(),
+    this.at = const Value.absent(),
+  });
+  BreakEventsCompanion.insert({
+    this.id = const Value.absent(),
+    required BreakKind kind,
+    required BreakOutcome outcome,
+    required DateTime at,
+  }) : kind = Value(kind),
+       outcome = Value(outcome),
+       at = Value(at);
+  static Insertable<BreakEventRow> custom({
+    Expression<int>? id,
+    Expression<String>? kind,
+    Expression<String>? outcome,
+    Expression<DateTime>? at,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (kind != null) 'kind': kind,
+      if (outcome != null) 'outcome': outcome,
+      if (at != null) 'at': at,
+    });
+  }
+
+  BreakEventsCompanion copyWith({
+    Value<int>? id,
+    Value<BreakKind>? kind,
+    Value<BreakOutcome>? outcome,
+    Value<DateTime>? at,
+  }) {
+    return BreakEventsCompanion(
+      id: id ?? this.id,
+      kind: kind ?? this.kind,
+      outcome: outcome ?? this.outcome,
+      at: at ?? this.at,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(
+        $BreakEventsTable.$converterkind.toSql(kind.value),
+      );
+    }
+    if (outcome.present) {
+      map['outcome'] = Variable<String>(
+        $BreakEventsTable.$converteroutcome.toSql(outcome.value),
+      );
+    }
+    if (at.present) {
+      map['at'] = Variable<DateTime>(at.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BreakEventsCompanion(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('outcome: $outcome, ')
+          ..write('at: $at')
+          ..write(')'))
+        .toString();
+  }
+}
+
+abstract class _$AppDatabase extends GeneratedDatabase {
+  _$AppDatabase(QueryExecutor e) : super(e);
+  $AppDatabaseManager get managers => $AppDatabaseManager(this);
+  late final $SettingsTableTable settingsTable = $SettingsTableTable(this);
+  late final $SchedulerStateTableTable schedulerStateTable =
+      $SchedulerStateTableTable(this);
+  late final $BreakEventsTable breakEvents = $BreakEventsTable(this);
+  late final Index breakEventsAt = Index(
+    'break_events_at',
+    'CREATE INDEX break_events_at ON break_events (at)',
+  );
+  @override
+  Iterable<TableInfo<Table, Object?>> get allTables =>
+      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  @override
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    settingsTable,
+    schedulerStateTable,
+    breakEvents,
+    breakEventsAt,
+  ];
+}
+
+typedef $$SettingsTableTableCreateCompanionBuilder =
+    SettingsTableCompanion Function({
+      Value<int> id,
+      required bool activeEnabled,
+      required int activeIntervalSeconds,
+      required int activeDurationSeconds,
+      required bool microEnabled,
+      required int microIntervalSeconds,
+      required int microDurationSeconds,
+      required int activeHoursStartMinutes,
+      required int activeHoursEndMinutes,
+      required int snoozeSeconds,
+      required int maxConsecutiveSnoozes,
+      required int microSkipMarginSeconds,
+    });
+typedef $$SettingsTableTableUpdateCompanionBuilder =
+    SettingsTableCompanion Function({
+      Value<int> id,
+      Value<bool> activeEnabled,
+      Value<int> activeIntervalSeconds,
+      Value<int> activeDurationSeconds,
+      Value<bool> microEnabled,
+      Value<int> microIntervalSeconds,
+      Value<int> microDurationSeconds,
+      Value<int> activeHoursStartMinutes,
+      Value<int> activeHoursEndMinutes,
+      Value<int> snoozeSeconds,
+      Value<int> maxConsecutiveSnoozes,
+      Value<int> microSkipMarginSeconds,
+    });
+
+class $$SettingsTableTableFilterComposer
+    extends Composer<_$AppDatabase, $SettingsTableTable> {
+  $$SettingsTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get activeEnabled => $composableBuilder(
+    column: $table.activeEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get activeIntervalSeconds => $composableBuilder(
+    column: $table.activeIntervalSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get activeDurationSeconds => $composableBuilder(
+    column: $table.activeDurationSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get microEnabled => $composableBuilder(
+    column: $table.microEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get microIntervalSeconds => $composableBuilder(
+    column: $table.microIntervalSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get microDurationSeconds => $composableBuilder(
+    column: $table.microDurationSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get activeHoursStartMinutes => $composableBuilder(
+    column: $table.activeHoursStartMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get activeHoursEndMinutes => $composableBuilder(
+    column: $table.activeHoursEndMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get snoozeSeconds => $composableBuilder(
+    column: $table.snoozeSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get maxConsecutiveSnoozes => $composableBuilder(
+    column: $table.maxConsecutiveSnoozes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get microSkipMarginSeconds => $composableBuilder(
+    column: $table.microSkipMarginSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SettingsTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $SettingsTableTable> {
+  $$SettingsTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get activeEnabled => $composableBuilder(
+    column: $table.activeEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get activeIntervalSeconds => $composableBuilder(
+    column: $table.activeIntervalSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get activeDurationSeconds => $composableBuilder(
+    column: $table.activeDurationSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get microEnabled => $composableBuilder(
+    column: $table.microEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get microIntervalSeconds => $composableBuilder(
+    column: $table.microIntervalSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get microDurationSeconds => $composableBuilder(
+    column: $table.microDurationSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get activeHoursStartMinutes => $composableBuilder(
+    column: $table.activeHoursStartMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get activeHoursEndMinutes => $composableBuilder(
+    column: $table.activeHoursEndMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get snoozeSeconds => $composableBuilder(
+    column: $table.snoozeSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get maxConsecutiveSnoozes => $composableBuilder(
+    column: $table.maxConsecutiveSnoozes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get microSkipMarginSeconds => $composableBuilder(
+    column: $table.microSkipMarginSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SettingsTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SettingsTableTable> {
+  $$SettingsTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<bool> get activeEnabled => $composableBuilder(
+    column: $table.activeEnabled,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get activeIntervalSeconds => $composableBuilder(
+    column: $table.activeIntervalSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get activeDurationSeconds => $composableBuilder(
+    column: $table.activeDurationSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get microEnabled => $composableBuilder(
+    column: $table.microEnabled,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get microIntervalSeconds => $composableBuilder(
+    column: $table.microIntervalSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get microDurationSeconds => $composableBuilder(
+    column: $table.microDurationSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get activeHoursStartMinutes => $composableBuilder(
+    column: $table.activeHoursStartMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get activeHoursEndMinutes => $composableBuilder(
+    column: $table.activeHoursEndMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get snoozeSeconds => $composableBuilder(
+    column: $table.snoozeSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get maxConsecutiveSnoozes => $composableBuilder(
+    column: $table.maxConsecutiveSnoozes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get microSkipMarginSeconds => $composableBuilder(
+    column: $table.microSkipMarginSeconds,
+    builder: (column) => column,
+  );
+}
+
+class $$SettingsTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SettingsTableTable,
+          SettingsRow,
+          $$SettingsTableTableFilterComposer,
+          $$SettingsTableTableOrderingComposer,
+          $$SettingsTableTableAnnotationComposer,
+          $$SettingsTableTableCreateCompanionBuilder,
+          $$SettingsTableTableUpdateCompanionBuilder,
+          (
+            SettingsRow,
+            BaseReferences<_$AppDatabase, $SettingsTableTable, SettingsRow>,
+          ),
+          SettingsRow,
+          PrefetchHooks Function()
+        > {
+  $$SettingsTableTableTableManager(_$AppDatabase db, $SettingsTableTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SettingsTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SettingsTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SettingsTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<bool> activeEnabled = const Value.absent(),
+                Value<int> activeIntervalSeconds = const Value.absent(),
+                Value<int> activeDurationSeconds = const Value.absent(),
+                Value<bool> microEnabled = const Value.absent(),
+                Value<int> microIntervalSeconds = const Value.absent(),
+                Value<int> microDurationSeconds = const Value.absent(),
+                Value<int> activeHoursStartMinutes = const Value.absent(),
+                Value<int> activeHoursEndMinutes = const Value.absent(),
+                Value<int> snoozeSeconds = const Value.absent(),
+                Value<int> maxConsecutiveSnoozes = const Value.absent(),
+                Value<int> microSkipMarginSeconds = const Value.absent(),
+              }) => SettingsTableCompanion(
+                id: id,
+                activeEnabled: activeEnabled,
+                activeIntervalSeconds: activeIntervalSeconds,
+                activeDurationSeconds: activeDurationSeconds,
+                microEnabled: microEnabled,
+                microIntervalSeconds: microIntervalSeconds,
+                microDurationSeconds: microDurationSeconds,
+                activeHoursStartMinutes: activeHoursStartMinutes,
+                activeHoursEndMinutes: activeHoursEndMinutes,
+                snoozeSeconds: snoozeSeconds,
+                maxConsecutiveSnoozes: maxConsecutiveSnoozes,
+                microSkipMarginSeconds: microSkipMarginSeconds,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required bool activeEnabled,
+                required int activeIntervalSeconds,
+                required int activeDurationSeconds,
+                required bool microEnabled,
+                required int microIntervalSeconds,
+                required int microDurationSeconds,
+                required int activeHoursStartMinutes,
+                required int activeHoursEndMinutes,
+                required int snoozeSeconds,
+                required int maxConsecutiveSnoozes,
+                required int microSkipMarginSeconds,
+              }) => SettingsTableCompanion.insert(
+                id: id,
+                activeEnabled: activeEnabled,
+                activeIntervalSeconds: activeIntervalSeconds,
+                activeDurationSeconds: activeDurationSeconds,
+                microEnabled: microEnabled,
+                microIntervalSeconds: microIntervalSeconds,
+                microDurationSeconds: microDurationSeconds,
+                activeHoursStartMinutes: activeHoursStartMinutes,
+                activeHoursEndMinutes: activeHoursEndMinutes,
+                snoozeSeconds: snoozeSeconds,
+                maxConsecutiveSnoozes: maxConsecutiveSnoozes,
+                microSkipMarginSeconds: microSkipMarginSeconds,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SettingsTableTable, SettingsRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $SettingsTableTable,
+                    SettingsRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SettingsTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SettingsTableTable,
+      SettingsRow,
+      $$SettingsTableTableFilterComposer,
+      $$SettingsTableTableOrderingComposer,
+      $$SettingsTableTableAnnotationComposer,
+      $$SettingsTableTableCreateCompanionBuilder,
+      $$SettingsTableTableUpdateCompanionBuilder,
+      (
+        SettingsRow,
+        BaseReferences<_$AppDatabase, $SettingsTableTable, SettingsRow>,
+      ),
+      SettingsRow,
+      PrefetchHooks Function()
+    >;
+typedef $$SchedulerStateTableTableCreateCompanionBuilder =
+    SchedulerStateTableCompanion Function({
+      Value<int> id,
+      Value<DateTime?> lastActiveBreakAt,
+      Value<DateTime?> lastMicroBreakAt,
+      Value<BreakKind?> snoozeKind,
+      Value<DateTime?> snoozeUntil,
+      required int consecutiveSnoozes,
+      Value<DateTime?> pausedUntil,
+      required bool pausedIndefinitely,
+    });
+typedef $$SchedulerStateTableTableUpdateCompanionBuilder =
+    SchedulerStateTableCompanion Function({
+      Value<int> id,
+      Value<DateTime?> lastActiveBreakAt,
+      Value<DateTime?> lastMicroBreakAt,
+      Value<BreakKind?> snoozeKind,
+      Value<DateTime?> snoozeUntil,
+      Value<int> consecutiveSnoozes,
+      Value<DateTime?> pausedUntil,
+      Value<bool> pausedIndefinitely,
+    });
+
+class $$SchedulerStateTableTableFilterComposer
+    extends Composer<_$AppDatabase, $SchedulerStateTableTable> {
+  $$SchedulerStateTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastActiveBreakAt => $composableBuilder(
+    column: $table.lastActiveBreakAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastMicroBreakAt => $composableBuilder(
+    column: $table.lastMicroBreakAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<BreakKind?, BreakKind, String>
+  get snoozeKind => $composableBuilder(
+    column: $table.snoozeKind,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<DateTime> get snoozeUntil => $composableBuilder(
+    column: $table.snoozeUntil,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get consecutiveSnoozes => $composableBuilder(
+    column: $table.consecutiveSnoozes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get pausedUntil => $composableBuilder(
+    column: $table.pausedUntil,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get pausedIndefinitely => $composableBuilder(
+    column: $table.pausedIndefinitely,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SchedulerStateTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $SchedulerStateTableTable> {
+  $$SchedulerStateTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastActiveBreakAt => $composableBuilder(
+    column: $table.lastActiveBreakAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastMicroBreakAt => $composableBuilder(
+    column: $table.lastMicroBreakAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get snoozeKind => $composableBuilder(
+    column: $table.snoozeKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get snoozeUntil => $composableBuilder(
+    column: $table.snoozeUntil,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get consecutiveSnoozes => $composableBuilder(
+    column: $table.consecutiveSnoozes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get pausedUntil => $composableBuilder(
+    column: $table.pausedUntil,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get pausedIndefinitely => $composableBuilder(
+    column: $table.pausedIndefinitely,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SchedulerStateTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SchedulerStateTableTable> {
+  $$SchedulerStateTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastActiveBreakAt => $composableBuilder(
+    column: $table.lastActiveBreakAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastMicroBreakAt => $composableBuilder(
+    column: $table.lastMicroBreakAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<BreakKind?, String> get snoozeKind =>
+      $composableBuilder(
+        column: $table.snoozeKind,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<DateTime> get snoozeUntil => $composableBuilder(
+    column: $table.snoozeUntil,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get consecutiveSnoozes => $composableBuilder(
+    column: $table.consecutiveSnoozes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get pausedUntil => $composableBuilder(
+    column: $table.pausedUntil,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get pausedIndefinitely => $composableBuilder(
+    column: $table.pausedIndefinitely,
+    builder: (column) => column,
+  );
+}
+
+class $$SchedulerStateTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SchedulerStateTableTable,
+          SchedulerStateRow,
+          $$SchedulerStateTableTableFilterComposer,
+          $$SchedulerStateTableTableOrderingComposer,
+          $$SchedulerStateTableTableAnnotationComposer,
+          $$SchedulerStateTableTableCreateCompanionBuilder,
+          $$SchedulerStateTableTableUpdateCompanionBuilder,
+          (
+            SchedulerStateRow,
+            BaseReferences<
+              _$AppDatabase,
+              $SchedulerStateTableTable,
+              SchedulerStateRow
+            >,
+          ),
+          SchedulerStateRow,
+          PrefetchHooks Function()
+        > {
+  $$SchedulerStateTableTableTableManager(
+    _$AppDatabase db,
+    $SchedulerStateTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SchedulerStateTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SchedulerStateTableTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$SchedulerStateTableTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<DateTime?> lastActiveBreakAt = const Value.absent(),
+                Value<DateTime?> lastMicroBreakAt = const Value.absent(),
+                Value<BreakKind?> snoozeKind = const Value.absent(),
+                Value<DateTime?> snoozeUntil = const Value.absent(),
+                Value<int> consecutiveSnoozes = const Value.absent(),
+                Value<DateTime?> pausedUntil = const Value.absent(),
+                Value<bool> pausedIndefinitely = const Value.absent(),
+              }) => SchedulerStateTableCompanion(
+                id: id,
+                lastActiveBreakAt: lastActiveBreakAt,
+                lastMicroBreakAt: lastMicroBreakAt,
+                snoozeKind: snoozeKind,
+                snoozeUntil: snoozeUntil,
+                consecutiveSnoozes: consecutiveSnoozes,
+                pausedUntil: pausedUntil,
+                pausedIndefinitely: pausedIndefinitely,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<DateTime?> lastActiveBreakAt = const Value.absent(),
+                Value<DateTime?> lastMicroBreakAt = const Value.absent(),
+                Value<BreakKind?> snoozeKind = const Value.absent(),
+                Value<DateTime?> snoozeUntil = const Value.absent(),
+                required int consecutiveSnoozes,
+                Value<DateTime?> pausedUntil = const Value.absent(),
+                required bool pausedIndefinitely,
+              }) => SchedulerStateTableCompanion.insert(
+                id: id,
+                lastActiveBreakAt: lastActiveBreakAt,
+                lastMicroBreakAt: lastMicroBreakAt,
+                snoozeKind: snoozeKind,
+                snoozeUntil: snoozeUntil,
+                consecutiveSnoozes: consecutiveSnoozes,
+                pausedUntil: pausedUntil,
+                pausedIndefinitely: pausedIndefinitely,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SchedulerStateTableTable, SchedulerStateRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $SchedulerStateTableTable,
+                    SchedulerStateRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SchedulerStateTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SchedulerStateTableTable,
+      SchedulerStateRow,
+      $$SchedulerStateTableTableFilterComposer,
+      $$SchedulerStateTableTableOrderingComposer,
+      $$SchedulerStateTableTableAnnotationComposer,
+      $$SchedulerStateTableTableCreateCompanionBuilder,
+      $$SchedulerStateTableTableUpdateCompanionBuilder,
+      (
+        SchedulerStateRow,
+        BaseReferences<
+          _$AppDatabase,
+          $SchedulerStateTableTable,
+          SchedulerStateRow
+        >,
+      ),
+      SchedulerStateRow,
+      PrefetchHooks Function()
+    >;
+typedef $$BreakEventsTableCreateCompanionBuilder =
+    BreakEventsCompanion Function({
+      Value<int> id,
+      required BreakKind kind,
+      required BreakOutcome outcome,
+      required DateTime at,
+    });
+typedef $$BreakEventsTableUpdateCompanionBuilder =
+    BreakEventsCompanion Function({
+      Value<int> id,
+      Value<BreakKind> kind,
+      Value<BreakOutcome> outcome,
+      Value<DateTime> at,
+    });
+
+class $$BreakEventsTableFilterComposer
+    extends Composer<_$AppDatabase, $BreakEventsTable> {
+  $$BreakEventsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<BreakKind, BreakKind, String> get kind =>
+      $composableBuilder(
+        column: $table.kind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<BreakOutcome, BreakOutcome, String>
+  get outcome => $composableBuilder(
+    column: $table.outcome,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$BreakEventsTableOrderingComposer
+    extends Composer<_$AppDatabase, $BreakEventsTable> {
+  $$BreakEventsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get outcome => $composableBuilder(
+    column: $table.outcome,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$BreakEventsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BreakEventsTable> {
+  $$BreakEventsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<BreakKind, String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<BreakOutcome, String> get outcome =>
+      $composableBuilder(column: $table.outcome, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get at =>
+      $composableBuilder(column: $table.at, builder: (column) => column);
+}
+
+class $$BreakEventsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BreakEventsTable,
+          BreakEventRow,
+          $$BreakEventsTableFilterComposer,
+          $$BreakEventsTableOrderingComposer,
+          $$BreakEventsTableAnnotationComposer,
+          $$BreakEventsTableCreateCompanionBuilder,
+          $$BreakEventsTableUpdateCompanionBuilder,
+          (
+            BreakEventRow,
+            BaseReferences<_$AppDatabase, $BreakEventsTable, BreakEventRow>,
+          ),
+          BreakEventRow,
+          PrefetchHooks Function()
+        > {
+  $$BreakEventsTableTableManager(_$AppDatabase db, $BreakEventsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BreakEventsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BreakEventsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BreakEventsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<BreakKind> kind = const Value.absent(),
+                Value<BreakOutcome> outcome = const Value.absent(),
+                Value<DateTime> at = const Value.absent(),
+              }) => BreakEventsCompanion(
+                id: id,
+                kind: kind,
+                outcome: outcome,
+                at: at,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required BreakKind kind,
+                required BreakOutcome outcome,
+                required DateTime at,
+              }) => BreakEventsCompanion.insert(
+                id: id,
+                kind: kind,
+                outcome: outcome,
+                at: at,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$BreakEventsTable, BreakEventRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $BreakEventsTable,
+                    BreakEventRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$BreakEventsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BreakEventsTable,
+      BreakEventRow,
+      $$BreakEventsTableFilterComposer,
+      $$BreakEventsTableOrderingComposer,
+      $$BreakEventsTableAnnotationComposer,
+      $$BreakEventsTableCreateCompanionBuilder,
+      $$BreakEventsTableUpdateCompanionBuilder,
+      (
+        BreakEventRow,
+        BaseReferences<_$AppDatabase, $BreakEventsTable, BreakEventRow>,
+      ),
+      BreakEventRow,
+      PrefetchHooks Function()
+    >;
+
+class $AppDatabaseManager {
+  final _$AppDatabase _db;
+  $AppDatabaseManager(this._db);
+  $$SettingsTableTableTableManager get settingsTable =>
+      $$SettingsTableTableTableManager(_db, _db.settingsTable);
+  $$SchedulerStateTableTableTableManager get schedulerStateTable =>
+      $$SchedulerStateTableTableTableManager(_db, _db.schedulerStateTable);
+  $$BreakEventsTableTableManager get breakEvents =>
+      $$BreakEventsTableTableManager(_db, _db.breakEvents);
+}
