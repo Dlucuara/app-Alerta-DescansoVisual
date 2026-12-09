@@ -87,5 +87,9 @@
   "timerStyleClassic": "Classic",
   "timerStyleRetro": "Retro",
   "timerStyleAnalog": "Analog",
-  "timerStyleMinimal": "Minimal"
+  "timerStyleMinimal": "Minimal",
+  "alarmChannelName": "Breaks",
+  "settingsExactAlarms": "On-time reminders",
+  "settingsExactAlarmsOn": "Breaks arrive at their time, even with the app closed",
+  "settingsExactAlarmsOff": "Breaks may arrive late while the phone saves battery. Tap to allow \"Alarms & reminders\"."
 }

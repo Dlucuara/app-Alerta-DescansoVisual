@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/core.dart';
 import '../data/providers.dart';
 import '../l10n/app_localizations.dart';
+import '../platform/break_alarms.dart';
 import '../platform/desktop_shell.dart';
 import '../platform/providers.dart';
 import 'break_controller.dart';
@@ -27,12 +28,65 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
   int _tab = 0;
   bool _breakOpen = false;
 
+  late final AppLifecycleListener _lifecycle;
+
   DesktopShell get _shell => ref.read(desktopShellProvider);
+  BreakAlarms get _alarms => ref.read(breakAlarmsProvider);
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _startDesktop());
+    _lifecycle = AppLifecycleListener(onStateChange: _onLifecycleChange);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _startDesktop();
+      if (_alarms.isSupported) {
+        _alarms.requestNotificationPermission();
+        _alarms.cancel();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  /// While the app is in the foreground its own timer shows the break; in
+  /// the background a system alarm does (Android, ADR 0008).
+  void _onLifecycleChange(AppLifecycleState state) {
+    if (!_alarms.isSupported) return;
+    switch (state) {
+      case AppLifecycleState.resumed:
+        _alarms.cancel();
+        ref.invalidate(exactAlarmsProvider);
+      case AppLifecycleState.hidden:
+      case AppLifecycleState.paused:
+      case AppLifecycleState.detached:
+        _scheduleAlarm();
+      case AppLifecycleState.inactive:
+        break;
+    }
+  }
+
+  Future<void> _scheduleAlarm() async {
+    final next = ref.read(breakControllerProvider).value?.nextBreak;
+    if (next == null || !mounted) {
+      await _alarms.cancel();
+      return;
+    }
+    final l10n = AppLocalizations.of(context);
+    await _alarms.schedule(
+      next.at,
+      BreakAlarmTexts(
+        title: next.kind == BreakKind.active
+            ? l10n.breakActiveTitle
+            : l10n.breakMicroTitle,
+        body: l10n.notificationBody,
+        action: l10n.startNow,
+        channel: l10n.alarmChannelName,
+      ),
+    );
   }
 
   Future<void> _startDesktop() async {

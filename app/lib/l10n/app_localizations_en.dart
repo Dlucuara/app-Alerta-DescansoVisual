@@ -242,4 +242,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timerStyleMinimal => 'Minimal';
+
+  @override
+  String get alarmChannelName => 'Breaks';
+
+  @override
+  String get settingsExactAlarms => 'On-time reminders';
+
+  @override
+  String get settingsExactAlarmsOn =>
+      'Breaks arrive at their time, even with the app closed';
+
+  @override
+  String get settingsExactAlarmsOff =>
+      'Breaks may arrive late while the phone saves battery. Tap to allow \"Alarms & reminders\".';
 }

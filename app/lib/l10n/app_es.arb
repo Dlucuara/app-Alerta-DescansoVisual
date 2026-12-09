@@ -77,5 +77,9 @@
   "timerStyleClassic": "Clásico",
   "timerStyleRetro": "Retro",
   "timerStyleAnalog": "Analógico",
-  "timerStyleMinimal": "Minimalista"
+  "timerStyleMinimal": "Minimalista",
+  "alarmChannelName": "Descansos",
+  "settingsExactAlarms": "Avisos puntuales",
+  "settingsExactAlarmsOn": "Los descansos llegan a su hora, aunque la app esté cerrada",
+  "settingsExactAlarmsOff": "Los descansos pueden llegar tarde mientras el celular ahorra batería. Toca para permitir \"Alarmas y recordatorios\"."
 }

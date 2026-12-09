@@ -526,6 +526,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Minimal'**
   String get timerStyleMinimal;
+
+  /// No description provided for @alarmChannelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Breaks'**
+  String get alarmChannelName;
+
+  /// No description provided for @settingsExactAlarms.
+  ///
+  /// In en, this message translates to:
+  /// **'On-time reminders'**
+  String get settingsExactAlarms;
+
+  /// No description provided for @settingsExactAlarmsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Breaks arrive at their time, even with the app closed'**
+  String get settingsExactAlarmsOn;
+
+  /// No description provided for @settingsExactAlarmsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Breaks may arrive late while the phone saves battery. Tap to allow \"Alarms & reminders\".'**
+  String get settingsExactAlarmsOff;
 }
 
 class _AppLocalizationsDelegate

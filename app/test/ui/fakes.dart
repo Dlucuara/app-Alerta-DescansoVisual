@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:descansovisual/core/core.dart';
 import 'package:descansovisual/data/break_repository.dart';
 import 'package:descansovisual/data/providers.dart';
+import 'package:descansovisual/platform/break_alarms.dart';
 import 'package:descansovisual/platform/desktop_shell.dart';
 import 'package:descansovisual/platform/providers.dart';
 import 'package:descansovisual/ui/app.dart';
@@ -168,6 +169,7 @@ Future<void> pumpApp(
   required FakeBreakRepository repo,
   required TestClock clock,
   DesktopShell shell = const NoopDesktopShell(),
+  BreakAlarms alarms = const NoopBreakAlarms(),
   Locale locale = const Locale('es'),
 }) async {
   tester.platformDispatcher.localesTestValue = [locale];
@@ -182,11 +184,47 @@ Future<void> pumpApp(
         breakRepositoryProvider.overrideWithValue(repo),
         nowProvider.overrideWithValue(clock.call),
         desktopShellProvider.overrideWithValue(shell),
+        breakAlarmsProvider.overrideWithValue(alarms),
       ],
       child: const DescansoVisualApp(),
     ),
   );
   await tester.pump();
+}
+
+/// Records what the app asks of the system alarms.
+class FakeBreakAlarms implements BreakAlarms {
+  final calls = <String>[];
+  bool exact = true;
+  DateTime? scheduledAt;
+  BreakAlarmTexts? texts;
+
+  @override
+  bool get isSupported => true;
+
+  @override
+  Future<void> requestNotificationPermission() async =>
+      calls.add('requestNotificationPermission');
+
+  @override
+  Future<void> schedule(DateTime at, BreakAlarmTexts texts) async {
+    scheduledAt = at;
+    this.texts = texts;
+    calls.add('schedule');
+  }
+
+  @override
+  Future<void> cancel() async {
+    scheduledAt = null;
+    calls.add('cancel');
+  }
+
+  @override
+  Future<bool> canScheduleExact() async => exact;
+
+  @override
+  Future<void> openExactAlarmSettings() async =>
+      calls.add('openExactAlarmSettings');
 }
 
 /// Advances the fake clock and the test timers together.

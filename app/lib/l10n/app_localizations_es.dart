@@ -242,4 +242,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get timerStyleMinimal => 'Minimalista';
+
+  @override
+  String get alarmChannelName => 'Descansos';
+
+  @override
+  String get settingsExactAlarms => 'Avisos puntuales';
+
+  @override
+  String get settingsExactAlarmsOn =>
+      'Los descansos llegan a su hora, aunque la app esté cerrada';
+
+  @override
+  String get settingsExactAlarmsOff =>
+      'Los descansos pueden llegar tarde mientras el celular ahorra batería. Toca para permitir \"Alarmas y recordatorios\".';
 }

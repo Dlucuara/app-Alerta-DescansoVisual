@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -103,62 +104,66 @@ class _BreakScreenState extends ConsumerState<BreakScreen> {
 
     return PopScope(
       canPop: false,
-      child: Theme(
-        data: theme,
-        child: Scaffold(
-          backgroundColor: theme.colorScheme.surfaceContainerLowest,
-          body: SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(32),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(title, style: theme.textTheme.headlineSmall),
-                    const SizedBox(height: 32),
-                    ConstrainedBox(
-                      // Big enough to read from a step back; shrinks on
-                      // narrow phones.
-                      constraints: const BoxConstraints(
-                        maxWidth: 340,
-                        maxHeight: 300,
-                      ),
-                      child: BreakTimer(
-                        style: look.timerStyle,
-                        remaining: remaining,
-                        progress: progress.toDouble(),
-                      ),
-                    ),
-                    const SizedBox(height: 32),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 360),
-                      child: Text(
-                        _tips(l10n)[_tipIndex],
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.titleMedium,
-                      ),
-                    ),
-                    const SizedBox(height: 40),
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 12,
-                      alignment: WrapAlignment.center,
-                      children: [
-                        OutlinedButton(
-                          onPressed: canSnooze && !_finished
-                              ? () => _finish(BreakOutcome.snoozed)
-                              : null,
-                          child: Text(l10n.snooze(snoozeMinutes)),
+      // Light status bar icons over the dark break screen.
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: Theme(
+          data: theme,
+          child: Scaffold(
+            backgroundColor: theme.colorScheme.surfaceContainerLowest,
+            body: SafeArea(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(32),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(title, style: theme.textTheme.headlineSmall),
+                      const SizedBox(height: 32),
+                      ConstrainedBox(
+                        // Big enough to read from a step back; shrinks on
+                        // narrow phones.
+                        constraints: const BoxConstraints(
+                          maxWidth: 340,
+                          maxHeight: 300,
                         ),
-                        TextButton(
-                          onPressed: _finished
-                              ? null
-                              : () => _finish(BreakOutcome.skipped),
-                          child: Text(l10n.skip),
+                        child: BreakTimer(
+                          style: look.timerStyle,
+                          remaining: remaining,
+                          progress: progress.toDouble(),
                         ),
-                      ],
-                    ),
-                  ],
+                      ),
+                      const SizedBox(height: 32),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 360),
+                        child: Text(
+                          _tips(l10n)[_tipIndex],
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                      ),
+                      const SizedBox(height: 40),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        alignment: WrapAlignment.center,
+                        children: [
+                          OutlinedButton(
+                            onPressed: canSnooze && !_finished
+                                ? () => _finish(BreakOutcome.snoozed)
+                                : null,
+                            child: Text(l10n.snooze(snoozeMinutes)),
+                          ),
+                          TextButton(
+                            onPressed: _finished
+                                ? null
+                                : () => _finish(BreakOutcome.skipped),
+                            child: Text(l10n.skip),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

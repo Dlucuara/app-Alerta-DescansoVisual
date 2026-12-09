@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'android_break_alarms.dart';
+import 'break_alarms.dart';
 import 'desktop_shell.dart';
 import 'windows_shell.dart';
 
@@ -11,3 +13,15 @@ final desktopShellProvider = Provider<DesktopShell>((ref) {
   ref.onDispose(shell.dispose);
   return shell;
 });
+
+/// System alarms for breaks (Android). Override in tests.
+final breakAlarmsProvider = Provider<BreakAlarms>(
+  (ref) =>
+      Platform.isAndroid ? const AndroidBreakAlarms() : const NoopBreakAlarms(),
+);
+
+/// Whether break alarms fire on time; refreshed when the app comes back to
+/// the foreground (the user may have changed the permission).
+final exactAlarmsProvider = FutureProvider<bool>(
+  (ref) => ref.watch(breakAlarmsProvider).canScheduleExact(),
+);

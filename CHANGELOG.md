@@ -20,7 +20,11 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 - Break timer styles (FR-12): classic ring, retro 7-segment LCD (DSEG7 Classic font, SIL OFL, bundled in `app/assets/fonts`), analog kitchen-timer dial and minimal, chosen in Settings with a preview. Database schema 6 adds `appearance.timer_style`.
 
+- Android break alarms (ADR 0008): a native `AlarmManager` alarm shows the break notification with the app closed and survives reboots; exact when "Alarms & reminders" is allowed, otherwise Settings warns that breaks may arrive late. Tapping the notification opens the break. Asks for the notification permission.
+- ADR 0007: the PC and the phone will share one countdown through Supabase (next version).
+
 ### Fixed
+- Light status bar icons on the dark break screen (Android).
 - Pausing and resuming no longer restarts the countdown; it continues where it stopped. Database schema 4 stores when the pause started.
 - A break started with the Home "Start break now" button now also keeps the window on top and disables the close button (no notification, since the user started it).
 
