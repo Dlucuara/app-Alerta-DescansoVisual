@@ -19,7 +19,7 @@ flowchart TB
     T[Tray with timer Windows]
     D[(Local database)]
   end
-  S[[Sync phase: NestJS + TypeORM API]]
+  S[[Sync: Supabase, shared countdown]]
   UI --> CORE --> PLAT
   PLAT -.-> S
 ```
@@ -47,7 +47,7 @@ flowchart TB
 
 ## How reminders fire
 
-- **Android:** the scheduler computes the day's upcoming reminders and hands them to the OS via `flutter_local_notifications` (`zonedSchedule`), so they fire with the app closed. Needs the exact-alarm permission on Android 13+.
+- **Android:** Dart sends the next break to Kotlin, which schedules a native `AlarmManager` alarm, so it fires with the app closed and survives a reboot. Exact alarms when the user allows "Alarms & reminders"; otherwise an inexact alarm that may arrive late, and Settings says so. While the app is open its own timer shows the break and the alarm is cancelled. Details in [ADR 0008](../adr/0008-android-native-break-alarms.md).
 - **Windows:** the app runs the timer in-process, since Windows does not support repeating system notifications. A tray icon shows the time left and a menu (open, start a break, pause/resume, quit). When a break is due the app shows a Windows notification and brings the break screen to the front. The close button hides the window to the tray; "Quit" in the tray menu ends the app. It starts with Windows hidden in the tray (configurable) and only one instance runs. Details in [ADR 0006](../adr/0006-windows-desktop-integration.md).
 
 ## Blocking apps during the break (Android)
@@ -61,6 +61,6 @@ Decision in [ADR 0003](../adr/0003-android-break-lock.md).
 
 **Limits:** the user can revoke the permission in Settings, pull down the notification shade or turn off the screen; some vendors kill background services. It is a personal commitment, not an unbreakable lock. v0.2 will evaluate an `AccessibilityService` that re-opens the layer on app switch, knowing Google Play requires disclosure and a declaration for that use.
 
-## Sync (later phase)
+## Sync (next phase)
 
-Own API in `server/` with NestJS + TypeORM and PostgreSQL. Stores profile and history; later coordinates which device reminds you (push via Firebase Cloud Messaging).
+Decision in [ADR 0007](../adr/0007-shared-countdown-with-supabase.md). The PC and the phone share one countdown through Supabase. Since the next break is computed from the scheduler state and the settings, sharing those is enough for every device to compute the same time. A break fires on every device at once; finishing, snoozing or skipping it on one ends it on the others. Each device keeps working offline.

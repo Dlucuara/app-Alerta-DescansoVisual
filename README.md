@@ -37,7 +37,7 @@ On Android phones and tablets, the app can **block other apps for the length of 
 
 ```
 app/       Flutter app (Windows + Android)
-server/    Sync API, NestJS + TypeORM (later phase)
+supabase/  Sync backend: schema and policies (next phase, ADR 0007)
 docs/      Bilingual documentation and ADRs
 ```
 
