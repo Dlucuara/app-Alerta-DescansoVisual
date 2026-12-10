@@ -53,12 +53,12 @@ flowchart TB
 
 ## Blocking apps during the break (Android)
 
-Decision in [ADR 0003](../adr/0003-android-break-lock.md).
+Decisions in [ADR 0003](../adr/0003-android-break-lock.md) and [ADR 0009](../adr/0009-android-break-overlay.md).
 
-1. At break time, the alarm wakes the app, which starts a **foreground service** with a visible notification.
-2. The service draws a full-screen `TYPE_APPLICATION_OVERLAY` window (`SYSTEM_ALERT_WINDOW` permission, "Display over other apps") with the countdown. It stays above any app, even if the user presses Home or Recents.
-3. When the break ends, or via the emergency exit (hold 3 s), the service removes the layer and logs the result.
-4. Implemented in Kotlin under `app/android/`, talking to Dart through a platform channel.
+1. At break time (the alarm with the app closed, or the app's own timer), Kotlin (`BreakSession`) shows a full-screen `TYPE_APPLICATION_OVERLAY` window (`SYSTEM_ALERT_WINDOW` permission, "Display over other apps") and then starts a **foreground service** with an ongoing notification. It stays above any app, even if the user presses Home or Recents.
+2. The overlay is drawn by a second Flutter engine (`overlayMain`) with the chosen timer style and a tip. While the phone rings or a call is on, it steps aside.
+3. When the break ends (exact alarm), or via the emergency exit (hold 3 s, "interrupted"), Kotlin removes the overlay, says "Break over" (also on the lock screen), schedules the next break from the plan Dart sent and queues the result. The app records it when it runs.
+4. Without the permission, the alarm posts a notification and the app shows its own break screen. Settings shows the state and opens the permission screen.
 
 **Limits:** the user can revoke the permission in Settings, pull down the notification shade or turn off the screen; some vendors kill background services. It is a personal commitment, not an unbreakable lock. v0.2 will evaluate an `AccessibilityService` that re-opens the layer on app switch, knowing Google Play requires disclosure and a declaration for that use.
 

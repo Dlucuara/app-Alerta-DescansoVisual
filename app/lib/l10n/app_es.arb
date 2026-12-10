@@ -80,5 +80,12 @@
   "breakOverTitle": "Descanso terminado",
   "breakOverBody": "Bien hecho. Ya puedes volver a la pantalla.",
   "breakOverChannelName": "Fin del descanso",
-  "countdownChannelName": "Cuenta atrás"
+  "countdownChannelName": "Cuenta atrás",
+  "emergencyExit": "Salida de emergencia",
+  "emergencyExitHint": "Mantén pulsado 3 segundos",
+  "breakEndsAt": "Termina a las {time}",
+  "ongoingChannelName": "Descanso en curso",
+  "settingsBlockApps": "Bloquear apps durante el descanso",
+  "settingsBlockAppsOn": "Las demás apps quedan tapadas hasta que termine el descanso. Mantén pulsada la salida de emergencia 3 s para salir.",
+  "settingsBlockAppsOff": "Sin permiso: solo recibes avisos. Toca para permitir \"Mostrar sobre otras apps\"."
 }

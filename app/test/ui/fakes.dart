@@ -202,8 +202,12 @@ Future<void> pumpApp(
 class FakeBreakAlarms implements BreakAlarms {
   final calls = <String>[];
   bool exact = true;
+  bool overlay = false;
   DateTime? scheduledAt;
-  BreakAlarmTexts? texts;
+  BreakPlan? plan;
+  BreakPlan? startedPlan;
+  final pendingResults = <BreakResult>[];
+  void Function()? resultsCallback;
 
   @override
   bool get isSupported => true;
@@ -213,9 +217,9 @@ class FakeBreakAlarms implements BreakAlarms {
       calls.add('requestNotificationPermission');
 
   @override
-  Future<void> schedule(DateTime at, BreakAlarmTexts texts) async {
+  Future<void> schedule(DateTime at, BreakPlan plan) async {
     scheduledAt = at;
-    this.texts = texts;
+    this.plan = plan;
     calls.add('schedule');
   }
 
@@ -225,11 +229,43 @@ class FakeBreakAlarms implements BreakAlarms {
     calls.add('cancel');
   }
 
-  DateTime? breakEndAt;
-  BreakEndTexts? breakEndTexts;
+  @override
+  Future<bool> startBreak(BreakPlan plan) async {
+    calls.add('startBreak');
+    if (!overlay) return false;
+    startedPlan = plan;
+    return true;
+  }
+
+  /// Ends the overlay break as Android would.
+  void endOverlayBreak(BreakOutcome outcome, DateTime at) {
+    final plan = startedPlan!;
+    startedPlan = null;
+    pendingResults.add((kind: plan.kind, outcome: outcome, at: at));
+    resultsCallback?.call();
+  }
 
   @override
-  Future<void> scheduleBreakEnd(DateTime at, BreakEndTexts texts) async {
+  Future<List<BreakResult>> takeResults() async {
+    final results = [...pendingResults];
+    pendingResults.clear();
+    return results;
+  }
+
+  @override
+  set onResults(void Function()? callback) => resultsCallback = callback;
+
+  @override
+  Future<bool> canDrawOverlays() async => overlay;
+
+  @override
+  Future<void> openOverlaySettings() async => calls.add('openOverlaySettings');
+
+  DateTime? breakEndAt;
+  BreakTexts? breakEndTexts;
+
+  @override
+  Future<void> scheduleBreakEnd(DateTime at, BreakTexts texts) async {
     breakEndAt = at;
     breakEndTexts = texts;
     calls.add('scheduleBreakEnd');

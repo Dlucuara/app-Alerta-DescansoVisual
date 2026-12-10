@@ -272,4 +272,29 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get countdownChannelName => 'Cuenta atrás';
+
+  @override
+  String get emergencyExit => 'Salida de emergencia';
+
+  @override
+  String get emergencyExitHint => 'Mantén pulsado 3 segundos';
+
+  @override
+  String breakEndsAt(String time) {
+    return 'Termina a las $time';
+  }
+
+  @override
+  String get ongoingChannelName => 'Descanso en curso';
+
+  @override
+  String get settingsBlockApps => 'Bloquear apps durante el descanso';
+
+  @override
+  String get settingsBlockAppsOn =>
+      'Las demás apps quedan tapadas hasta que termine el descanso. Mantén pulsada la salida de emergencia 3 s para salir.';
+
+  @override
+  String get settingsBlockAppsOff =>
+      'Sin permiso: solo recibes avisos. Toca para permitir \"Mostrar sobre otras apps\".';
 }

@@ -580,6 +580,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Countdown'**
   String get countdownChannelName;
+
+  /// No description provided for @emergencyExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency exit'**
+  String get emergencyExit;
+
+  /// No description provided for @emergencyExitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold for 3 seconds'**
+  String get emergencyExitHint;
+
+  /// No description provided for @breakEndsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends at {time}'**
+  String breakEndsAt(String time);
+
+  /// No description provided for @ongoingChannelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Break in progress'**
+  String get ongoingChannelName;
+
+  /// No description provided for @settingsBlockApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Block apps during breaks'**
+  String get settingsBlockApps;
+
+  /// No description provided for @settingsBlockAppsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Other apps are covered until the break ends. Hold the emergency exit for 3 s to leave.'**
+  String get settingsBlockAppsOn;
+
+  /// No description provided for @settingsBlockAppsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Not allowed: you only get notifications. Tap to allow \"Display over other apps\".'**
+  String get settingsBlockAppsOff;
 }
 
 class _AppLocalizationsDelegate

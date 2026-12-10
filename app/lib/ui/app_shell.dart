@@ -32,23 +32,26 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
   late final AppLifecycleListener _lifecycle;
 
   DesktopShell get _shell => ref.read(desktopShellProvider);
-  BreakAlarms get _alarms => ref.read(breakAlarmsProvider);
+  late final BreakAlarms _alarms = ref.read(breakAlarmsProvider);
 
   @override
   void initState() {
     super.initState();
+    _alarms.onResults = _drainResults;
     _lifecycle = AppLifecycleListener(onStateChange: _onLifecycleChange);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _startDesktop();
       if (_alarms.isSupported) {
         _alarms.requestNotificationPermission();
         _alarms.cancel();
+        _drainResults();
       }
     });
   }
 
   @override
   void dispose() {
+    _alarms.onResults = null;
     _lifecycle.dispose();
     super.dispose();
   }
@@ -61,6 +64,8 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
       case AppLifecycleState.resumed:
         _alarms.cancel();
         ref.invalidate(exactAlarmsProvider);
+        ref.invalidate(overlayAllowedProvider);
+        _drainResults();
       case AppLifecycleState.hidden:
       case AppLifecycleState.paused:
       case AppLifecycleState.detached:
@@ -73,29 +78,89 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
   Future<void> _scheduleAlarm() async {
     // During a break the "break over" alarm is what matters.
     if (_breakOpen) return;
-    final next = ref.read(breakControllerProvider).value?.nextBreak;
-    if (next == null || !mounted) {
+    final session = ref.read(breakControllerProvider).value;
+    final next = session?.nextBreak;
+    if (session == null || next == null || !mounted) {
       await _alarms.cancel();
       return;
     }
-    final l10n = AppLocalizations.of(context);
     await _alarms.schedule(
       next.at,
-      BreakAlarmTexts(
-        title: next.kind == BreakKind.active
-            ? l10n.breakActiveTitle
-            : l10n.breakMicroTitle,
-        body: l10n.notificationBody,
-        action: l10n.startNow,
-        channel: l10n.alarmChannelName,
-        countdownTitle: next.kind == BreakKind.active
-            ? l10n.nextActiveBreak
-            : l10n.nextMicroBreak,
-        countdownBody: l10n.atTime(formatTime(context, next.at)),
-        countdownChannel: l10n.countdownChannelName,
-      ),
+      _plan(session, next.kind, next.duration, start: next.at),
     );
   }
+
+  bool get _inForeground => switch (WidgetsBinding.instance.lifecycleState) {
+    AppLifecycleState.hidden ||
+    AppLifecycleState.paused ||
+    AppLifecycleState.detached => false,
+    _ => true,
+  };
+
+  Future<void>? _draining;
+
+  /// Records the breaks Android ran on its own (overlay) and, if the app is
+  /// in the background, schedules the next one from the updated state.
+  Future<void> _drainResults() =>
+      _draining ??= _drain().whenComplete(() => _draining = null);
+
+  Future<void> _drain() async {
+    final results = await _alarms.takeResults();
+    if (results.isEmpty) return;
+    final controller = ref.read(breakControllerProvider.notifier);
+    for (final r in results) {
+      await controller.recordOutcome(r.kind, r.outcome, at: r.at);
+    }
+    _overlayBreak = false;
+    _breakOpen = false;
+    if (!mounted) return;
+    if (_inForeground) {
+      await _alarms.cancel();
+    } else {
+      await _scheduleAlarm();
+    }
+  }
+
+  /// Whether the running break is the Android overlay (it ends outside the
+  /// app; [_drain] then clears [_breakOpen]).
+  bool _overlayBreak = false;
+
+  /// What Android needs to run a break of [kind] starting at [start] and to
+  /// schedule the next one if the app is not running then.
+  BreakPlan _plan(
+    BreakSession session,
+    BreakKind kind,
+    Duration duration, {
+    required DateTime start,
+  }) {
+    final l10n = AppLocalizations.of(context);
+    final look = ref.read(appearanceProvider).value ?? const Appearance();
+    return BreakPlan(
+      kind: kind,
+      duration: duration,
+      timerStyle: look.timerStyle,
+      accent: look.accent,
+      texts: _texts(l10n),
+      followUp: followUpOf(session, kind, start.add(duration)),
+    );
+  }
+
+  BreakTexts _texts(AppLocalizations l10n) => BreakTexts(
+    activeTitle: l10n.breakActiveTitle,
+    microTitle: l10n.breakMicroTitle,
+    body: l10n.notificationBody,
+    action: l10n.startNow,
+    channel: l10n.alarmChannelName,
+    nextActive: l10n.nextActiveBreak,
+    nextMicro: l10n.nextMicroBreak,
+    atTimePattern: l10n.atTime('%s'),
+    countdownChannel: l10n.countdownChannelName,
+    endsAtPattern: l10n.breakEndsAt('%s'),
+    ongoingChannel: l10n.ongoingChannelName,
+    breakOverTitle: l10n.breakOverTitle,
+    breakOverBody: l10n.breakOverBody,
+    breakOverChannel: l10n.breakOverChannelName,
+  );
 
   Future<void> _startDesktop() async {
     if (!mounted) return;
@@ -126,28 +191,38 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
     final due = ref.read(breakControllerProvider).value?.nextBreak;
     if (due == null || now.isBefore(due.at)) return;
     _breakOpen = true;
+    // A break Android just ended may not be recorded yet.
+    if (_alarms.isSupported) await _drainResults();
     // The device may have slept: restart stale counts before showing it.
     final session = await ref.read(breakControllerProvider.notifier).refresh();
     final next = session.nextBreak;
     if (mounted && next != null && !ref.read(nowProvider)().isBefore(next.at)) {
       await _runBreak(next.kind, next.duration);
     }
-    _breakOpen = false;
+    if (!_overlayBreak) _breakOpen = false;
   }
 
-  /// Notifies, brings the window to the front and shows the break screen.
-  /// When the break ends on time, tells the user so they can come back.
+  /// Shows the break: on Android over other apps when allowed (it then ends
+  /// outside the app, see [_drain]); otherwise the app's own break screen,
+  /// after notifying and bringing the window to the front. When the break
+  /// ends on time, tells the user so they can come back.
   Future<void> _runBreak(
     BreakKind kind,
     Duration duration, {
     bool notify = true,
   }) async {
     final l10n = AppLocalizations.of(context);
-    final breakOver = BreakEndTexts(
-      title: l10n.breakOverTitle,
-      body: l10n.breakOverBody,
-      channel: l10n.breakOverChannelName,
-    );
+    final session = ref.read(breakControllerProvider).value;
+    final start = ref.read(nowProvider)();
+    if (_alarms.isSupported && session != null) {
+      final plan = _plan(session, kind, duration, start: start);
+      if (await _alarms.startBreak(plan)) {
+        _overlayBreak = true;
+        return;
+      }
+      if (!mounted) return;
+    }
+    final texts = _texts(l10n);
     await _shell.breakStarted(
       notify: notify,
       title: kind == BreakKind.active
@@ -157,10 +232,7 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
     );
     // Android: a system alarm, so it sounds even with the screen off.
     if (_alarms.isSupported) {
-      await _alarms.scheduleBreakEnd(
-        ref.read(nowProvider)().add(duration),
-        breakOver,
-      );
+      await _alarms.scheduleBreakEnd(start.add(duration), texts);
     }
     if (!mounted) return;
     final outcome = await showBreakScreen(
@@ -171,8 +243,8 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
     await _shell.breakEnded();
     if (outcome == BreakOutcome.completed) {
       await _shell.notifyBreakOver(
-        title: breakOver.title,
-        body: breakOver.body,
+        title: texts.breakOverTitle,
+        body: texts.breakOverBody,
       );
     } else if (_alarms.isSupported) {
       await _alarms.cancelBreakEnd();
@@ -226,7 +298,9 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
       BreakKind.active,
       session.settings.activeBreak.duration,
       notify: false,
-    ).whenComplete(() => _breakOpen = false);
+    ).whenComplete(() {
+      if (!_overlayBreak) _breakOpen = false;
+    });
   }
 
   @override
@@ -279,4 +353,32 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
       ),
     );
   }
+}
+
+/// The break that follows one of [kind] ending at [end], assuming it runs to
+/// its end, so Android can schedule it with the app closed (ADR 0009).
+/// `repeat` is true only when every following break is alike: no 20-20-20
+/// breaks, no active hours and no pause.
+FollowUp? followUpOf(BreakSession session, BreakKind kind, DateTime end) {
+  final scheduler = BreakScheduler(session.settings);
+  final after = scheduler.recordOutcome(
+    session.schedulerState,
+    kind,
+    BreakOutcome.completed,
+    end,
+  );
+  final next = scheduler.nextBreak(after, end);
+  if (next == null) return null;
+  final delay = next.at.difference(end);
+  final s = session.settings;
+  return FollowUp(
+    delay: delay.isNegative ? Duration.zero : delay,
+    kind: next.kind,
+    duration: next.duration,
+    repeat:
+        next.kind == kind &&
+        !s.microBreak.enabled &&
+        s.activeHours.isAllDay &&
+        after.pausedUntil == null,
+  );
 }

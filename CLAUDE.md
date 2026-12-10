@@ -12,7 +12,7 @@
 
 - Client: Flutter (Dart) in `app/`, targets `windows` and `android` only.
 - Next phase: sync with Supabase (shared countdown; a break fires on every device at once). See ADR 0007. Not started.
-- Decisions: `docs/adr/` (0001 Flutter, 0002 serverless MVP, 0003 Android break lock, 0004 Riverpod, 0005 Drift, 0006 Windows integration, 0007 shared countdown with Supabase, 0008 Android native alarms).
+- Decisions: `docs/adr/` (0001 Flutter, 0002 serverless MVP, 0003 Android break lock, 0004 Riverpod, 0005 Drift, 0006 Windows integration, 0007 shared countdown with Supabase, 0008 Android native alarms, 0009 Android break overlay).
 
 ## Layout
 

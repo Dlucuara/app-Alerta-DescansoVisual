@@ -138,6 +138,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
         if (alarms.isSupported) ...[
           const Divider(),
+          _OverlayTile(alarms: alarms),
           _ExactAlarmsTile(alarms: alarms),
         ],
         if (shell.supportsStartWithSystem) ...[
@@ -360,6 +361,30 @@ class _ExactAlarmsTile extends ConsumerWidget {
       ),
       trailing: exact ? null : const Icon(Icons.open_in_new),
       onTap: exact ? null : alarms.openExactAlarmSettings,
+    );
+  }
+}
+
+/// Whether breaks cover other apps (Android, FR-10). Without the
+/// permission, tapping opens the system screen to allow "Display over other
+/// apps".
+class _OverlayTile extends ConsumerWidget {
+  const _OverlayTile({required this.alarms});
+
+  final BreakAlarms alarms;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final allowed = ref.watch(overlayAllowedProvider).value ?? true;
+    return ListTile(
+      leading: Icon(allowed ? Icons.block : Icons.notifications_outlined),
+      title: Text(l10n.settingsBlockApps),
+      subtitle: Text(
+        allowed ? l10n.settingsBlockAppsOn : l10n.settingsBlockAppsOff,
+      ),
+      trailing: allowed ? null : const Icon(Icons.open_in_new),
+      onTap: allowed ? null : alarms.openOverlaySettings,
     );
   }
 }

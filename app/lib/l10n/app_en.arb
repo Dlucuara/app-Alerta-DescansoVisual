@@ -149,5 +149,19 @@
   "breakOverTitle": "Break over",
   "breakOverBody": "Well done. You can get back to the screen.",
   "breakOverChannelName": "End of break",
-  "countdownChannelName": "Countdown"
+  "countdownChannelName": "Countdown",
+  "emergencyExit": "Emergency exit",
+  "emergencyExitHint": "Hold for 3 seconds",
+  "breakEndsAt": "Ends at {time}",
+  "@breakEndsAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ongoingChannelName": "Break in progress",
+  "settingsBlockApps": "Block apps during breaks",
+  "settingsBlockAppsOn": "Other apps are covered until the break ends. Hold the emergency exit for 3 s to leave.",
+  "settingsBlockAppsOff": "Not allowed: you only get notifications. Tap to allow \"Display over other apps\"."
 }

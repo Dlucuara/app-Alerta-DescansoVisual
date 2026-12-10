@@ -48,10 +48,15 @@ class BreakController extends AsyncNotifier<BreakSession> {
     return future;
   }
 
-  /// Records how a break ended and schedules the next one.
-  Future<void> recordOutcome(BreakKind kind, BreakOutcome outcome) async {
+  /// Records how a break ended and schedules the next one. [at] is when it
+  /// ended, if not now (a break that ended outside the app).
+  Future<void> recordOutcome(
+    BreakKind kind,
+    BreakOutcome outcome, {
+    DateTime? at,
+  }) async {
     final current = await future;
-    final now = _now();
+    final now = at ?? _now();
     final next = BreakScheduler(current.settings)
         .recordOutcome(current.schedulerState, kind, outcome, now);
     await _repo.saveSchedulerState(next);

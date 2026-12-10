@@ -8,35 +8,45 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.text.format.DateFormat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import org.json.JSONObject
+import java.util.Date
 
 /**
- * Break alarms (ADR 0008):
- * - the next break: one alarm, plus a countdown notification until then;
- * - the end of a running break: a "break over" notification that sounds.
+ * Break alarms (ADR 0008, ADR 0009):
+ * - the next break: one alarm, plus a countdown notification until then.
+ *   When it fires, [BreakSession] covers other apps if allowed; otherwise a
+ *   notification opens the app;
+ * - the end of a break shown by the app itself: a "break over" notice.
  *
- * Dart sends the times and the localized texts. They are kept in shared
- * preferences so the next break can be scheduled again after a reboot, an
- * app update or a change of the exact-alarm permission.
+ * Dart sends a break plan (see `break_alarms.dart`) with the localized
+ * texts. It is kept in shared preferences so the next break can be
+ * scheduled again after a reboot, an app update or a change of the
+ * exact-alarm permission.
  */
 object BreakAlarms {
     const val ACTION_BREAK_END = "com.dlucuara.descansovisual.BREAK_END"
+    const val ACTION_SESSION_END = "com.dlucuara.descansovisual.SESSION_END"
 
     private const val PREFS = "break_alarm"
     private const val PREFS_END = "break_end"
 
-    private const val CHANNEL_BREAKS = "breaks"
-    private const val CHANNEL_COUNTDOWN = "countdown"
-    private const val CHANNEL_BREAK_END = "break_end"
+    const val CHANNEL_BREAKS = "breaks"
+    const val CHANNEL_COUNTDOWN = "countdown"
+    const val CHANNEL_BREAK_END = "break_end"
+    const val CHANNEL_ONGOING = "ongoing"
 
-    private const val ID_BREAK = 1
-    private const val ID_BREAK_END = 2
-    private const val ID_COUNTDOWN = 3
+    const val ID_BREAK = 1
+    const val ID_BREAK_END = 2
+    const val ID_COUNTDOWN = 3
+    const val ID_ONGOING = 4
 
     private const val REQUEST_ALARM = 1
     private const val REQUEST_OPEN = 2
     private const val REQUEST_END = 3
+    private const val REQUEST_SESSION_END = 4
 
     /** Whether alarms can fire at the exact time (Android 12+ asks the user). */
     fun canScheduleExact(context: Context): Boolean =
@@ -44,10 +54,11 @@ object BreakAlarms {
             alarmManager(context).canScheduleExactAlarms()
 
     /** Schedules the next break, replacing any, and shows the countdown. */
-    fun schedule(context: Context, atMillis: Long, texts: Map<String, String>) {
-        val editor = prefs(context).edit().clear().putLong("at", atMillis)
-        texts.forEach { (key, value) -> editor.putString(key, value) }
-        editor.apply()
+    fun schedule(context: Context, atMillis: Long, plan: JSONObject) {
+        prefs(context).edit().clear()
+            .putLong("at", atMillis)
+            .putString("plan", plan.toString())
+            .commit()
         setAlarm(context, atMillis, alarmIntent(context))
         showCountdown(context)
     }
@@ -64,45 +75,48 @@ object BreakAlarms {
     /** Schedules the stored next break again, if any (after boot or update). */
     fun restore(context: Context) {
         val at = prefs(context).getLong("at", 0L)
-        if (at <= 0L) return
-        setAlarm(context, at, alarmIntent(context))
-        showCountdown(context)
+        if (at > 0L) {
+            setAlarm(context, at, alarmIntent(context))
+            showCountdown(context)
+        }
+        BreakSession.restore(context)
     }
 
-    /** The next-break alarm fired: replace the countdown with the reminder. */
+    /**
+     * The next-break alarm fired: cover other apps when allowed, otherwise
+     * remind with a notification that opens the app.
+     */
     fun fire(context: Context) {
         val prefs = prefs(context)
-        val title = prefs.getString("title", null) ?: return
-        val body = prefs.getString("body", "") ?: ""
-        val action = prefs.getString("action", title) ?: title
-        val channel = prefs.getString("channel", title) ?: title
-        prefs.edit().clear().apply()
-
+        val plan = prefs.getString("plan", null)?.let(::JSONObject) ?: return
+        prefs.edit().clear().commit()
         NotificationManagerCompat.from(context).cancel(ID_COUNTDOWN)
-        ensureChannel(context, CHANNEL_BREAKS, channel, NotificationManager.IMPORTANCE_HIGH)
+        if (BreakSession.start(context, plan)) return
+
+        val texts = plan.getJSONObject("texts")
         val open = openAppIntent(context)
+        ensureChannel(context, CHANNEL_BREAKS, texts.getString("channel"), NotificationManager.IMPORTANCE_HIGH)
         notify(
             context,
             ID_BREAK,
             NotificationCompat.Builder(context, CHANNEL_BREAKS)
                 .setSmallIcon(R.drawable.ic_stat_eye)
-                .setContentTitle(title)
-                .setContentText(body)
+                .setContentTitle(breakTitle(plan))
+                .setContentText(texts.getString("body"))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setAutoCancel(true)
                 .setContentIntent(open)
-                .addAction(0, action, open)
+                .addAction(0, texts.getString("action"), open)
                 .build(),
         )
     }
 
-    /** Schedules the "break over" notification at the end of the break. */
-    fun scheduleBreakEnd(context: Context, atMillis: Long, title: String, body: String, channel: String) {
+    /** Schedules the "break over" notice for a break the app shows itself. */
+    fun scheduleBreakEnd(context: Context, atMillis: Long, texts: JSONObject) {
         context.getSharedPreferences(PREFS_END, Context.MODE_PRIVATE).edit()
-            .putString("title", title)
-            .putString("body", body)
-            .putString("channel", channel)
+            .putString("texts", texts.toString())
             .apply()
         setAlarm(context, atMillis, endIntent(context))
     }
@@ -112,24 +126,32 @@ object BreakAlarms {
         alarmManager(context).cancel(endIntent(context))
     }
 
-    /** The break is over: notify with sound and vibration. */
+    /** The break the app shows is over. */
     fun fireBreakEnd(context: Context) {
         val prefs = context.getSharedPreferences(PREFS_END, Context.MODE_PRIVATE)
-        val title = prefs.getString("title", null) ?: return
-        val body = prefs.getString("body", "") ?: ""
-        val channel = prefs.getString("channel", title) ?: title
+        val texts = prefs.getString("texts", null)?.let(::JSONObject) ?: return
         prefs.edit().clear().apply()
+        notifyBreakOver(context, texts)
+    }
 
-        ensureChannel(context, CHANNEL_BREAK_END, channel, NotificationManager.IMPORTANCE_HIGH)
+    /** "Break over", with sound and vibration, also on the lock screen. */
+    fun notifyBreakOver(context: Context, texts: JSONObject) {
+        ensureChannel(
+            context,
+            CHANNEL_BREAK_END,
+            texts.getString("breakOverChannel"),
+            NotificationManager.IMPORTANCE_HIGH,
+        )
         notify(
             context,
             ID_BREAK_END,
             NotificationCompat.Builder(context, CHANNEL_BREAK_END)
                 .setSmallIcon(R.drawable.ic_stat_eye)
-                .setContentTitle(title)
-                .setContentText(body)
+                .setContentTitle(texts.getString("breakOverTitle"))
+                .setContentText(texts.getString("breakOverBody"))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setDefaults(Notification.DEFAULT_ALL)
                 .setAutoCancel(true)
                 .setContentIntent(openAppIntent(context))
@@ -141,19 +163,26 @@ object BreakAlarms {
     private fun showCountdown(context: Context) {
         val prefs = prefs(context)
         val at = prefs.getLong("at", 0L)
-        val title = prefs.getString("countdownTitle", null) ?: return
-        val body = prefs.getString("countdownBody", "") ?: ""
-        val channel = prefs.getString("countdownChannel", title) ?: title
+        val plan = prefs.getString("plan", null)?.let(::JSONObject) ?: return
         if (at <= System.currentTimeMillis()) return
+        val texts = plan.getJSONObject("texts")
+        val title = texts.getString(
+            if (plan.getString("kind") == "active") "nextActive" else "nextMicro",
+        )
 
-        ensureChannel(context, CHANNEL_COUNTDOWN, channel, NotificationManager.IMPORTANCE_LOW)
+        ensureChannel(
+            context,
+            CHANNEL_COUNTDOWN,
+            texts.getString("countdownChannel"),
+            NotificationManager.IMPORTANCE_LOW,
+        )
         notify(
             context,
             ID_COUNTDOWN,
             NotificationCompat.Builder(context, CHANNEL_COUNTDOWN)
                 .setSmallIcon(R.drawable.ic_stat_eye)
                 .setContentTitle(title)
-                .setContentText(body)
+                .setContentText(formatPattern(context, texts.getString("atTimePattern"), at))
                 .setWhen(at)
                 .setShowWhen(true)
                 .setUsesChronometer(true)
@@ -167,7 +196,16 @@ object BreakAlarms {
         )
     }
 
-    private fun notify(context: Context, id: Int, notification: Notification) {
+    /** "Active break" or "20-20-20 break". */
+    fun breakTitle(plan: JSONObject): String = plan.getJSONObject("texts").getString(
+        if (plan.getString("kind") == "active") "activeTitle" else "microTitle",
+    )
+
+    /** Replaces `%s` in [pattern] with [atMillis] as a local time. */
+    fun formatPattern(context: Context, pattern: String, atMillis: Long): String =
+        pattern.replace("%s", DateFormat.getTimeFormat(context).format(Date(atMillis)))
+
+    fun notify(context: Context, id: Int, notification: Notification) {
         val notifications = NotificationManagerCompat.from(context)
         if (!notifications.areNotificationsEnabled()) return
         try {
@@ -177,7 +215,7 @@ object BreakAlarms {
         }
     }
 
-    private fun setAlarm(context: Context, atMillis: Long, intent: PendingIntent) {
+    fun setAlarm(context: Context, atMillis: Long, intent: PendingIntent) {
         val manager = alarmManager(context)
         if (canScheduleExact(context)) {
             manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, intent)
@@ -187,8 +225,10 @@ object BreakAlarms {
         }
     }
 
+    fun cancelAlarm(context: Context, intent: PendingIntent) = alarmManager(context).cancel(intent)
+
     /** Opening the app shows the break screen when the break is due. */
-    private fun openAppIntent(context: Context): PendingIntent = PendingIntent.getActivity(
+    fun openAppIntent(context: Context): PendingIntent = PendingIntent.getActivity(
         context,
         REQUEST_OPEN,
         Intent(context, MainActivity::class.java)
@@ -210,11 +250,24 @@ object BreakAlarms {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
-    private fun ensureChannel(context: Context, id: String, name: String, importance: Int) {
+    /** Ends the overlay break even if the process was restarted meanwhile. */
+    fun sessionEndIntent(context: Context): PendingIntent = PendingIntent.getBroadcast(
+        context,
+        REQUEST_SESSION_END,
+        Intent(context, BreakAlarmReceiver::class.java).setAction(ACTION_SESSION_END),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+
+    /** New channels are public on the lock screen (the user can change it). */
+    fun ensureChannel(context: Context, id: String, name: String, importance: Int) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(NotificationManager::class.java)
         if (manager.getNotificationChannel(id) != null) return
-        manager.createNotificationChannel(NotificationChannel(id, name, importance))
+        manager.createNotificationChannel(
+            NotificationChannel(id, name, importance).apply {
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            },
+        )
     }
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
