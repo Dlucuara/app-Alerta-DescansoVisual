@@ -128,6 +128,8 @@ void main() {
     final st = await BreakRepository(old).loadSchedulerState();
     expect(st.lastActiveBreakAt, isNotNull);
     expect(st.pausedAt, isNull);
+    // Migrated timers wait for "Start".
+    expect(st.running, isFalse);
     expect(await BreakRepository(old).loadStartWithSystem(), isTrue);
   });
 
@@ -142,6 +144,21 @@ void main() {
               accent TEXT NOT NULL
             )''');
           raw.execute("INSERT INTO appearance VALUES (1, 1, 'red')");
+          raw.execute('''
+            CREATE TABLE scheduler_state (
+              id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
+              last_active_break_at INTEGER NULL,
+              last_micro_break_at INTEGER NULL,
+              snooze_kind TEXT NULL,
+              snooze_until INTEGER NULL,
+              consecutive_snoozes INTEGER NOT NULL,
+              paused_at INTEGER NULL,
+              paused_until INTEGER NULL,
+              paused_indefinitely INTEGER NOT NULL
+            )''');
+          raw.execute('''
+            INSERT INTO scheduler_state VALUES
+              (1, 1796634000, NULL, NULL, NULL, 0, NULL, NULL, 0)''');
           raw.execute('PRAGMA user_version = 5');
         },
       ),
@@ -152,6 +169,9 @@ void main() {
       await BreakRepository(old).loadAppearance(),
       const Appearance(darkMode: true, accent: AccentColor.red),
     );
+    final st = await BreakRepository(old).loadSchedulerState();
+    expect(st.lastActiveBreakAt, isNotNull);
+    expect(st.running, isFalse);
   });
 
   test('start with system defaults to true and round trips', () async {
@@ -189,8 +209,11 @@ void main() {
   });
 
   group('scheduler state', () {
-    test('empty on first launch', () async {
-      expect(await repo.loadSchedulerState(), const SchedulerState());
+    test('stopped on first launch', () async {
+      expect(
+        await repo.loadSchedulerState(),
+        const SchedulerState(running: false),
+      );
     });
 
     test('round trip, including snooze and pause, then clearing', () async {
@@ -202,6 +225,7 @@ void main() {
         pausedAt: DateTime(2026, 12, 7, 7),
         pausedUntil: DateTime(2026, 12, 7, 8),
         pausedIndefinitely: true,
+        running: false,
       );
       await repo.saveSchedulerState(state);
       expect(await repo.loadSchedulerState(), state);

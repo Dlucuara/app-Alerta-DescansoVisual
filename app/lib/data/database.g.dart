@@ -957,6 +957,21 @@ class $SchedulerStateTableTable extends SchedulerStateTable
       'CHECK ("paused_indefinitely" IN (0, 1))',
     ),
   );
+  static const VerificationMeta _runningMeta = const VerificationMeta(
+    'running',
+  );
+  @override
+  late final GeneratedColumn<bool> running = GeneratedColumn<bool>(
+    'running',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("running" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -968,6 +983,7 @@ class $SchedulerStateTableTable extends SchedulerStateTable
     pausedAt,
     pausedUntil,
     pausedIndefinitely,
+    running,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1048,6 +1064,12 @@ class $SchedulerStateTableTable extends SchedulerStateTable
     } else if (isInserting) {
       context.missing(_pausedIndefinitelyMeta);
     }
+    if (data.containsKey('running')) {
+      context.handle(
+        _runningMeta,
+        running.isAcceptableOrUnknown(data['running']!, _runningMeta),
+      );
+    }
     return context;
   }
 
@@ -1095,6 +1117,10 @@ class $SchedulerStateTableTable extends SchedulerStateTable
         DriftSqlType.bool,
         data['${effectivePrefix}paused_indefinitely'],
       )!,
+      running: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}running'],
+      )!,
     );
   }
 
@@ -1122,6 +1148,10 @@ class SchedulerStateRow extends DataClass
   final DateTime? pausedAt;
   final DateTime? pausedUntil;
   final bool pausedIndefinitely;
+
+  /// Added in schema 7. Existing timers start stopped: the user presses
+  /// "Start" once.
+  final bool running;
   const SchedulerStateRow({
     required this.id,
     this.lastActiveBreakAt,
@@ -1132,6 +1162,7 @@ class SchedulerStateRow extends DataClass
     this.pausedAt,
     this.pausedUntil,
     required this.pausedIndefinitely,
+    required this.running,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1159,6 +1190,7 @@ class SchedulerStateRow extends DataClass
       map['paused_until'] = Variable<DateTime>(pausedUntil);
     }
     map['paused_indefinitely'] = Variable<bool>(pausedIndefinitely);
+    map['running'] = Variable<bool>(running);
     return map;
   }
 
@@ -1185,6 +1217,7 @@ class SchedulerStateRow extends DataClass
           ? const Value.absent()
           : Value(pausedUntil),
       pausedIndefinitely: Value(pausedIndefinitely),
+      running: Value(running),
     );
   }
 
@@ -1209,6 +1242,7 @@ class SchedulerStateRow extends DataClass
       pausedAt: serializer.fromJson<DateTime?>(json['pausedAt']),
       pausedUntil: serializer.fromJson<DateTime?>(json['pausedUntil']),
       pausedIndefinitely: serializer.fromJson<bool>(json['pausedIndefinitely']),
+      running: serializer.fromJson<bool>(json['running']),
     );
   }
   @override
@@ -1226,6 +1260,7 @@ class SchedulerStateRow extends DataClass
       'pausedAt': serializer.toJson<DateTime?>(pausedAt),
       'pausedUntil': serializer.toJson<DateTime?>(pausedUntil),
       'pausedIndefinitely': serializer.toJson<bool>(pausedIndefinitely),
+      'running': serializer.toJson<bool>(running),
     };
   }
 
@@ -1239,6 +1274,7 @@ class SchedulerStateRow extends DataClass
     Value<DateTime?> pausedAt = const Value.absent(),
     Value<DateTime?> pausedUntil = const Value.absent(),
     bool? pausedIndefinitely,
+    bool? running,
   }) => SchedulerStateRow(
     id: id ?? this.id,
     lastActiveBreakAt: lastActiveBreakAt.present
@@ -1253,6 +1289,7 @@ class SchedulerStateRow extends DataClass
     pausedAt: pausedAt.present ? pausedAt.value : this.pausedAt,
     pausedUntil: pausedUntil.present ? pausedUntil.value : this.pausedUntil,
     pausedIndefinitely: pausedIndefinitely ?? this.pausedIndefinitely,
+    running: running ?? this.running,
   );
   SchedulerStateRow copyWithCompanion(SchedulerStateTableCompanion data) {
     return SchedulerStateRow(
@@ -1279,6 +1316,7 @@ class SchedulerStateRow extends DataClass
       pausedIndefinitely: data.pausedIndefinitely.present
           ? data.pausedIndefinitely.value
           : this.pausedIndefinitely,
+      running: data.running.present ? data.running.value : this.running,
     );
   }
 
@@ -1293,7 +1331,8 @@ class SchedulerStateRow extends DataClass
           ..write('consecutiveSnoozes: $consecutiveSnoozes, ')
           ..write('pausedAt: $pausedAt, ')
           ..write('pausedUntil: $pausedUntil, ')
-          ..write('pausedIndefinitely: $pausedIndefinitely')
+          ..write('pausedIndefinitely: $pausedIndefinitely, ')
+          ..write('running: $running')
           ..write(')'))
         .toString();
   }
@@ -1309,6 +1348,7 @@ class SchedulerStateRow extends DataClass
     pausedAt,
     pausedUntil,
     pausedIndefinitely,
+    running,
   );
   @override
   bool operator ==(Object other) =>
@@ -1322,7 +1362,8 @@ class SchedulerStateRow extends DataClass
           other.consecutiveSnoozes == this.consecutiveSnoozes &&
           other.pausedAt == this.pausedAt &&
           other.pausedUntil == this.pausedUntil &&
-          other.pausedIndefinitely == this.pausedIndefinitely);
+          other.pausedIndefinitely == this.pausedIndefinitely &&
+          other.running == this.running);
 }
 
 class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
@@ -1335,6 +1376,7 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
   final Value<DateTime?> pausedAt;
   final Value<DateTime?> pausedUntil;
   final Value<bool> pausedIndefinitely;
+  final Value<bool> running;
   const SchedulerStateTableCompanion({
     this.id = const Value.absent(),
     this.lastActiveBreakAt = const Value.absent(),
@@ -1345,6 +1387,7 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
     this.pausedAt = const Value.absent(),
     this.pausedUntil = const Value.absent(),
     this.pausedIndefinitely = const Value.absent(),
+    this.running = const Value.absent(),
   });
   SchedulerStateTableCompanion.insert({
     this.id = const Value.absent(),
@@ -1356,6 +1399,7 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
     this.pausedAt = const Value.absent(),
     this.pausedUntil = const Value.absent(),
     required bool pausedIndefinitely,
+    this.running = const Value.absent(),
   }) : consecutiveSnoozes = Value(consecutiveSnoozes),
        pausedIndefinitely = Value(pausedIndefinitely);
   static Insertable<SchedulerStateRow> custom({
@@ -1368,6 +1412,7 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
     Expression<DateTime>? pausedAt,
     Expression<DateTime>? pausedUntil,
     Expression<bool>? pausedIndefinitely,
+    Expression<bool>? running,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1379,6 +1424,7 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
       if (pausedAt != null) 'paused_at': pausedAt,
       if (pausedUntil != null) 'paused_until': pausedUntil,
       if (pausedIndefinitely != null) 'paused_indefinitely': pausedIndefinitely,
+      if (running != null) 'running': running,
     });
   }
 
@@ -1392,6 +1438,7 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
     Value<DateTime?>? pausedAt,
     Value<DateTime?>? pausedUntil,
     Value<bool>? pausedIndefinitely,
+    Value<bool>? running,
   }) {
     return SchedulerStateTableCompanion(
       id: id ?? this.id,
@@ -1403,6 +1450,7 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
       pausedAt: pausedAt ?? this.pausedAt,
       pausedUntil: pausedUntil ?? this.pausedUntil,
       pausedIndefinitely: pausedIndefinitely ?? this.pausedIndefinitely,
+      running: running ?? this.running,
     );
   }
 
@@ -1438,6 +1486,9 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
     if (pausedIndefinitely.present) {
       map['paused_indefinitely'] = Variable<bool>(pausedIndefinitely.value);
     }
+    if (running.present) {
+      map['running'] = Variable<bool>(running.value);
+    }
     return map;
   }
 
@@ -1452,7 +1503,8 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
           ..write('consecutiveSnoozes: $consecutiveSnoozes, ')
           ..write('pausedAt: $pausedAt, ')
           ..write('pausedUntil: $pausedUntil, ')
-          ..write('pausedIndefinitely: $pausedIndefinitely')
+          ..write('pausedIndefinitely: $pausedIndefinitely, ')
+          ..write('running: $running')
           ..write(')'))
         .toString();
   }
@@ -2703,6 +2755,7 @@ typedef $$SchedulerStateTableTableCreateCompanionBuilder =
       Value<DateTime?> pausedAt,
       Value<DateTime?> pausedUntil,
       required bool pausedIndefinitely,
+      Value<bool> running,
     });
 typedef $$SchedulerStateTableTableUpdateCompanionBuilder =
     SchedulerStateTableCompanion Function({
@@ -2715,6 +2768,7 @@ typedef $$SchedulerStateTableTableUpdateCompanionBuilder =
       Value<DateTime?> pausedAt,
       Value<DateTime?> pausedUntil,
       Value<bool> pausedIndefinitely,
+      Value<bool> running,
     });
 
 class $$SchedulerStateTableTableFilterComposer
@@ -2769,6 +2823,11 @@ class $$SchedulerStateTableTableFilterComposer
 
   ColumnFilters<bool> get pausedIndefinitely => $composableBuilder(
     column: $table.pausedIndefinitely,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get running => $composableBuilder(
+    column: $table.running,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -2826,6 +2885,11 @@ class $$SchedulerStateTableTableOrderingComposer
     column: $table.pausedIndefinitely,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get running => $composableBuilder(
+    column: $table.running,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SchedulerStateTableTableAnnotationComposer
@@ -2878,6 +2942,9 @@ class $$SchedulerStateTableTableAnnotationComposer
     column: $table.pausedIndefinitely,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get running =>
+      $composableBuilder(column: $table.running, builder: (column) => column);
 }
 
 class $$SchedulerStateTableTableTableManager
@@ -2932,6 +2999,7 @@ class $$SchedulerStateTableTableTableManager
                 Value<DateTime?> pausedAt = const Value.absent(),
                 Value<DateTime?> pausedUntil = const Value.absent(),
                 Value<bool> pausedIndefinitely = const Value.absent(),
+                Value<bool> running = const Value.absent(),
               }) => SchedulerStateTableCompanion(
                 id: id,
                 lastActiveBreakAt: lastActiveBreakAt,
@@ -2942,6 +3010,7 @@ class $$SchedulerStateTableTableTableManager
                 pausedAt: pausedAt,
                 pausedUntil: pausedUntil,
                 pausedIndefinitely: pausedIndefinitely,
+                running: running,
               ),
           createCompanionCallback:
               ({
@@ -2954,6 +3023,7 @@ class $$SchedulerStateTableTableTableManager
                 Value<DateTime?> pausedAt = const Value.absent(),
                 Value<DateTime?> pausedUntil = const Value.absent(),
                 required bool pausedIndefinitely,
+                Value<bool> running = const Value.absent(),
               }) => SchedulerStateTableCompanion.insert(
                 id: id,
                 lastActiveBreakAt: lastActiveBreakAt,
@@ -2964,6 +3034,7 @@ class $$SchedulerStateTableTableTableManager
                 pausedAt: pausedAt,
                 pausedUntil: pausedUntil,
                 pausedIndefinitely: pausedIndefinitely,
+                running: running,
               ),
           withReferenceMapper: (p0) => p0
               .map(

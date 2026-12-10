@@ -1,4 +1,5 @@
 import 'package:descansovisual/core/core.dart';
+import 'package:descansovisual/platform/desktop_shell.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
@@ -24,7 +25,7 @@ void main() {
 
     await advance(tester, clock, const Duration(seconds: 1));
     expect(shell.tooltip, 'Off Screen · próxima pausa activa en 60 min');
-    expect(shell.paused, isFalse);
+    expect(shell.status, TimerStatus.running);
     await unmount(tester);
   });
 
@@ -44,33 +45,61 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('tray actions pause, resume, open and start a break', (
-    tester,
-  ) async {
+  testWidgets('a break that runs to the end says it is over', (tester) async {
+    repo.schedulerState = SchedulerState(
+      lastActiveBreakAt: DateTime(2026, 12, 7, 8),
+    );
+    clock.now = DateTime(2026, 12, 7, 8, 59, 58);
     await pumpApp(tester, repo: repo, clock: clock, shell: shell);
-    await tester.pump();
 
-    shell.actions!.pause(null);
-    await advance(tester, clock, const Duration(seconds: 1));
-    expect(repo.schedulerState.pausedIndefinitely, isTrue);
-    expect(shell.paused, isTrue);
-    expect(shell.tooltip, 'Off Screen · Avisos pausados');
-
-    shell.actions!.resume();
-    await advance(tester, clock, const Duration(seconds: 1));
-    expect(shell.paused, isFalse);
-
-    shell.actions!.openWindow();
-    expect(shell.calls, contains('showWindow'));
-
-    shell.actions!.startBreakNow();
+    await advance(tester, clock, const Duration(seconds: 3));
+    await advance(tester, clock, const Duration(minutes: 5));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
-    expect(find.text('Saltar'), findsOneWidget);
-    await tester.tap(find.text('Saltar'));
-    await tester.pumpAndSettle(const Duration(milliseconds: 100));
-    expect(repo.events.single.outcome, BreakOutcome.skipped);
+    expect(
+      shell.calls,
+      containsAllInOrder(['breakEnded', 'breakOver:Descanso terminado']),
+    );
     await unmount(tester);
   });
+
+  testWidgets(
+    'tray actions pause, resume, stop, start, open and start a break',
+    (tester) async {
+      await pumpApp(tester, repo: repo, clock: clock, shell: shell);
+      await tester.pump();
+
+      shell.actions!.pause(const Duration(minutes: 30));
+      await advance(tester, clock, const Duration(seconds: 1));
+      expect(shell.status, TimerStatus.paused);
+      expect(shell.tooltip, 'Off Screen · Pausado hasta las 9:00');
+
+      shell.actions!.resume();
+      await advance(tester, clock, const Duration(seconds: 1));
+      expect(shell.status, TimerStatus.running);
+
+      shell.actions!.stop();
+      await advance(tester, clock, const Duration(seconds: 1));
+      expect(repo.schedulerState.running, isFalse);
+      expect(shell.status, TimerStatus.stopped);
+      expect(shell.tooltip, 'Off Screen · Contador detenido');
+
+      shell.actions!.start();
+      await advance(tester, clock, const Duration(seconds: 1));
+      expect(shell.status, TimerStatus.running);
+      expect(shell.tooltip, 'Off Screen · próxima pausa activa en 60 min');
+
+      shell.actions!.openWindow();
+      expect(shell.calls, contains('showWindow'));
+
+      shell.actions!.startBreakNow();
+      await tester.pumpAndSettle(const Duration(milliseconds: 100));
+      expect(find.text('Saltar'), findsOneWidget);
+      await tester.tap(find.text('Saltar'));
+      await tester.pumpAndSettle(const Duration(milliseconds: 100));
+      expect(repo.events.single.outcome, BreakOutcome.skipped);
+      await unmount(tester);
+    },
+  );
 
   testWidgets('the Home "start now" button goes through the shell, silently', (
     tester,

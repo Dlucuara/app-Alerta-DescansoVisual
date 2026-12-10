@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/core.dart';
 import '../l10n/app_localizations.dart';
 import '../data/providers.dart';
+import '../platform/break_alarms.dart';
 import '../platform/providers.dart';
 import 'break_controller.dart';
 import 'providers.dart';
@@ -54,6 +55,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final hours = s.activeHours;
     final look = ref.watch(appearanceProvider).value ?? const Appearance();
     final shell = ref.watch(desktopShellProvider);
+    final alarms = ref.watch(breakAlarmsProvider);
     void saveLook(Appearance a) =>
         ref.read(breakRepositoryProvider).saveAppearance(a);
 
@@ -134,6 +136,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           trailing: Text(hours.end.toString()),
           onTap: () => _pickTime(s, start: false),
         ),
+        if (alarms.isSupported) ...[
+          const Divider(),
+          _ExactAlarmsTile(alarms: alarms),
+        ],
         if (shell.supportsStartWithSystem) ...[
           const Divider(),
           SwitchListTile(
@@ -331,6 +337,29 @@ class _ColorSwatch extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Whether break alarms fire on time (Android). When they may arrive late,
+/// tapping opens the system screen to allow "Alarms & reminders".
+class _ExactAlarmsTile extends ConsumerWidget {
+  const _ExactAlarmsTile({required this.alarms});
+
+  final BreakAlarms alarms;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final exact = ref.watch(exactAlarmsProvider).value ?? true;
+    return ListTile(
+      leading: Icon(exact ? Icons.alarm_on : Icons.alarm_off),
+      title: Text(l10n.settingsExactAlarms),
+      subtitle: Text(
+        exact ? l10n.settingsExactAlarmsOn : l10n.settingsExactAlarmsOff,
+      ),
+      trailing: exact ? null : const Icon(Icons.open_in_new),
+      onTap: exact ? null : alarms.openExactAlarmSettings,
     );
   }
 }

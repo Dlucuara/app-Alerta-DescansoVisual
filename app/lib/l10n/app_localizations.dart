@@ -155,12 +155,6 @@ abstract class AppLocalizations {
   /// **'No breaks scheduled'**
   String get noBreaksScheduled;
 
-  /// No description provided for @pausedIndefinitely.
-  ///
-  /// In en, this message translates to:
-  /// **'Reminders paused'**
-  String get pausedIndefinitely;
-
   /// No description provided for @pausedUntil.
   ///
   /// In en, this message translates to:
@@ -190,12 +184,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'1 hour'**
   String get pause1h;
-
-  /// No description provided for @pauseUntilResumed.
-  ///
-  /// In en, this message translates to:
-  /// **'Until I resume'**
-  String get pauseUntilResumed;
 
   /// No description provided for @resume.
   ///
@@ -389,12 +377,6 @@ abstract class AppLocalizations {
   /// **'Pause 1 hour'**
   String get trayPause1h;
 
-  /// No description provided for @trayPauseUntilResumed.
-  ///
-  /// In en, this message translates to:
-  /// **'Pause until I resume'**
-  String get trayPauseUntilResumed;
-
   /// No description provided for @trayQuit.
   ///
   /// In en, this message translates to:
@@ -526,6 +508,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Minimal'**
   String get timerStyleMinimal;
+
+  /// No description provided for @alarmChannelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Breaks'**
+  String get alarmChannelName;
+
+  /// No description provided for @settingsExactAlarms.
+  ///
+  /// In en, this message translates to:
+  /// **'On-time reminders'**
+  String get settingsExactAlarms;
+
+  /// No description provided for @settingsExactAlarmsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Breaks arrive at their time, even with the app closed'**
+  String get settingsExactAlarmsOn;
+
+  /// No description provided for @settingsExactAlarmsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Breaks may arrive late while the phone saves battery. Tap to allow \"Alarms & reminders\".'**
+  String get settingsExactAlarmsOff;
+
+  /// No description provided for @start.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get start;
+
+  /// No description provided for @stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stop;
+
+  /// No description provided for @timerStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer stopped'**
+  String get timerStopped;
+
+  /// No description provided for @timerStoppedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Press Start to begin counting to your next break.'**
+  String get timerStoppedHint;
+
+  /// No description provided for @breakOverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Break over'**
+  String get breakOverTitle;
+
+  /// No description provided for @breakOverBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Well done. You can get back to the screen.'**
+  String get breakOverBody;
+
+  /// No description provided for @breakOverChannelName.
+  ///
+  /// In en, this message translates to:
+  /// **'End of break'**
+  String get breakOverChannelName;
+
+  /// No description provided for @countdownChannelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Countdown'**
+  String get countdownChannelName;
 }
 
 class _AppLocalizationsDelegate

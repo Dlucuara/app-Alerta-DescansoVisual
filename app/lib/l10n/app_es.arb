@@ -1,32 +1,26 @@
 {
   "@@locale": "es",
   "appTitle": "Off Screen",
-
   "navHome": "Inicio",
   "navHistory": "Historial",
   "navSettings": "Ajustes",
-
   "nextActiveBreak": "Próxima pausa activa",
   "nextMicroBreak": "Próximo descanso 20-20-20",
   "atTime": "a las {time}",
   "tomorrowAtTime": "mañana a las {time}",
   "onDateAtTime": "el {date} a las {time}",
   "noBreaksScheduled": "No hay descansos programados",
-  "pausedIndefinitely": "Avisos pausados",
   "pausedUntil": "Pausado hasta las {time}",
   "startNow": "Empezar descanso ahora",
   "pause": "Pausar",
   "pause30min": "30 minutos",
   "pause1h": "1 hora",
-  "pauseUntilResumed": "Hasta reactivar",
   "resume": "Reanudar",
   "todaySummary": "Hoy",
-
   "breakActiveTitle": "Pausa activa",
   "breakMicroTitle": "Descanso 20-20-20",
   "snooze": "Posponer {minutes} min",
   "skip": "Saltar",
-
   "tipLookFar": "Mira algo que esté a unos 6 metros.",
   "tipBlink": "Parpadea despacio diez veces.",
   "tipCloseEyes": "Cierra los ojos y relaja la cara.",
@@ -34,7 +28,6 @@
   "tipWalk": "Camina un poco.",
   "tipNeck": "Gira los hombros y mueve el cuello con suavidad.",
   "tipWater": "Toma un poco de agua.",
-
   "historyEmpty": "No hay descansos registrados este día.",
   "previousDay": "Día anterior",
   "nextDay": "Día siguiente",
@@ -42,7 +35,6 @@
   "outcomeSnoozed": "Pospuesto",
   "outcomeSkipped": "Saltado",
   "outcomeInterrupted": "Interrumpido",
-
   "settingsActiveBreak": "Pausa activa",
   "settingsEvery": "Cada {minutes} min",
   "settingsFor": "Durante {minutes} min",
@@ -55,7 +47,6 @@
   "trayOpen": "Abrir",
   "trayPause30min": "Pausar 30 minutos",
   "trayPause1h": "Pausar 1 hora",
-  "trayPauseUntilResumed": "Pausar hasta reactivar",
   "trayQuit": "Salir",
   "trayNextActiveIn": "próxima pausa activa en {minutes} min",
   "trayNextMicroIn": "próximo descanso 20-20-20 en {minutes} min",
@@ -77,5 +68,17 @@
   "timerStyleClassic": "Clásico",
   "timerStyleRetro": "Retro",
   "timerStyleAnalog": "Analógico",
-  "timerStyleMinimal": "Minimalista"
+  "timerStyleMinimal": "Minimalista",
+  "alarmChannelName": "Descansos",
+  "settingsExactAlarms": "Avisos puntuales",
+  "settingsExactAlarmsOn": "Los descansos llegan a su hora, aunque la app esté cerrada",
+  "settingsExactAlarmsOff": "Los descansos pueden llegar tarde mientras el celular ahorra batería. Toca para permitir \"Alarmas y recordatorios\".",
+  "start": "Iniciar",
+  "stop": "Detener",
+  "timerStopped": "Contador detenido",
+  "timerStoppedHint": "Pulsa Iniciar para empezar a contar hasta el próximo descanso.",
+  "breakOverTitle": "Descanso terminado",
+  "breakOverBody": "Bien hecho. Ya puedes volver a la pantalla.",
+  "breakOverChannelName": "Fin del descanso",
+  "countdownChannelName": "Cuenta atrás"
 }

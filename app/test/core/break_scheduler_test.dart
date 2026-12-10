@@ -16,6 +16,57 @@ void main() {
   );
   const empty = SchedulerState();
 
+  group('start and stop', () {
+    final s = BreakScheduler(
+      withMicro.copyWith(activeHours: ActiveHours.defaults),
+    );
+    const stopped = SchedulerState(running: false);
+
+    test('a stopped timer has no next break and catch-up leaves it alone', () {
+      expect(s.nextBreak(stopped, t(10)), isNull);
+      expect(s.catchUp(stopped, t(10)), stopped);
+      expect(s.stop(), stopped);
+    });
+
+    test('start counts a full interval from now, for every kind', () {
+      final started = s.start(t(10, 7));
+      expect(started.running, isTrue);
+      expect(
+        s.nextBreak(started, t(10, 7)),
+        ScheduledBreak(
+          kind: BreakKind.micro,
+          at: t(10, 27),
+          duration: min ~/ 3,
+        ),
+      );
+      final afterMicro = s.recordOutcome(
+        started,
+        BreakKind.micro,
+        BreakOutcome.completed,
+        t(10, 27),
+      );
+      expect(afterMicro.running, isTrue);
+    });
+
+    test('stop clears a pause and a snooze; start begins from zero', () {
+      var st = s.start(t(9));
+      st = s.recordOutcome(st, BreakKind.micro, BreakOutcome.snoozed, t(9, 20));
+      st = s.pause(st, t(9, 21), duration: const Duration(minutes: 30));
+      expect(st.running, isTrue);
+      st = s.stop();
+      expect(st.snooze, isNull);
+      expect(s.isPaused(st, t(9, 22)), isFalse);
+      expect(s.start(t(11)).lastActiveBreakAt, t(11));
+    });
+
+    test('pause, resume and restart keep the timer running', () {
+      final st = s.start(t(9));
+      expect(s.pause(st, t(9, 5)).running, isTrue);
+      expect(s.resume(s.pause(st, t(9, 5)), t(9, 6)).running, isTrue);
+      expect(s.restartCount(st, BreakKind.micro, t(9, 7)).running, isTrue);
+    });
+  });
+
   group('active break (RF-01, RF-07)', () {
     const s = BreakScheduler(defaults);
 

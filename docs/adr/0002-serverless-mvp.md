@@ -1,6 +1,6 @@
 # ADR 0002: Serverless MVP, sync in a later phase
 
-- Status: Accepted
+- Status: Accepted; the sync part is superseded by [ADR 0007](0007-shared-countdown-with-supabase.md) (Supabase, shared countdown)
 - Date: 2026-12-07
 
 ## Context

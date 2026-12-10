@@ -19,7 +19,7 @@ flowchart TB
     T[Bandeja con temporizador Windows]
     D[(Base de datos local)]
   end
-  S[[Fase de sincronización: API NestJS + TypeORM]]
+  S[[Sincronización: Supabase, contador compartido]]
   UI --> CORE --> PLAT
   PLAT -.-> S
 ```
@@ -43,11 +43,12 @@ flowchart TB
 - Un descanso que se atrasó dentro del horario activo de hoy (por ejemplo, si la app estuvo cerrada un rato) se lanza de inmediato; uno que caería después del horario activo pasa al día siguiente.
 - Una pausa activa también reinicia el conteo del 20-20-20. El micro descanso no se muestra si falta menos de 5 min para una pausa activa.
 - Posponer: 5 min, máximo 2 veces seguidas. Si al posponer se sale del horario activo, el aviso espera al día siguiente.
+- Iniciar y detener: un contador detenido no tiene próximo descanso. "Iniciar" cuenta un intervalo completo desde ese momento; "Detener" borra cualquier pausa o posposición. El estado se guarda, así que el contador sigue en marcha al cerrar y abrir la app hasta "Detener".
 - Pausar: la cuenta regresiva se congela. Cuando termina una pausa con tiempo o se reanuda, sigue donde iba (los próximos descansos se corren lo que duró la pausa).
 
 ## Cómo se disparan los avisos
 
-- **Android:** el planificador calcula los próximos avisos del día y los entrega al sistema con `flutter_local_notifications` (`zonedSchedule`), así suenan aunque la app esté cerrada. Requiere permiso de alarmas exactas en Android 13+.
+- **Android:** Dart le pasa a Kotlin el próximo descanso y Kotlin programa una alarma nativa de `AlarmManager`, así salta aunque la app esté cerrada y sobrevive a un reinicio. Alarmas exactas si el usuario concede "Alarmas y recordatorios"; si no, una alarma normal que puede llegar tarde, y Ajustes lo avisa. Con la app abierta, su propio temporizador muestra el descanso y la alarma se cancela. Detalles en el [ADR 0008](../adr/0008-android-native-break-alarms.md).
 - **Windows:** la app lleva el temporizador en proceso, porque Windows no soporta notificaciones repetitivas del sistema. Un ícono en la bandeja muestra el tiempo restante y un menú (abrir, empezar descanso, pausar/reanudar, salir). Al llegar un descanso muestra una notificación de Windows y trae al frente la pantalla de descanso. La X oculta la ventana en la bandeja; "Salir" en el menú de la bandeja cierra la app. Arranca con Windows oculta en la bandeja (configurable) y solo corre una instancia. Detalles en el [ADR 0006](../adr/0006-windows-desktop-integration.md).
 
 ## Bloqueo de apps durante el descanso (Android)
@@ -61,6 +62,6 @@ Decisión en [ADR 0003](../adr/0003-android-break-lock.md).
 
 **Límites:** el usuario puede revocar el permiso en Ajustes, bajar el panel de notificaciones o apagar la pantalla; algunas marcas cierran servicios en segundo plano. Es un compromiso personal, no un bloqueo inviolable. En v0.2 se evaluará un `AccessibilityService` que reabra la capa si se cambia de app, sabiendo que Google Play exige divulgación y declaración para ese uso.
 
-## Sincronización (fase posterior)
+## Sincronización (siguiente fase)
 
-API propia en `server/` con NestJS + TypeORM y PostgreSQL. Guarda perfil y historial; más adelante coordina qué dispositivo avisa (push con Firebase Cloud Messaging).
+Decisión en el [ADR 0007](../adr/0007-shared-countdown-with-supabase.md). El PC y el celular comparten un solo contador mediante Supabase. Como el próximo descanso se calcula a partir del estado del planificador y de los ajustes, basta con compartir eso para que todos los dispositivos calculen la misma hora. El descanso salta en todos a la vez; terminarlo, posponerlo o saltarlo en uno lo termina en los demás. Cada dispositivo sigue funcionando sin conexión.

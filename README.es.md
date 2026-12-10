@@ -37,7 +37,7 @@ En celulares y tablets Android, la app puede **bloquear las demás apps mientras
 
 ```
 app/       App Flutter (Windows + Android)
-server/    API de sincronización, NestJS + TypeORM (fase posterior)
+supabase/  Backend de sincronización: esquema y políticas (siguiente fase, ADR 0007)
 docs/      Documentación bilingüe y ADRs
 ```
 

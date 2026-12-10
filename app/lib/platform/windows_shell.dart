@@ -21,12 +21,13 @@ class WindowsShell implements DesktopShell {
   static const _appUserModelId = 'Dlucuara.DescansoVisual';
   static const _notificationGuid = '0f9c4f5e-6b0a-4f63-9a43-5f8f3c1d2e71';
   static const _breakNotificationId = 1;
+  static const _breakOverNotificationId = 2;
 
   final _notifications = FlutterLocalNotificationsPlugin();
   tray.TrayIcon? _trayIcon;
   DesktopActions? _actions;
   DesktopTexts? _texts;
-  bool? _menuPaused;
+  TimerStatus? _menuStatus;
   String? _tooltip;
 
   /// Native menus and items must outlive the Dart objects' scope: if they
@@ -87,19 +88,19 @@ class WindowsShell implements DesktopShell {
     });
     icon.setVisible(true);
     _trayIcon = icon;
-    _buildMenu(paused: false);
+    _buildMenu(TimerStatus.stopped);
 
     // The close button hides the window to the tray: the native runner
     // handles WM_CLOSE (windows/runner/flutter_window.cpp). Only "Quit" in
     // the tray menu ends the app.
   }
 
-  void _buildMenu({required bool paused}) {
+  void _buildMenu(TimerStatus status) {
     final icon = _trayIcon;
     final texts = _texts;
     final actions = _actions;
     if (icon == null || texts == null || actions == null) return;
-    _menuPaused = paused;
+    _menuStatus = status;
 
     final menu = tray.Menu.create();
     if (menu == null) return;
@@ -120,14 +121,18 @@ class WindowsShell implements DesktopShell {
     }
 
     add(texts.open, actions.openWindow);
-    add(texts.startBreak, actions.startBreakNow);
     menu.addSeparator();
-    if (paused) {
-      add(texts.resume, actions.resume);
-    } else {
-      add(texts.pause30min, () => actions.pause(const Duration(minutes: 30)));
-      add(texts.pause1h, () => actions.pause(const Duration(hours: 1)));
-      add(texts.pauseUntilResumed, () => actions.pause(null));
+    switch (status) {
+      case TimerStatus.stopped:
+        add(texts.start, actions.start);
+      case TimerStatus.running:
+        add(texts.startBreak, actions.startBreakNow);
+        add(texts.pause30min, () => actions.pause(const Duration(minutes: 30)));
+        add(texts.pause1h, () => actions.pause(const Duration(hours: 1)));
+        add(texts.stop, actions.stop);
+      case TimerStatus.paused:
+        add(texts.resume, actions.resume);
+        add(texts.stop, actions.stop);
     }
     menu.addSeparator();
     add(texts.quit, _quit);
@@ -136,13 +141,24 @@ class WindowsShell implements DesktopShell {
   }
 
   @override
-  void updateStatus({required String tooltip, required bool paused}) {
+  void updateStatus({required String tooltip, required TimerStatus status}) {
     if (tooltip != _tooltip) {
       _tooltip = tooltip;
       _trayIcon?.setTooltip(tooltip);
     }
-    if (paused != _menuPaused) _buildMenu(paused: paused);
+    if (status != _menuStatus) _buildMenu(status);
   }
+
+  @override
+  Future<void> notifyBreakOver({required String title, required String body}) =>
+      _notifications.show(
+        id: _breakOverNotificationId,
+        title: title,
+        body: body,
+        notificationDetails: const NotificationDetails(
+          windows: WindowsNotificationDetails(),
+        ),
+      );
 
   @override
   void showWindow() {

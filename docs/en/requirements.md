@@ -8,10 +8,10 @@ Platforms: Windows 10/11 and Android (phone and tablet). No account or internet 
 | --- | --- | --- |
 | FR-01 | Configurable active break | Default every 60 min for 5 min; interval 30–120 min, duration 1–15 min |
 | FR-02 | Optional 20-20-20 micro break | Off by default; when on, every 20 min for 20 s |
-| FR-03 | System notification | Fires with the app closed (Android) or from the tray (Windows); "Start break" action |
+| FR-03 | System notification | Fires with the app closed (Android) or from the tray (Windows); "Start break" action. On Android, while the app is in the background, an ongoing notification counts down to the next break. When a break runs to its end, a "Break over" notification with sound (and vibration on Android) |
 | FR-04 | Break screen | Countdown plus one tip (look far away, blink, stretch) |
 | FR-05 | Snooze and skip | Snooze 5 min, at most twice in a row; skips are logged |
-| FR-06 | Pause reminders | Pause for 30 min, 1 h, or until resumed |
+| FR-06 | Start, pause and stop | The timer starts stopped: "Start" begins counting to the next break, and it keeps running (also across app restarts) until "Stop". "Pause" for 30 min or 1 h freezes the countdown; "Resume" continues where it was. "Stop" ends the count; "Start" begins again from zero |
 | FR-07 | Active hours | Optional "Limit to a schedule" switch, off by default (reminders at any time). When on, only remind within the schedule (default 08:00–22:00) |
 | FR-08 | Windows tray | Icon with time left, menu, start with the system |
 | FR-09 | Local history | Breaks taken, snoozed and skipped per day |

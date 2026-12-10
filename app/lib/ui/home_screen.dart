@@ -29,19 +29,26 @@ class HomeScreen extends ConsumerWidget {
     final st = session.schedulerState;
     final pausedUntil = st.pausedUntil;
     final isPaused =
-        st.pausedIndefinitely ||
-        (pausedUntil != null && pausedUntil.isAfter(now));
+        st.running &&
+        (st.pausedIndefinitely ||
+            (pausedUntil != null && pausedUntil.isAfter(now)));
     final next = session.nextBreak;
 
     final List<Widget> status;
-    if (st.pausedIndefinitely) {
+    if (!st.running) {
       status = [
-        Text(l10n.pausedIndefinitely, style: theme.textTheme.titleLarge),
+        Text(l10n.timerStopped, style: theme.textTheme.titleLarge),
+        const SizedBox(height: 8),
+        Text(
+          l10n.timerStoppedHint,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodyLarge,
+        ),
       ];
-    } else if (isPaused) {
+    } else if (isPaused && pausedUntil != null) {
       status = [
         Text(
-          l10n.pausedUntil(formatTime(context, pausedUntil!)),
+          l10n.pausedUntil(formatTime(context, pausedUntil)),
           style: theme.textTheme.titleLarge,
         ),
       ];
@@ -69,6 +76,59 @@ class HomeScreen extends ConsumerWidget {
       ];
     }
 
+    final stopButton = OutlinedButton.icon(
+      icon: const Icon(Icons.stop),
+      label: Text(l10n.stop),
+      onPressed: controller.stop,
+    );
+    final List<Widget> buttons;
+    if (!st.running) {
+      buttons = [
+        FilledButton.icon(
+          icon: const Icon(Icons.play_arrow),
+          label: Text(l10n.start),
+          onPressed: controller.start,
+        ),
+      ];
+    } else if (isPaused) {
+      buttons = [
+        FilledButton.icon(
+          icon: const Icon(Icons.play_arrow),
+          label: Text(l10n.resume),
+          onPressed: controller.resume,
+        ),
+        stopButton,
+      ];
+    } else {
+      buttons = [
+        FilledButton.icon(
+          icon: const Icon(Icons.self_improvement),
+          label: Text(l10n.startNow),
+          onPressed: onStartBreak,
+        ),
+        MenuAnchor(
+          menuChildren: [
+            MenuItemButton(
+              onPressed: () =>
+                  controller.pause(duration: const Duration(minutes: 30)),
+              child: Text(l10n.pause30min),
+            ),
+            MenuItemButton(
+              onPressed: () =>
+                  controller.pause(duration: const Duration(hours: 1)),
+              child: Text(l10n.pause1h),
+            ),
+          ],
+          builder: (context, menu, _) => OutlinedButton.icon(
+            icon: const Icon(Icons.pause),
+            label: Text(l10n.pause),
+            onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+          ),
+        ),
+        stopButton,
+      ];
+    }
+
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
@@ -79,43 +139,7 @@ class HomeScreen extends ConsumerWidget {
           alignment: WrapAlignment.center,
           spacing: 12,
           runSpacing: 12,
-          children: [
-            FilledButton.icon(
-              icon: const Icon(Icons.self_improvement),
-              label: Text(l10n.startNow),
-              onPressed: onStartBreak,
-            ),
-            if (isPaused)
-              OutlinedButton.icon(
-                icon: const Icon(Icons.play_arrow),
-                label: Text(l10n.resume),
-                onPressed: controller.resume,
-              )
-            else
-              MenuAnchor(
-                menuChildren: [
-                  MenuItemButton(
-                    onPressed: () =>
-                        controller.pause(duration: const Duration(minutes: 30)),
-                    child: Text(l10n.pause30min),
-                  ),
-                  MenuItemButton(
-                    onPressed: () =>
-                        controller.pause(duration: const Duration(hours: 1)),
-                    child: Text(l10n.pause1h),
-                  ),
-                  MenuItemButton(
-                    onPressed: () => controller.pause(),
-                    child: Text(l10n.pauseUntilResumed),
-                  ),
-                ],
-                builder: (context, menu, _) => OutlinedButton.icon(
-                  icon: const Icon(Icons.pause),
-                  label: Text(l10n.pause),
-                  onPressed: () => menu.isOpen ? menu.close() : menu.open(),
-                ),
-              ),
-          ],
+          children: buttons,
         ),
         const SizedBox(height: 40),
         Text(l10n.todaySummary, style: theme.textTheme.titleMedium),
