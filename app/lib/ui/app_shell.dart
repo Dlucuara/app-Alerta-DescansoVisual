@@ -9,6 +9,7 @@ import '../platform/desktop_shell.dart';
 import '../platform/providers.dart';
 import 'break_controller.dart';
 import 'break_screen.dart';
+import 'format.dart';
 import 'history_screen.dart';
 import 'home_screen.dart';
 import 'providers.dart';
@@ -70,6 +71,8 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
   }
 
   Future<void> _scheduleAlarm() async {
+    // During a break the "break over" alarm is what matters.
+    if (_breakOpen) return;
     final next = ref.read(breakControllerProvider).value?.nextBreak;
     if (next == null || !mounted) {
       await _alarms.cancel();
@@ -85,6 +88,11 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
         body: l10n.notificationBody,
         action: l10n.startNow,
         channel: l10n.alarmChannelName,
+        countdownTitle: next.kind == BreakKind.active
+            ? l10n.nextActiveBreak
+            : l10n.nextMicroBreak,
+        countdownBody: l10n.atTime(formatTime(context, next.at)),
+        countdownChannel: l10n.countdownChannelName,
       ),
     );
   }
@@ -99,8 +107,9 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
         startBreak: l10n.startNow,
         pause30min: l10n.trayPause30min,
         pause1h: l10n.trayPause1h,
-        pauseUntilResumed: l10n.trayPauseUntilResumed,
         resume: l10n.resume,
+        start: l10n.start,
+        stop: l10n.stop,
         quit: l10n.trayQuit,
       ),
     );
@@ -127,12 +136,18 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
   }
 
   /// Notifies, brings the window to the front and shows the break screen.
+  /// When the break ends on time, tells the user so they can come back.
   Future<void> _runBreak(
     BreakKind kind,
     Duration duration, {
     bool notify = true,
   }) async {
     final l10n = AppLocalizations.of(context);
+    final breakOver = BreakEndTexts(
+      title: l10n.breakOverTitle,
+      body: l10n.breakOverBody,
+      channel: l10n.breakOverChannelName,
+    );
     await _shell.breakStarted(
       notify: notify,
       title: kind == BreakKind.active
@@ -140,9 +155,28 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
           : l10n.breakMicroTitle,
       body: l10n.notificationBody,
     );
+    // Android: a system alarm, so it sounds even with the screen off.
+    if (_alarms.isSupported) {
+      await _alarms.scheduleBreakEnd(
+        ref.read(nowProvider)().add(duration),
+        breakOver,
+      );
+    }
     if (!mounted) return;
-    await showBreakScreen(context, kind: kind, duration: duration);
+    final outcome = await showBreakScreen(
+      context,
+      kind: kind,
+      duration: duration,
+    );
     await _shell.breakEnded();
+    if (outcome == BreakOutcome.completed) {
+      await _shell.notifyBreakOver(
+        title: breakOver.title,
+        body: breakOver.body,
+      );
+    } else if (_alarms.isSupported) {
+      await _alarms.cancelBreakEnd();
+    }
   }
 
   void _updateTray(DateTime now) {
@@ -150,11 +184,21 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
     if (session == null) return;
     final l10n = AppLocalizations.of(context);
     final st = session.schedulerState;
-    final paused = BreakScheduler(session.settings).isPaused(st, now);
+    final TimerStatus timer;
+    if (!st.running) {
+      timer = TimerStatus.stopped;
+    } else if (BreakScheduler(session.settings).isPaused(st, now)) {
+      timer = TimerStatus.paused;
+    } else {
+      timer = TimerStatus.running;
+    }
     final next = session.nextBreak;
+    final pausedUntil = st.pausedUntil;
     final String status;
-    if (paused) {
-      status = l10n.pausedIndefinitely;
+    if (timer == TimerStatus.stopped) {
+      status = l10n.timerStopped;
+    } else if (timer == TimerStatus.paused && pausedUntil != null) {
+      status = l10n.pausedUntil(formatTime(context, pausedUntil));
     } else if (next == null) {
       status = l10n.noBreaksScheduled;
     } else {
@@ -164,7 +208,7 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
           ? l10n.trayNextActiveIn(minutes)
           : l10n.trayNextMicroIn(minutes);
     }
-    _shell.updateStatus(tooltip: '${l10n.appTitle} · $status', paused: paused);
+    _shell.updateStatus(tooltip: '${l10n.appTitle} · $status', status: timer);
   }
 
   // DesktopActions (tray menu and notifications).
@@ -186,11 +230,17 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
   }
 
   @override
-  void pause(Duration? duration) =>
+  void pause(Duration duration) =>
       ref.read(breakControllerProvider.notifier).pause(duration: duration);
 
   @override
   void resume() => ref.read(breakControllerProvider.notifier).resume();
+
+  @override
+  void start() => ref.read(breakControllerProvider.notifier).start();
+
+  @override
+  void stop() => ref.read(breakControllerProvider.notifier).stop();
 
   @override
   Widget build(BuildContext context) {

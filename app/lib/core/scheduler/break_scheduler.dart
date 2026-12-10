@@ -50,10 +50,10 @@ final class BreakScheduler {
 
   ActiveHours get _hours => settings.activeHours;
 
-  /// The next break after [now], or `null` if none will fire (paused
+  /// The next break after [now], or `null` if none will fire (stopped, paused
   /// indefinitely, all rules disabled, or intervals longer than active hours).
   ScheduledBreak? nextBreak(SchedulerState state, DateTime now) {
-    if (state.pausedIndefinitely) return null;
+    if (!state.running || state.pausedIndefinitely) return null;
 
     final pausedUntil = state.pausedUntil;
     var earliest = pausedUntil != null && pausedUntil.isAfter(now)
@@ -130,6 +130,7 @@ final class BreakScheduler {
         pausedAt: state.pausedAt,
         pausedUntil: state.pausedUntil,
         pausedIndefinitely: state.pausedIndefinitely,
+        running: state.running,
       );
     }
     final isActive = kind == BreakKind.active;
@@ -139,8 +140,18 @@ final class BreakScheduler {
       pausedAt: state.pausedAt,
       pausedUntil: state.pausedUntil,
       pausedIndefinitely: state.pausedIndefinitely,
+      running: state.running,
     );
   }
+
+  /// Starts the countdown from [now]: the next breaks are a full interval
+  /// away. Clears any pause or snooze.
+  SchedulerState start(DateTime now) =>
+      SchedulerState(lastActiveBreakAt: now, lastMicroBreakAt: now);
+
+  /// Stops the countdown: no breaks until [start]. Clears any pause or
+  /// snooze.
+  SchedulerState stop() => const SchedulerState(running: false);
 
   /// Starts counting from [now] for each break kind whose last break is
   /// missing or older than the current active window, so opening the app or
@@ -148,6 +159,7 @@ final class BreakScheduler {
   ///
   /// Call when the app starts and before showing a due break.
   SchedulerState catchUp(SchedulerState state, DateTime now) {
+    if (!state.running) return state;
     DateTime fresh(DateTime? anchor) {
       if (_hours.isAllDay) return anchor ?? now;
       final windowStart = _hours.windowFor(now).start;
@@ -168,6 +180,7 @@ final class BreakScheduler {
       pausedAt: state.pausedAt,
       pausedUntil: state.pausedUntil,
       pausedIndefinitely: state.pausedIndefinitely,
+      running: state.running,
     );
   }
 
@@ -188,6 +201,7 @@ final class BreakScheduler {
       pausedAt: state.pausedAt,
       pausedUntil: state.pausedUntil,
       pausedIndefinitely: state.pausedIndefinitely,
+      running: state.running,
     );
   }
 
@@ -211,6 +225,7 @@ final class BreakScheduler {
       pausedAt: now,
       pausedUntil: duration == null ? null : now.add(duration),
       pausedIndefinitely: duration == null,
+      running: s.running,
     );
   }
 
@@ -231,6 +246,7 @@ final class BreakScheduler {
       lastMicroBreakAt: state.lastMicroBreakAt?.add(shift),
       snooze: state.snooze,
       consecutiveSnoozes: state.consecutiveSnoozes,
+      running: state.running,
     );
   }
 

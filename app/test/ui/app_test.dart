@@ -98,7 +98,36 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('pause until resumed, then resume keeps the countdown', (
+  testWidgets('a stopped timer waits for Start, then counts from zero', (
+    tester,
+  ) async {
+    repo.schedulerState = const SchedulerState(running: false);
+    await pumpApp(tester, repo: repo, clock: clock);
+    expect(find.text('Contador detenido'), findsOneWidget);
+    expect(find.text('Empezar descanso ahora'), findsNothing);
+    expect(find.text('Pausar'), findsNothing);
+
+    // Nothing fires while stopped.
+    await advance(tester, clock, const Duration(seconds: 2));
+    clock.now = DateTime(2026, 12, 7, 11);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Pausa activa'), findsNothing);
+
+    await tester.tap(find.text('Iniciar'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(repo.schedulerState.running, isTrue);
+    expect(find.text('1:00:00'), findsOneWidget);
+    expect(find.text('a las 12:00'), findsOneWidget);
+    expect(find.text('Detener'), findsOneWidget);
+
+    await tester.tap(find.text('Detener'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(repo.schedulerState.running, isFalse);
+    expect(find.text('Iniciar'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('pause 30 min, then resume early keeps the countdown', (
     tester,
   ) async {
     // Opened at 8:30: next break at 9:30. Wait 10 min, then pause.
@@ -108,11 +137,12 @@ void main() {
     expect(find.text('50:00'), findsOneWidget);
     await tester.tap(find.text('Pausar'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
-    await tester.tap(find.text('Hasta reactivar'));
+    expect(find.text('Hasta reactivar'), findsNothing);
+    await tester.tap(find.text('30 minutos'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
 
-    expect(find.text('Avisos pausados'), findsOneWidget);
-    expect(repo.schedulerState.pausedIndefinitely, isTrue);
+    expect(find.text('Pausado hasta las 9:10'), findsOneWidget);
+    expect(find.text('Detener'), findsOneWidget);
 
     // Paused for 20 min; after resuming, still 50 min left.
     clock.now = DateTime(2026, 12, 7, 9);

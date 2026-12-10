@@ -42,6 +42,8 @@ void main() {
     expect(alarms.texts?.title, 'Pausa activa');
     expect(alarms.texts?.action, 'Empezar descanso ahora');
     expect(alarms.texts?.channel, 'Descansos');
+    expect(alarms.texts?.countdownTitle, 'Próxima pausa activa');
+    expect(alarms.texts?.countdownBody, 'a las 9:30');
 
     setLifecycle(tester, AppLifecycleState.hidden);
     setLifecycle(tester, AppLifecycleState.inactive);
@@ -52,14 +54,8 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('paused indefinitely: no alarm in the background', (
-    tester,
-  ) async {
-    repo.schedulerState = SchedulerState(
-      lastActiveBreakAt: DateTime(2026, 12, 8, 8),
-      pausedAt: DateTime(2026, 12, 8, 8, 10),
-      pausedIndefinitely: true,
-    );
+  testWidgets('stopped: no alarm in the background', (tester) async {
+    repo.schedulerState = const SchedulerState(running: false);
     await pumpApp(tester, repo: repo, clock: clock, alarms: alarms);
     await tester.pump();
     setLifecycle(tester, AppLifecycleState.inactive);
@@ -68,6 +64,35 @@ void main() {
     expect(alarms.calls, isNot(contains('schedule')));
     setLifecycle(tester, AppLifecycleState.inactive);
     setLifecycle(tester, AppLifecycleState.resumed);
+    await unmount(tester);
+  });
+
+  testWidgets('a break schedules its end; skipping cancels it', (tester) async {
+    repo.schedulerState = SchedulerState(
+      lastActiveBreakAt: DateTime(2026, 12, 8, 8),
+    );
+    clock.now = DateTime(2026, 12, 8, 8, 59, 58);
+    await pumpApp(tester, repo: repo, clock: clock, alarms: alarms);
+    await advance(tester, clock, const Duration(seconds: 3));
+    expect(find.text('Pausa activa'), findsOneWidget);
+    expect(alarms.breakEndAt, isNotNull);
+    expect(
+      alarms.breakEndAt!.difference(clock.now).inMinutes,
+      inInclusiveRange(4, 5),
+    );
+    expect(alarms.breakEndTexts?.title, 'Descanso terminado');
+
+    // Leaving the app during the break does not set the next-break alarm.
+    setLifecycle(tester, AppLifecycleState.inactive);
+    setLifecycle(tester, AppLifecycleState.hidden);
+    await tester.pump();
+    expect(alarms.calls, isNot(contains('schedule')));
+    setLifecycle(tester, AppLifecycleState.inactive);
+    setLifecycle(tester, AppLifecycleState.resumed);
+
+    await tester.tap(find.text('Saltar'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(alarms.calls.last, 'cancelBreakEnd');
     await unmount(tester);
   });
 

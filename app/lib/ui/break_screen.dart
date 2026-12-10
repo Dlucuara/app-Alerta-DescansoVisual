@@ -11,14 +11,15 @@ import 'break_timer.dart';
 import 'providers.dart';
 import 'theme.dart';
 
-/// Opens the break screen and waits until the break ends.
-Future<void> showBreakScreen(
+/// Opens the break screen and waits until the break ends. Returns how it
+/// ended, or `null` if the screen was closed another way.
+Future<BreakOutcome?> showBreakScreen(
   BuildContext context, {
   required BreakKind kind,
   required Duration duration,
 }) {
   return Navigator.of(context).push(
-    MaterialPageRoute<void>(
+    MaterialPageRoute<BreakOutcome>(
       fullscreenDialog: true,
       builder: (_) => BreakScreen(kind: kind, duration: duration),
     ),
@@ -72,7 +73,7 @@ class _BreakScreenState extends ConsumerState<BreakScreen> {
     await ref
         .read(breakControllerProvider.notifier)
         .recordOutcome(widget.kind, outcome);
-    if (mounted) Navigator.of(context).pop();
+    if (mounted) Navigator.of(context).pop(outcome);
   }
 
   @override

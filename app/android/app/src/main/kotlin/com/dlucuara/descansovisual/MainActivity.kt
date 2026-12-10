@@ -17,14 +17,29 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "schedule" -> {
+                        val keys = listOf(
+                            "title", "body", "action", "channel",
+                            "countdownTitle", "countdownBody", "countdownChannel",
+                        )
                         BreakAlarms.schedule(
+                            this,
+                            call.argument<Number>("at")!!.toLong(),
+                            keys.associateWith { call.argument<String>(it)!! },
+                        )
+                        result.success(null)
+                    }
+                    "scheduleBreakEnd" -> {
+                        BreakAlarms.scheduleBreakEnd(
                             this,
                             call.argument<Number>("at")!!.toLong(),
                             call.argument<String>("title")!!,
                             call.argument<String>("body")!!,
-                            call.argument<String>("action")!!,
                             call.argument<String>("channel")!!,
                         )
+                        result.success(null)
+                    }
+                    "cancelBreakEnd" -> {
+                        BreakAlarms.cancelBreakEnd(this)
                         result.success(null)
                     }
                     "cancel" -> {

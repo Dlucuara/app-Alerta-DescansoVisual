@@ -54,7 +54,10 @@ class BreakRepository {
     final row = await (_db.select(
       _db.schedulerStateTable,
     )..where((t) => t.id.equals(_rowId))).getSingleOrNull();
-    return row == null ? const SchedulerState() : _stateFromRow(row);
+    // First launch: the timer waits for "Start".
+    return row == null
+        ? const SchedulerState(running: false)
+        : _stateFromRow(row);
   }
 
   Future<void> saveSchedulerState(SchedulerState s) {
@@ -72,6 +75,7 @@ class BreakRepository {
             pausedAt: Value(s.pausedAt),
             pausedUntil: Value(s.pausedUntil),
             pausedIndefinitely: s.pausedIndefinitely,
+            running: Value(s.running),
           ),
         );
   }
@@ -207,6 +211,7 @@ class BreakRepository {
       pausedAt: r.pausedAt,
       pausedUntil: r.pausedUntil,
       pausedIndefinitely: r.pausedIndefinitely,
+      running: r.running,
     );
   }
 }

@@ -14,6 +14,7 @@ final class SchedulerState {
     this.pausedAt,
     this.pausedUntil,
     this.pausedIndefinitely = false,
+    this.running = true,
   });
 
   /// When the last active break ended (completed, skipped or interrupted).
@@ -38,6 +39,11 @@ final class SchedulerState {
   /// Reminders are paused until the user resumes them (RF-06).
   final bool pausedIndefinitely;
 
+  /// Whether the countdown runs. The user starts it with "Start" and it keeps
+  /// running, across app restarts, until "Stop". A stopped timer has no next
+  /// break.
+  final bool running;
+
   @override
   bool operator ==(Object other) =>
       other is SchedulerState &&
@@ -47,7 +53,8 @@ final class SchedulerState {
       other.consecutiveSnoozes == consecutiveSnoozes &&
       other.pausedAt == pausedAt &&
       other.pausedUntil == pausedUntil &&
-      other.pausedIndefinitely == pausedIndefinitely;
+      other.pausedIndefinitely == pausedIndefinitely &&
+      other.running == running;
 
   @override
   int get hashCode => Object.hash(
@@ -58,6 +65,7 @@ final class SchedulerState {
     pausedAt,
     pausedUntil,
     pausedIndefinitely,
+    running,
   );
 
   @override
@@ -66,5 +74,5 @@ final class SchedulerState {
       'lastMicro: $lastMicroBreakAt, snooze: $snooze, '
       'consecutiveSnoozes: $consecutiveSnoozes, pausedAt: $pausedAt, '
       'pausedUntil: $pausedUntil, '
-      'pausedIndefinitely: $pausedIndefinitely)';
+      'pausedIndefinitely: $pausedIndefinitely, running: $running)';
 }

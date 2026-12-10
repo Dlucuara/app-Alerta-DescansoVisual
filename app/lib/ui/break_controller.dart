@@ -59,6 +59,13 @@ class BreakController extends AsyncNotifier<BreakSession> {
     state = AsyncData(_session(current.settings, next));
   }
 
+  /// Starts the countdown from zero.
+  Future<void> start() =>
+      _updateState((s, st, now) => BreakScheduler(s).start(now));
+
+  /// Stops the countdown until [start].
+  Future<void> stop() => _updateState((s, st, now) => BreakScheduler(s).stop());
+
   /// Pauses reminders for [duration], or until [resume] when `null`.
   Future<void> pause({Duration? duration}) => _updateState(
     (s, st, now) => BreakScheduler(s).pause(st, now, duration: duration),

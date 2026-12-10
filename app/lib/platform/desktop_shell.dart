@@ -1,3 +1,6 @@
+/// State of the countdown, which decides the tray menu.
+enum TimerStatus { stopped, running, paused }
+
 /// Localized texts the desktop shell shows outside the Flutter UI (tray menu,
 /// notifications).
 final class DesktopTexts {
@@ -6,8 +9,9 @@ final class DesktopTexts {
     required this.startBreak,
     required this.pause30min,
     required this.pause1h,
-    required this.pauseUntilResumed,
     required this.resume,
+    required this.start,
+    required this.stop,
     required this.quit,
   });
 
@@ -15,8 +19,9 @@ final class DesktopTexts {
   final String startBreak;
   final String pause30min;
   final String pause1h;
-  final String pauseUntilResumed;
   final String resume;
+  final String start;
+  final String stop;
   final String quit;
 }
 
@@ -24,8 +29,14 @@ final class DesktopTexts {
 abstract interface class DesktopActions {
   void openWindow();
   void startBreakNow();
-  void pause(Duration? duration);
+  void pause(Duration duration);
   void resume();
+
+  /// Starts the countdown from zero.
+  void start();
+
+  /// Stops the countdown until [start].
+  void stop();
 }
 
 /// Operating-system integration around the window: tray icon, bringing the
@@ -43,8 +54,11 @@ abstract interface class DesktopShell {
   /// Shows, restores and focuses the app window.
   void showWindow();
 
-  /// Updates the tray tooltip and whether the menu offers pause or resume.
-  void updateStatus({required String tooltip, required bool paused});
+  /// Updates the tray tooltip and the menu for the countdown [status].
+  void updateStatus({required String tooltip, required TimerStatus status});
+
+  /// The break ended on time: tell the user (notification with sound).
+  Future<void> notifyBreakOver({required String title, required String body});
 
   /// A break starts: notify and show the window in front of other windows.
   /// [notify] is false when the user started the break themselves.
@@ -77,7 +91,13 @@ class NoopDesktopShell implements DesktopShell {
   void showWindow() {}
 
   @override
-  void updateStatus({required String tooltip, required bool paused}) {}
+  void updateStatus({required String tooltip, required TimerStatus status}) {}
+
+  @override
+  Future<void> notifyBreakOver({
+    required String title,
+    required String body,
+  }) async {}
 
   @override
   Future<void> breakStarted({

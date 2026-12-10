@@ -8,10 +8,10 @@ Plataformas: Windows 10/11 y Android (celular y tablet). Sin cuenta ni conexión
 | --- | --- | --- |
 | RF-01 | Pausa activa configurable | Por defecto cada 60 min durante 5 min; intervalo 30–120 min, duración 1–15 min |
 | RF-02 | Micro descanso 20-20-20 activable | Desactivado por defecto; al activarlo avisa cada 20 min durante 20 s |
-| RF-03 | Notificación del sistema | Llega con la app cerrada (Android) o en bandeja (Windows); botón "Empezar descanso" |
+| RF-03 | Notificación del sistema | Llega con la app cerrada (Android) o en bandeja (Windows); botón "Empezar descanso". En Android, con la app en segundo plano, una notificación fija lleva la cuenta atrás hasta el próximo descanso. Cuando un descanso llega a su fin, notificación "Descanso terminado" con sonido (y vibración en Android) |
 | RF-04 | Pantalla de descanso | Cuenta regresiva y una sugerencia (mirar lejos, parpadear, estirarse) |
 | RF-05 | Posponer y saltar | Posponer 5 min, máximo 2 veces seguidas; saltar queda registrado |
-| RF-06 | Pausar avisos | Pausar 30 min, 1 h o hasta reactivar |
+| RF-06 | Iniciar, pausar y detener | El contador empieza detenido: "Iniciar" empieza a contar hasta el próximo descanso y sigue en marcha (también al cerrar y abrir la app) hasta "Detener". "Pausar" 30 min o 1 h congela la cuenta; "Reanudar" sigue donde iba. "Detener" termina la cuenta; "Iniciar" vuelve a empezar desde cero |
 | RF-07 | Horario activo | Interruptor opcional "Limitar a un horario", apagado por defecto (avisa a cualquier hora). Si se enciende, solo avisa dentro del horario (por defecto 08:00–22:00) |
 | RF-08 | Bandeja en Windows | Ícono con tiempo restante, menú y arranque con el sistema |
 | RF-09 | Historial local | Descansos hechos, pospuestos y saltados por día |

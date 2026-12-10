@@ -46,9 +46,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noBreaksScheduled => 'No breaks scheduled';
 
   @override
-  String get pausedIndefinitely => 'Reminders paused';
-
-  @override
   String pausedUntil(String time) {
     return 'Paused until $time';
   }
@@ -64,9 +61,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pause1h => '1 hour';
-
-  @override
-  String get pauseUntilResumed => 'Until I resume';
 
   @override
   String get resume => 'Resume';
@@ -171,9 +165,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trayPause1h => 'Pause 1 hour';
 
   @override
-  String get trayPauseUntilResumed => 'Pause until I resume';
-
-  @override
   String get trayQuit => 'Quit';
 
   @override
@@ -256,4 +247,29 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsExactAlarmsOff =>
       'Breaks may arrive late while the phone saves battery. Tap to allow \"Alarms & reminders\".';
+
+  @override
+  String get start => 'Start';
+
+  @override
+  String get stop => 'Stop';
+
+  @override
+  String get timerStopped => 'Timer stopped';
+
+  @override
+  String get timerStoppedHint =>
+      'Press Start to begin counting to your next break.';
+
+  @override
+  String get breakOverTitle => 'Break over';
+
+  @override
+  String get breakOverBody => 'Well done. You can get back to the screen.';
+
+  @override
+  String get breakOverChannelName => 'End of break';
+
+  @override
+  String get countdownChannelName => 'Countdown';
 }

@@ -46,9 +46,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get noBreaksScheduled => 'No hay descansos programados';
 
   @override
-  String get pausedIndefinitely => 'Avisos pausados';
-
-  @override
   String pausedUntil(String time) {
     return 'Pausado hasta las $time';
   }
@@ -64,9 +61,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pause1h => '1 hora';
-
-  @override
-  String get pauseUntilResumed => 'Hasta reactivar';
 
   @override
   String get resume => 'Reanudar';
@@ -171,9 +165,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trayPause1h => 'Pausar 1 hora';
 
   @override
-  String get trayPauseUntilResumed => 'Pausar hasta reactivar';
-
-  @override
   String get trayQuit => 'Salir';
 
   @override
@@ -256,4 +247,29 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingsExactAlarmsOff =>
       'Los descansos pueden llegar tarde mientras el celular ahorra batería. Toca para permitir \"Alarmas y recordatorios\".';
+
+  @override
+  String get start => 'Iniciar';
+
+  @override
+  String get stop => 'Detener';
+
+  @override
+  String get timerStopped => 'Contador detenido';
+
+  @override
+  String get timerStoppedHint =>
+      'Pulsa Iniciar para empezar a contar hasta el próximo descanso.';
+
+  @override
+  String get breakOverTitle => 'Descanso terminado';
+
+  @override
+  String get breakOverBody => 'Bien hecho. Ya puedes volver a la pantalla.';
+
+  @override
+  String get breakOverChannelName => 'Fin del descanso';
+
+  @override
+  String get countdownChannelName => 'Cuenta atrás';
 }

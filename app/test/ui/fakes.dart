@@ -116,7 +116,7 @@ class FakeDesktopShell implements DesktopShell {
   DesktopActions? actions;
   DesktopTexts? texts;
   String? tooltip;
-  bool? paused;
+  TimerStatus? status;
   bool? startWithSystem;
   final calls = <String>[];
 
@@ -131,10 +131,16 @@ class FakeDesktopShell implements DesktopShell {
   void showWindow() => calls.add('showWindow');
 
   @override
-  void updateStatus({required String tooltip, required bool paused}) {
+  void updateStatus({required String tooltip, required TimerStatus status}) {
     this.tooltip = tooltip;
-    this.paused = paused;
+    this.status = status;
   }
+
+  @override
+  Future<void> notifyBreakOver({
+    required String title,
+    required String body,
+  }) async => calls.add('breakOver:$title');
 
   @override
   Future<void> breakStarted({
@@ -217,6 +223,22 @@ class FakeBreakAlarms implements BreakAlarms {
   Future<void> cancel() async {
     scheduledAt = null;
     calls.add('cancel');
+  }
+
+  DateTime? breakEndAt;
+  BreakEndTexts? breakEndTexts;
+
+  @override
+  Future<void> scheduleBreakEnd(DateTime at, BreakEndTexts texts) async {
+    breakEndAt = at;
+    breakEndTexts = texts;
+    calls.add('scheduleBreakEnd');
+  }
+
+  @override
+  Future<void> cancelBreakEnd() async {
+    breakEndAt = null;
+    calls.add('cancelBreakEnd');
   }
 
   @override

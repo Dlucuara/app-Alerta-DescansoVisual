@@ -1,38 +1,67 @@
 {
   "@@locale": "en",
   "appTitle": "Off Screen",
-  "@appTitle": {"description": "App name; not translated."},
-
+  "@appTitle": {
+    "description": "App name; not translated."
+  },
   "navHome": "Home",
   "navHistory": "History",
   "navSettings": "Settings",
-
   "nextActiveBreak": "Next active break",
   "nextMicroBreak": "Next 20-20-20 break",
   "atTime": "at {time}",
-  "@atTime": {"placeholders": {"time": {"type": "String"}}},
+  "@atTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "tomorrowAtTime": "tomorrow at {time}",
-  "@tomorrowAtTime": {"placeholders": {"time": {"type": "String"}}},
+  "@tomorrowAtTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "onDateAtTime": "{date} at {time}",
-  "@onDateAtTime": {"placeholders": {"date": {"type": "String"}, "time": {"type": "String"}}},
+  "@onDateAtTime": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "noBreaksScheduled": "No breaks scheduled",
-  "pausedIndefinitely": "Reminders paused",
   "pausedUntil": "Paused until {time}",
-  "@pausedUntil": {"placeholders": {"time": {"type": "String"}}},
+  "@pausedUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "startNow": "Start break now",
   "pause": "Pause",
   "pause30min": "30 minutes",
   "pause1h": "1 hour",
-  "pauseUntilResumed": "Until I resume",
   "resume": "Resume",
   "todaySummary": "Today",
-
   "breakActiveTitle": "Active break",
   "breakMicroTitle": "20-20-20 break",
   "snooze": "Snooze {minutes} min",
-  "@snooze": {"placeholders": {"minutes": {"type": "int"}}},
+  "@snooze": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "skip": "Skip",
-
   "tipLookFar": "Look at something about 6 m (20 ft) away.",
   "tipBlink": "Blink slowly ten times.",
   "tipCloseEyes": "Close your eyes and relax your face.",
@@ -40,7 +69,6 @@
   "tipWalk": "Take a short walk.",
   "tipNeck": "Roll your shoulders and gently turn your neck.",
   "tipWater": "Drink some water.",
-
   "historyEmpty": "No breaks recorded on this day.",
   "previousDay": "Previous day",
   "nextDay": "Next day",
@@ -48,12 +76,23 @@
   "outcomeSnoozed": "Snoozed",
   "outcomeSkipped": "Skipped",
   "outcomeInterrupted": "Interrupted",
-
   "settingsActiveBreak": "Active break",
   "settingsEvery": "Every {minutes} min",
-  "@settingsEvery": {"placeholders": {"minutes": {"type": "int"}}},
+  "@settingsEvery": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "settingsFor": "For {minutes} min",
-  "@settingsFor": {"placeholders": {"minutes": {"type": "int"}}},
+  "@settingsFor": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "settingsMicroBreak": "20-20-20 micro break",
   "settingsMicroSubtitle": "Every 20 min, look 6 m away for 20 s",
   "settingsLimitHours": "Limit to a schedule",
@@ -63,12 +102,23 @@
   "trayOpen": "Open",
   "trayPause30min": "Pause 30 minutes",
   "trayPause1h": "Pause 1 hour",
-  "trayPauseUntilResumed": "Pause until I resume",
   "trayQuit": "Quit",
   "trayNextActiveIn": "next active break in {minutes} min",
-  "@trayNextActiveIn": {"placeholders": {"minutes": {"type": "int"}}},
+  "@trayNextActiveIn": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "trayNextMicroIn": "next 20-20-20 break in {minutes} min",
-  "@trayNextMicroIn": {"placeholders": {"minutes": {"type": "int"}}},
+  "@trayNextMicroIn": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "notificationBody": "Time to rest your eyes.",
   "settingsDarkMode": "Dark mode",
   "settingsColor": "Color",
@@ -91,5 +141,13 @@
   "alarmChannelName": "Breaks",
   "settingsExactAlarms": "On-time reminders",
   "settingsExactAlarmsOn": "Breaks arrive at their time, even with the app closed",
-  "settingsExactAlarmsOff": "Breaks may arrive late while the phone saves battery. Tap to allow \"Alarms & reminders\"."
+  "settingsExactAlarmsOff": "Breaks may arrive late while the phone saves battery. Tap to allow \"Alarms & reminders\".",
+  "start": "Start",
+  "stop": "Stop",
+  "timerStopped": "Timer stopped",
+  "timerStoppedHint": "Press Start to begin counting to your next break.",
+  "breakOverTitle": "Break over",
+  "breakOverBody": "Well done. You can get back to the screen.",
+  "breakOverChannelName": "End of break",
+  "countdownChannelName": "Countdown"
 }

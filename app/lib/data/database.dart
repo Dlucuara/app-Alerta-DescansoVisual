@@ -56,6 +56,10 @@ class SchedulerStateTable extends Table {
   DateTimeColumn get pausedUntil => dateTime().nullable()();
   BoolColumn get pausedIndefinitely => boolean()();
 
+  /// Added in schema 7. Existing timers start stopped: the user presses
+  /// "Start" once.
+  BoolColumn get running => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -127,7 +131,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -147,6 +151,9 @@ class AppDatabase extends _$AppDatabase {
       // Before schema 3 the table is created above with the new column.
       if (from >= 3 && from < 6) {
         await m.addColumn(appearanceTable, appearanceTable.timerStyle);
+      }
+      if (from < 7) {
+        await m.addColumn(schedulerStateTable, schedulerStateTable.running);
       }
     },
   );

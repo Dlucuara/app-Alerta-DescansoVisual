@@ -24,10 +24,25 @@ class AndroidBreakAlarms implements BreakAlarms {
         'body': texts.body,
         'action': texts.action,
         'channel': texts.channel,
+        'countdownTitle': texts.countdownTitle,
+        'countdownBody': texts.countdownBody,
+        'countdownChannel': texts.countdownChannel,
       });
 
   @override
   Future<void> cancel() => _channel.invokeMethod('cancel');
+
+  @override
+  Future<void> scheduleBreakEnd(DateTime at, BreakEndTexts texts) =>
+      _channel.invokeMethod('scheduleBreakEnd', {
+        'at': at.millisecondsSinceEpoch,
+        'title': texts.title,
+        'body': texts.body,
+        'channel': texts.channel,
+      });
+
+  @override
+  Future<void> cancelBreakEnd() => _channel.invokeMethod('cancelBreakEnd');
 
   @override
   Future<bool> canScheduleExact() async =>
