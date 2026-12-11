@@ -48,6 +48,14 @@ class BreakController extends AsyncNotifier<BreakSession> {
     return future;
   }
 
+  /// Shows what is stored now, without changing it: after sync stored
+  /// settings or state that came from another device.
+  Future<void> reload() async {
+    final settings = await _repo.loadSettings();
+    final st = await _repo.loadSchedulerState();
+    state = AsyncData(_session(settings, st));
+  }
+
   /// Records how a break ended and schedules the next one. [at] is when it
   /// ended, if not now (a break that ended outside the app).
   Future<void> recordOutcome(

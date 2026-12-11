@@ -622,6 +622,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not allowed: you only get notifications. Tap to allow \"Display over other apps\".'**
   String get settingsBlockAppsOff;
+
+  /// No description provided for @syncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync devices'**
+  String get syncTitle;
+
+  /// No description provided for @syncSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the countdown, settings and history between your PC and your phone. Tap to sign in with your email.'**
+  String get syncSignedOut;
+
+  /// No description provided for @syncStatusSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'{email} · up to date'**
+  String syncStatusSynced(String email);
+
+  /// No description provided for @syncStatusSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'{email} · syncing…'**
+  String syncStatusSyncing(String email);
+
+  /// No description provided for @syncStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{email} · no connection, will retry'**
+  String syncStatusFailed(String email);
+
+  /// No description provided for @syncSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get syncSignOut;
+
+  /// No description provided for @syncSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your email'**
+  String get syncSignInTitle;
+
+  /// No description provided for @syncSignInHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the same email on every device. We send you a code; no password needed.'**
+  String get syncSignInHint;
+
+  /// No description provided for @syncEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get syncEmailLabel;
+
+  /// No description provided for @syncSendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get syncSendCode;
+
+  /// No description provided for @syncCodeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a code to {email}. Enter it here.'**
+  String syncCodeSent(String email);
+
+  /// No description provided for @syncCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get syncCodeLabel;
+
+  /// No description provided for @syncVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get syncVerify;
+
+  /// No description provided for @syncChangeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Change email'**
+  String get syncChangeEmail;
+
+  /// No description provided for @syncInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email.'**
+  String get syncInvalidEmail;
+
+  /// No description provided for @syncSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send the code. Check your connection and try again.'**
+  String get syncSendFailed;
+
+  /// No description provided for @syncWrongCode.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is wrong or has expired.'**
+  String get syncWrongCode;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
 }
 
 class _AppLocalizationsDelegate

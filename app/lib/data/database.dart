@@ -34,6 +34,12 @@ class SettingsTable extends Table {
   IntColumn get maxConsecutiveSnoozes => integer()();
   IntColumn get microSkipMarginSeconds => integer()();
 
+  /// Added in schema 8 for sync (ADR 0007): when this row last changed on
+  /// this device (milliseconds since epoch, 0 = never), and whether that
+  /// change still has to be uploaded.
+  IntColumn get changedAtMs => integer().withDefault(const Constant(0))();
+  BoolColumn get pendingSync => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -59,6 +65,12 @@ class SchedulerStateTable extends Table {
   /// Added in schema 7. Existing timers start stopped: the user presses
   /// "Start" once.
   BoolColumn get running => boolean().withDefault(const Constant(false))();
+
+  /// Added in schema 8 for sync (ADR 0007): when this row last changed on
+  /// this device (milliseconds since epoch, 0 = never), and whether that
+  /// change still has to be uploaded.
+  IntColumn get changedAtMs => integer().withDefault(const Constant(0))();
+  BoolColumn get pendingSync => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -97,11 +109,35 @@ class DesktopSettingsTable extends Table {
 /// Break history (RF-09). Kept forever: a few rows per day.
 @DataClassName('BreakEventRow')
 @TableIndex(name: 'break_events_at', columns: {#at})
+@TableIndex(name: 'break_events_sync_id', columns: {#syncId}, unique: true)
 class BreakEvents extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get kind => textEnum<BreakKind>()();
   TextColumn get outcome => textEnum<BreakOutcome>()();
   DateTimeColumn get at => dateTime()();
+
+  /// Added in schema 8 for sync: an id shared by every device, and whether
+  /// the event is already on the server.
+  TextColumn get syncId => text().nullable()();
+  BoolColumn get synced => boolean().withDefault(const Constant(false))();
+}
+
+/// Sync bookkeeping (ADR 0007): a single row with id 1. Added in schema 8.
+@DataClassName('SyncMetaRow')
+class SyncMetaTable extends Table {
+  @override
+  String get tableName => 'sync_meta';
+
+  IntColumn get id => integer().check(_isSingleRow)();
+
+  /// Random id of this install, stored with each upload.
+  TextColumn get deviceId => text()();
+
+  /// Server time of the newest downloaded event (milliseconds since epoch).
+  IntColumn get eventsCursorMs => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
 }
 
 @DriftDatabase(
@@ -111,6 +147,7 @@ class BreakEvents extends Table {
     BreakEvents,
     AppearanceTable,
     DesktopSettingsTable,
+    SyncMetaTable,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -131,7 +168,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -154,6 +191,20 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 7) {
         await m.addColumn(schedulerStateTable, schedulerStateTable.running);
+      }
+      if (from < 8) {
+        await m.addColumn(settingsTable, settingsTable.changedAtMs);
+        await m.addColumn(settingsTable, settingsTable.pendingSync);
+        await m.addColumn(schedulerStateTable, schedulerStateTable.changedAtMs);
+        await m.addColumn(schedulerStateTable, schedulerStateTable.pendingSync);
+        await m.addColumn(breakEvents, breakEvents.syncId);
+        await m.addColumn(breakEvents, breakEvents.synced);
+        await customStatement(
+          'UPDATE break_events SET sync_id = lower(hex(randomblob(16))) '
+          'WHERE sync_id IS NULL',
+        );
+        await m.createIndex(breakEventsSyncId);
+        await m.createTable(syncMetaTable);
       }
     },
   );

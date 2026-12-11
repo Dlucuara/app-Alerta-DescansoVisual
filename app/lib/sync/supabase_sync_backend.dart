@@ -1,0 +1,151 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../core/core.dart';
+import '../data/break_repository.dart';
+import 'sync_backend.dart';
+
+/// [SyncBackend] on Supabase. Tables and functions:
+/// `supabase/migrations/*_sync.sql`.
+class SupabaseSyncBackend implements SyncBackend {
+  SupabaseSyncBackend(this._client);
+
+  final SupabaseClient _client;
+
+  /// Rows per page when downloading the history.
+  static const _pageSize = 500;
+
+  static String _table(SyncDoc doc) => switch (doc) {
+    SyncDoc.settings => 'sync_settings',
+    SyncDoc.schedulerState => 'sync_scheduler_state',
+  };
+
+  static String _pushFunction(SyncDoc doc) => switch (doc) {
+    SyncDoc.settings => 'push_settings',
+    SyncDoc.schedulerState => 'push_scheduler_state',
+  };
+
+  @override
+  String? get email => _client.auth.currentUser?.email;
+
+  @override
+  Stream<String?> get emailChanges =>
+      _client.auth.onAuthStateChange.map((s) => s.session?.user.email);
+
+  @override
+  Future<void> sendCode(String email) =>
+      _client.auth.signInWithOtp(email: email, shouldCreateUser: true);
+
+  @override
+  Future<void> verifyCode(String email, String code) =>
+      _client.auth.verifyOTP(email: email, token: code, type: OtpType.email);
+
+  @override
+  Future<void> signOut() => _client.auth.signOut();
+
+  @override
+  Future<RemoteDoc?> fetch(SyncDoc doc) async {
+    final row = await _client
+        .from(_table(doc))
+        .select('data, changed_at')
+        .maybeSingle();
+    if (row == null) return null;
+    return (
+      data: Map<String, dynamic>.from(row['data'] as Map),
+      changedAt: DateTime.parse(row['changed_at'] as String).toLocal(),
+    );
+  }
+
+  @override
+  Future<bool> push(
+    SyncDoc doc,
+    Map<String, dynamic> data,
+    DateTime changedAt,
+    String device,
+  ) async {
+    final stored = await _client.rpc<bool>(
+      _pushFunction(doc),
+      params: {
+        'p_data': data,
+        'p_changed_at': changedAt.toUtc().toIso8601String(),
+        'p_device': device,
+      },
+    );
+    return stored;
+  }
+
+  @override
+  Future<void> pushEvents(List<SyncedEvent> events) async {
+    if (events.isEmpty) return;
+    await _client.from('break_events').upsert([
+      for (final (:id, :event) in events)
+        {
+          'id': id,
+          'kind': event.kind.name,
+          'outcome': event.outcome.name,
+          'at': event.at.toUtc().toIso8601String(),
+        },
+    ], ignoreDuplicates: true);
+  }
+
+  @override
+  Future<RemoteEvents> fetchEvents(DateTime? since) async {
+    final events = <SyncedEvent>[];
+    DateTime? cursor;
+    for (var from = 0; ; from += _pageSize) {
+      var query = _client
+          .from('break_events')
+          .select('id, kind, outcome, at, created_at');
+      if (since != null) {
+        query = query.gte('created_at', since.toUtc().toIso8601String());
+      }
+      final rows = await query
+          .order('created_at')
+          .order('id')
+          .range(from, from + _pageSize - 1);
+      for (final r in rows) {
+        final kind = BreakKind.values.asNameMap()[r['kind']];
+        final outcome = BreakOutcome.values.asNameMap()[r['outcome']];
+        final created = DateTime.parse(r['created_at'] as String).toLocal();
+        cursor = created;
+        if (kind == null || outcome == null) continue;
+        events.add((
+          id: r['id'] as String,
+          event: BreakEvent(
+            kind: kind,
+            outcome: outcome,
+            at: DateTime.parse(r['at'] as String).toLocal(),
+          ),
+        ));
+      }
+      if (rows.length < _pageSize) break;
+    }
+    return (events: events, cursor: cursor);
+  }
+
+  @override
+  void Function() listen(void Function() onChange) {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) return () {};
+    final filter = PostgresChangeFilter(
+      type: PostgresChangeFilterType.eq,
+      column: 'user_id',
+      value: userId,
+    );
+    var channel = _client.channel('sync-$userId');
+    for (final table in [
+      'sync_settings',
+      'sync_scheduler_state',
+      'break_events',
+    ]) {
+      channel = channel.onPostgresChanges(
+        event: PostgresChangeEvent.all,
+        schema: 'public',
+        table: table,
+        filter: filter,
+        callback: (_) => onChange(),
+      );
+    }
+    channel.subscribe();
+    return () => _client.removeChannel(channel);
+  }
+}

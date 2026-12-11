@@ -297,4 +297,69 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsBlockAppsOff =>
       'Not allowed: you only get notifications. Tap to allow \"Display over other apps\".';
+
+  @override
+  String get syncTitle => 'Sync devices';
+
+  @override
+  String get syncSignedOut =>
+      'Share the countdown, settings and history between your PC and your phone. Tap to sign in with your email.';
+
+  @override
+  String syncStatusSynced(String email) {
+    return '$email · up to date';
+  }
+
+  @override
+  String syncStatusSyncing(String email) {
+    return '$email · syncing…';
+  }
+
+  @override
+  String syncStatusFailed(String email) {
+    return '$email · no connection, will retry';
+  }
+
+  @override
+  String get syncSignOut => 'Sign out';
+
+  @override
+  String get syncSignInTitle => 'Sign in with your email';
+
+  @override
+  String get syncSignInHint =>
+      'Use the same email on every device. We send you a code; no password needed.';
+
+  @override
+  String get syncEmailLabel => 'Email';
+
+  @override
+  String get syncSendCode => 'Send code';
+
+  @override
+  String syncCodeSent(String email) {
+    return 'We sent a code to $email. Enter it here.';
+  }
+
+  @override
+  String get syncCodeLabel => 'Code';
+
+  @override
+  String get syncVerify => 'Sign in';
+
+  @override
+  String get syncChangeEmail => 'Change email';
+
+  @override
+  String get syncInvalidEmail => 'Enter a valid email.';
+
+  @override
+  String get syncSendFailed =>
+      'Couldn\'t send the code. Check your connection and try again.';
+
+  @override
+  String get syncWrongCode => 'The code is wrong or has expired.';
+
+  @override
+  String get cancel => 'Cancel';
 }

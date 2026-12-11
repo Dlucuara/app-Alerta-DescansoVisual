@@ -25,7 +25,14 @@ The scheduler already helps: it does not keep a running timer. The next break is
 - **A break fires on every device at the same time.** Completing, snoozing or skipping it on one device ends it on the others, so the break cannot be dodged by switching screens.
 - Each device keeps working offline from its local Drift database; sync applies changes when there is a connection.
 - Build order: Android works on its own first (alarms, notifications, app blocking), then sync.
-- Details still to decide (account type, conflict rule, how a sleeping phone learns about a change made on the PC) will be settled when the sync work starts.
+
+### Details (decided 2026-12-11, when the sync work started)
+
+- **Account:** email with a one-time code (Supabase email OTP), the same on Windows and Android, with no password and no browser redirect.
+- **Conflicts:** the newest change wins. Settings and scheduler state are one JSON document each, stamped with the time of the change on the device; the server keeps an upload only if it is not older than what it has (`push_*` SQL functions). History events are only added, with an id made on the device; an event alike (same kind and outcome, within 2 minutes) to one already stored is dropped, since two devices showing the same break both record it.
+- **What is shared:** settings, countdown (scheduler state) and history. Appearance stays per device.
+- **Sleeping phone:** no push messages for now. Apps sync after each change, through realtime while open, every 5 minutes, and when they come to the foreground. A phone with the app closed catches up when it opens. Push (Firebase Cloud Messaging) can be added later.
+- **Client:** the `supabase_flutter` package. The project URL and publishable key come from `app/supabase.json` (not in git) through `--dart-define-from-file`; without it, sync is off. Setup: [docs/en/sync-setup.md](../en/sync-setup.md).
 
 ## Consequences
 
@@ -34,3 +41,5 @@ The scheduler already helps: it does not keep a running timer. The next break is
 - A phone whose app is closed only learns about changes when it wakes up, when its alarm fires or through a push message; this is part of the sync work.
 
 > Resumen (ES): El PC y el celular comparten un solo contador. Como el planificador calcula el próximo descanso a partir de unas pocas marcas de tiempo y de los ajustes, basta con compartir eso: se usará Supabase (PostgreSQL en la nube, tiempo real y cuentas). El descanso salta en todos los dispositivos a la vez y terminarlo en uno lo termina en los demás. Cada dispositivo sigue funcionando sin conexión. Primero Android por su cuenta y después la sincronización. Reemplaza la API NestJS prevista en el ADR 0002.
+>
+> Detalles decididos al empezar (2026-12-11): cuenta con correo y código de un solo uso; gana el cambio más reciente (el historial solo se suma y un descanso repetido en dos dispositivos cuenta una vez); se comparten ajustes, contador e historial, no la apariencia; sin push por ahora (el celular con la app cerrada se pone al día al abrirla); paquete `supabase_flutter`, con la URL y la clave en `app/supabase.json` fuera de git. Guía: [docs/es/configurar-sincronizacion.md](../es/configurar-sincronizacion.md).

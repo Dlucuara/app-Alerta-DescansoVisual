@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,6 +9,7 @@ import '../l10n/app_localizations.dart';
 import '../platform/break_alarms.dart';
 import '../platform/desktop_shell.dart';
 import '../platform/providers.dart';
+import '../sync/providers.dart';
 import 'break_controller.dart';
 import 'break_screen.dart';
 import 'format.dart';
@@ -33,6 +36,7 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
 
   DesktopShell get _shell => ref.read(desktopShellProvider);
   late final BreakAlarms _alarms = ref.read(breakAlarmsProvider);
+  StreamSubscription<void>? _remoteChanges;
 
   @override
   void initState() {
@@ -41,6 +45,7 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
     _lifecycle = AppLifecycleListener(onStateChange: _onLifecycleChange);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _startDesktop();
+      _startSync();
       if (_alarms.isSupported) {
         _alarms.requestNotificationPermission();
         _alarms.cancel();
@@ -52,6 +57,7 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
   @override
   void dispose() {
     _alarms.onResults = null;
+    _remoteChanges?.cancel();
     _lifecycle.dispose();
     super.dispose();
   }
@@ -59,6 +65,9 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
   /// While the app is in the foreground its own timer shows the break; in
   /// the background a system alarm does (Android, ADR 0008).
   void _onLifecycleChange(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      ref.read(syncServiceProvider)?.sync();
+    }
     if (!_alarms.isSupported) return;
     switch (state) {
       case AppLifecycleState.resumed:
@@ -162,6 +171,40 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
     breakOverChannel: l10n.breakOverChannelName,
   );
 
+  /// Follows the user's other devices (ADR 0007).
+  void _startSync() {
+    final sync = ref.read(syncServiceProvider);
+    if (sync == null || !mounted) return;
+    _remoteChanges = sync.remoteChanges.listen((_) => _onRemoteChange());
+    sync.start();
+  }
+
+  /// Completes to close the open break screen when the break ended on
+  /// another device.
+  Completer<void>? _closeBreak;
+
+  /// Scheduler state when the break screen opened.
+  SchedulerState? _breakState;
+
+  /// Another device changed the settings, the countdown or the history.
+  Future<void> _onRemoteChange() async {
+    await ref.read(breakControllerProvider.notifier).reload();
+    if (!mounted) return;
+    final session = ref.read(breakControllerProvider).value;
+    if (session == null) return;
+    // The open break was completed, snoozed or skipped elsewhere.
+    final close = _closeBreak;
+    if (close != null &&
+        !close.isCompleted &&
+        session.schedulerState != _breakState) {
+      final next = session.nextBreak;
+      if (next == null || next.at.isAfter(ref.read(nowProvider)())) {
+        close.complete();
+      }
+    }
+    if (_alarms.isSupported && !_inForeground) await _scheduleAlarm();
+  }
+
   Future<void> _startDesktop() async {
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
@@ -235,11 +278,16 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
       await _alarms.scheduleBreakEnd(start.add(duration), texts);
     }
     if (!mounted) return;
+    final close = _closeBreak = Completer<void>();
+    _breakState = ref.read(breakControllerProvider).value?.schedulerState;
     final outcome = await showBreakScreen(
       context,
       kind: kind,
       duration: duration,
+      closed: close.future,
     );
+    _closeBreak = null;
+    _breakState = null;
     await _shell.breakEnded();
     if (outcome == BreakOutcome.completed) {
       await _shell.notifyBreakOver(

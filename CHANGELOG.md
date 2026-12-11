@@ -28,6 +28,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - ADR 0007: the PC and the phone will share one countdown through Supabase (next version).
 - Android break overlay (FR-10, FR-11, ADR 0009): during a break a full-screen layer drawn with Flutter covers other apps, also with the app closed, with the timer style and a tip; only an emergency exit (hold 3 s, logged as interrupted). It steps aside during calls. Breaks that end outside the app are recorded when it runs, and the next break is scheduled without the app. Settings shows whether apps are blocked and opens the "Display over other apps" permission.
 - Android: the "Break over" notice is shown on the lock screen.
+- Sync between devices (v0.2, ADR 0007): sign in with an emailed code (Settings → Sync devices) and every device with the same email shares the countdown, the settings and the history through Supabase. The newest change wins; history is merged and a break shown on two devices counts once. A break completed, snoozed or skipped on another device closes the break screen. Works offline and catches up later. Needs a Supabase project (`supabase/migrations/`, setup in `docs/en/sync-setup.md`) and `app/supabase.json`; without it the app stays local. Database schema 8 adds sync columns and `sync_meta`. New dependency: `supabase_flutter`. Android now requests the `INTERNET` permission.
 
 ### Fixed
 - Light status bar icons on the dark break screen (Android).

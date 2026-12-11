@@ -1,0 +1,117 @@
+import 'dart:async';
+
+import 'package:descansovisual/data/break_repository.dart';
+import 'package:descansovisual/sync/sync_backend.dart';
+
+/// The server side shared by several fake devices: one account's data,
+/// stored with the same newest-wins rule as the SQL functions.
+class FakeSyncServer {
+  final docs = <SyncDoc, RemoteDoc>{};
+  final events = <({SyncedEvent event, DateTime createdAt})>[];
+  final _listeners = <void Function()>[];
+  DateTime Function() clock = DateTime.now;
+
+  /// Codes sent per email.
+  final codes = <String, String>{};
+
+  void _notify() {
+    for (final l in [..._listeners]) {
+      l();
+    }
+  }
+}
+
+/// One device's connection to [FakeSyncServer].
+class FakeSyncBackend implements SyncBackend {
+  FakeSyncBackend(this.server, {this._email});
+
+  final FakeSyncServer server;
+  String? _email;
+  final _emails = StreamController<String?>.broadcast();
+
+  /// When true every call fails, like with no connection.
+  bool offline = false;
+  int pushes = 0;
+
+  void _check() {
+    if (offline) throw StateError('offline');
+  }
+
+  @override
+  String? get email => _email;
+
+  @override
+  Stream<String?> get emailChanges => _emails.stream;
+
+  @override
+  Future<void> sendCode(String email) async {
+    _check();
+    server.codes[email] = '123456';
+  }
+
+  @override
+  Future<void> verifyCode(String email, String code) async {
+    _check();
+    if (server.codes[email] != code) throw StateError('wrong code');
+    _email = email;
+    _emails.add(email);
+  }
+
+  @override
+  Future<void> signOut() async {
+    _email = null;
+    _emails.add(null);
+  }
+
+  @override
+  Future<RemoteDoc?> fetch(SyncDoc doc) async {
+    _check();
+    return server.docs[doc];
+  }
+
+  @override
+  Future<bool> push(
+    SyncDoc doc,
+    Map<String, dynamic> data,
+    DateTime changedAt,
+    String device,
+  ) async {
+    _check();
+    pushes++;
+    final current = server.docs[doc];
+    if (current != null && current.changedAt.isAfter(changedAt)) return false;
+    server.docs[doc] = (data: data, changedAt: changedAt);
+    server._notify();
+    return true;
+  }
+
+  @override
+  Future<void> pushEvents(List<SyncedEvent> events) async {
+    _check();
+    var added = false;
+    for (final e in events) {
+      if (server.events.any((s) => s.event.id == e.id)) continue;
+      server.events.add((event: e, createdAt: server.clock()));
+      added = true;
+    }
+    if (added) server._notify();
+  }
+
+  @override
+  Future<RemoteEvents> fetchEvents(DateTime? since) async {
+    _check();
+    final rows = server.events
+        .where((e) => since == null || !e.createdAt.isBefore(since))
+        .toList();
+    return (
+      events: [for (final r in rows) r.event],
+      cursor: rows.isEmpty ? null : rows.last.createdAt,
+    );
+  }
+
+  @override
+  void Function() listen(void Function() onChange) {
+    server._listeners.add(onChange);
+    return () => server._listeners.remove(onChange);
+  }
+}

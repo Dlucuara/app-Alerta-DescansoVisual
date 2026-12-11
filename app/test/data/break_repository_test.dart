@@ -114,6 +114,17 @@ void main() {
           raw.execute('''
             INSERT INTO scheduler_state VALUES
               (1, 1796634000, NULL, NULL, NULL, 0, NULL, 0)''');
+          raw.execute('''
+            CREATE TABLE break_events (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              kind TEXT NOT NULL,
+              outcome TEXT NOT NULL,
+              at INTEGER NOT NULL
+            )''');
+          raw.execute(
+            "INSERT INTO break_events (kind, outcome, at) "
+            "VALUES ('active', 'completed', 1796634000)",
+          );
           raw.execute('PRAGMA user_version = 1');
         },
       ),
@@ -131,6 +142,13 @@ void main() {
     // Migrated timers wait for "Start".
     expect(st.running, isFalse);
     expect(await BreakRepository(old).loadStartWithSystem(), isTrue);
+    // Schema 8: existing rows are ready for their first sync.
+    final events = await BreakRepository(old).unsyncedEvents();
+    expect(events, hasLength(1));
+    expect(events.single.id, hasLength(32));
+    final stamped = await BreakRepository(old).settingsForSync();
+    expect(stamped?.changedAt.millisecondsSinceEpoch, 0);
+    expect(stamped?.pending, isFalse);
   });
 
   test('migrates the appearance from schema 5, keeping the choices', () async {
@@ -159,6 +177,33 @@ void main() {
           raw.execute('''
             INSERT INTO scheduler_state VALUES
               (1, 1796634000, NULL, NULL, NULL, 0, NULL, NULL, 0)''');
+          raw.execute('''
+            CREATE TABLE settings (
+              id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
+              active_enabled INTEGER NOT NULL,
+              active_interval_seconds INTEGER NOT NULL,
+              active_duration_seconds INTEGER NOT NULL,
+              micro_enabled INTEGER NOT NULL,
+              micro_interval_seconds INTEGER NOT NULL,
+              micro_duration_seconds INTEGER NOT NULL,
+              active_hours_start_minutes INTEGER NOT NULL,
+              active_hours_end_minutes INTEGER NOT NULL,
+              active_hours_enabled INTEGER NOT NULL DEFAULT 0,
+              snooze_seconds INTEGER NOT NULL,
+              max_consecutive_snoozes INTEGER NOT NULL,
+              micro_skip_margin_seconds INTEGER NOT NULL
+            )''');
+          raw.execute('''
+            CREATE TABLE break_events (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              kind TEXT NOT NULL,
+              outcome TEXT NOT NULL,
+              at INTEGER NOT NULL
+            )''');
+          raw.execute(
+            "INSERT INTO break_events (kind, outcome, at) "
+            "VALUES ('active', 'completed', 1796634000)",
+          );
           raw.execute('PRAGMA user_version = 5');
         },
       ),
@@ -266,6 +311,106 @@ void main() {
       await pumpEventQueue();
       await repo.addEvent(e);
       await expectation;
+    });
+  });
+
+  group('sync (ADR 0007)', () {
+    late DateTime now;
+    late BreakRepository stamped;
+    var localChanges = 0;
+
+    setUp(() {
+      now = DateTime(2026, 12, 11, 9);
+      localChanges = 0;
+      stamped = BreakRepository(db, now: () => now)
+        ..onLocalChange = () => localChanges++;
+    });
+
+    test('local saves are stamped and pending', () async {
+      expect(await stamped.settingsForSync(), isNull);
+      await stamped.saveSettings(const BreakSettings());
+      await stamped.saveSchedulerState(const SchedulerState());
+      final s = await stamped.settingsForSync();
+      expect(s!.changedAt, now);
+      expect(s.pending, isTrue);
+      expect((await stamped.schedulerStateForSync())!.pending, isTrue);
+      expect(localChanges, 2);
+    });
+
+    test('marking synced keeps a change made after the upload', () async {
+      await stamped.saveSettings(const BreakSettings());
+      final uploaded = now;
+      now = now.add(const Duration(seconds: 3));
+      await stamped.saveSettings(const BreakSettings());
+      await stamped.markSettingsSynced(uploaded);
+      expect((await stamped.settingsForSync())!.pending, isTrue);
+      await stamped.markSettingsSynced(now);
+      expect((await stamped.settingsForSync())!.pending, isFalse);
+    });
+
+    test(
+      'remote values are stored as synced, without a local change',
+      () async {
+        final at = DateTime(2026, 12, 11, 8);
+        await stamped.applyRemoteSchedulerState(
+          SchedulerState(lastActiveBreakAt: at),
+          at,
+        );
+        final st = await stamped.schedulerStateForSync();
+        expect(st!.value.lastActiveBreakAt, at);
+        expect(st.changedAt, at);
+        expect(st.pending, isFalse);
+        expect(localChanges, 0);
+      },
+    );
+
+    test('remote events skip known ids and breaks alike', () async {
+      final at = DateTime(2026, 12, 11, 10);
+      await stamped.addEvent(
+        BreakEvent(
+          kind: BreakKind.active,
+          outcome: BreakOutcome.completed,
+          at: at,
+        ),
+      );
+      final mine = (await stamped.unsyncedEvents()).single;
+      final added = await stamped.addRemoteEvents([
+        mine,
+        (
+          id: 'b' * 32,
+          event: BreakEvent(
+            kind: BreakKind.active,
+            outcome: BreakOutcome.completed,
+            at: at.add(const Duration(seconds: 30)),
+          ),
+        ),
+        (
+          id: 'c' * 32,
+          event: BreakEvent(
+            kind: BreakKind.active,
+            outcome: BreakOutcome.skipped,
+            at: at.add(const Duration(hours: 1)),
+          ),
+        ),
+      ]);
+      expect(added, 1);
+      expect(await stamped.eventsOn(at), hasLength(2));
+      // Downloaded events are not uploaded again.
+      expect((await stamped.unsyncedEvents()).map((e) => e.id), [mine.id]);
+      await stamped.markEventsSynced([mine.id]);
+      expect(await stamped.unsyncedEvents(), isEmpty);
+      await stamped.resetSync();
+      expect(await stamped.unsyncedEvents(), hasLength(2));
+    });
+
+    test('device id and events cursor persist', () async {
+      final id = await stamped.deviceId();
+      expect(await stamped.deviceId(), id);
+      expect(await stamped.eventsCursor(), isNull);
+      await stamped.setEventsCursor(now);
+      expect(await stamped.eventsCursor(), now);
+      await stamped.setEventsCursor(null);
+      expect(await stamped.eventsCursor(), isNull);
     });
   });
 }

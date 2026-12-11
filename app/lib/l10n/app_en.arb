@@ -163,5 +163,51 @@
   "ongoingChannelName": "Break in progress",
   "settingsBlockApps": "Block apps during breaks",
   "settingsBlockAppsOn": "Other apps are covered until the break ends. Hold the emergency exit for 3 s to leave.",
-  "settingsBlockAppsOff": "Not allowed: you only get notifications. Tap to allow \"Display over other apps\"."
+  "settingsBlockAppsOff": "Not allowed: you only get notifications. Tap to allow \"Display over other apps\".",
+  "syncTitle": "Sync devices",
+  "syncSignedOut": "Share the countdown, settings and history between your PC and your phone. Tap to sign in with your email.",
+  "syncStatusSynced": "{email} · up to date",
+  "@syncStatusSynced": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "syncStatusSyncing": "{email} · syncing…",
+  "@syncStatusSyncing": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "syncStatusFailed": "{email} · no connection, will retry",
+  "@syncStatusFailed": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "syncSignOut": "Sign out",
+  "syncSignInTitle": "Sign in with your email",
+  "syncSignInHint": "Use the same email on every device. We send you a code; no password needed.",
+  "syncEmailLabel": "Email",
+  "syncSendCode": "Send code",
+  "syncCodeSent": "We sent a code to {email}. Enter it here.",
+  "@syncCodeSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "syncCodeLabel": "Code",
+  "syncVerify": "Sign in",
+  "syncChangeEmail": "Change email",
+  "syncInvalidEmail": "Enter a valid email.",
+  "syncSendFailed": "Couldn't send the code. Check your connection and try again.",
+  "syncWrongCode": "The code is wrong or has expired.",
+  "cancel": "Cancel"
 }

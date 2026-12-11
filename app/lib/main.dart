@@ -2,18 +2,33 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'sync/sync_config.dart';
 import 'ui/app.dart';
 import 'ui/overlay_break.dart';
 
 /// With `--hidden` (used when starting with Windows) the native runner keeps
 /// the window hidden and the app lives in the tray.
-void main(List<String> args) {
+Future<void> main(List<String> args) async {
   // Bundled font, shown in the app's licenses page.
   LicenseRegistry.addLicense(() async* {
     final text = await rootBundle.loadString('assets/fonts/DSEG-LICENSE.txt');
     yield LicenseEntryWithLineBreaks(['DSEG'], text);
   });
+  // Sync with the user's other devices, when built with a Supabase project
+  // (ADR 0007). It restores the saved session; no network needed here.
+  if (SyncConfig.isConfigured) {
+    WidgetsFlutterBinding.ensureInitialized();
+    try {
+      await Supabase.initialize(
+        url: SyncConfig.url,
+        publishableKey: SyncConfig.publishableKey,
+      );
+    } catch (e) {
+      debugPrint('Sync disabled: $e');
+    }
+  }
   runApp(const ProviderScope(child: DescansoVisualApp()));
 }
 

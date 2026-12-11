@@ -297,4 +297,69 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingsBlockAppsOff =>
       'Sin permiso: solo recibes avisos. Toca para permitir \"Mostrar sobre otras apps\".';
+
+  @override
+  String get syncTitle => 'Sincronizar dispositivos';
+
+  @override
+  String get syncSignedOut =>
+      'Comparte el contador, los ajustes y el historial entre tu PC y tu celular. Toca para entrar con tu correo.';
+
+  @override
+  String syncStatusSynced(String email) {
+    return '$email · al día';
+  }
+
+  @override
+  String syncStatusSyncing(String email) {
+    return '$email · sincronizando…';
+  }
+
+  @override
+  String syncStatusFailed(String email) {
+    return '$email · sin conexión, se reintentará';
+  }
+
+  @override
+  String get syncSignOut => 'Cerrar sesión';
+
+  @override
+  String get syncSignInTitle => 'Entrar con tu correo';
+
+  @override
+  String get syncSignInHint =>
+      'Usa el mismo correo en todos tus dispositivos. Te enviamos un código; no hace falta contraseña.';
+
+  @override
+  String get syncEmailLabel => 'Correo';
+
+  @override
+  String get syncSendCode => 'Enviar código';
+
+  @override
+  String syncCodeSent(String email) {
+    return 'Te enviamos un código a $email. Escríbelo aquí.';
+  }
+
+  @override
+  String get syncCodeLabel => 'Código';
+
+  @override
+  String get syncVerify => 'Entrar';
+
+  @override
+  String get syncChangeEmail => 'Cambiar correo';
+
+  @override
+  String get syncInvalidEmail => 'Escribe un correo válido.';
+
+  @override
+  String get syncSendFailed =>
+      'No se pudo enviar el código. Revisa la conexión e inténtalo de nuevo.';
+
+  @override
+  String get syncWrongCode => 'El código no es válido o ya caducó.';
+
+  @override
+  String get cancel => 'Cancelar';
 }

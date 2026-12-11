@@ -31,13 +31,14 @@ On Android phones and tablets, the app can **block other apps for the length of 
 | Requirements | [requirements.md](docs/en/requirements.md) | [requisitos.md](docs/es/requisitos.md) |
 | Architecture | [architecture.md](docs/en/architecture.md) | [arquitectura.md](docs/es/arquitectura.md) |
 | Roadmap | [roadmap.md](docs/en/roadmap.md) | [roadmap.md](docs/es/roadmap.md) |
+| Sync setup | [sync-setup.md](docs/en/sync-setup.md) | [configurar-sincronizacion.md](docs/es/configurar-sincronizacion.md) |
 | Decisions (ADR) | [docs/adr](docs/adr) | [docs/adr](docs/adr) |
 
 ## Repository layout
 
 ```
 app/       Flutter app (Windows + Android)
-supabase/  Sync backend: schema and policies (next phase, ADR 0007)
+supabase/  Sync backend: schema and policies (ADR 0007)
 docs/      Bilingual documentation and ADRs
 ```
 
