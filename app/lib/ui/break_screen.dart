@@ -11,6 +11,19 @@ import 'break_timer.dart';
 import 'providers.dart';
 import 'theme.dart';
 
+/// Suggestions shown during a break (RF-04), one picked at random.
+List<String> breakTips(AppLocalizations l10n) => [
+  l10n.tipLookFar,
+  l10n.tipBlink,
+  l10n.tipCloseEyes,
+  l10n.tipStretch,
+  l10n.tipWalk,
+  l10n.tipNeck,
+  l10n.tipWater,
+];
+
+const breakTipCount = 7;
+
 /// Opens the break screen and waits until the break ends. Returns how it
 /// ended, or `null` if the screen was closed another way.
 Future<BreakOutcome?> showBreakScreen(
@@ -50,21 +63,11 @@ class _BreakScreenState extends ConsumerState<BreakScreen> {
   late final int _tipIndex;
   bool _finished = false;
 
-  static List<String> _tips(AppLocalizations l10n) => [
-    l10n.tipLookFar,
-    l10n.tipBlink,
-    l10n.tipCloseEyes,
-    l10n.tipStretch,
-    l10n.tipWalk,
-    l10n.tipNeck,
-    l10n.tipWater,
-  ];
-
   @override
   void initState() {
     super.initState();
     _endsAt = ref.read(nowProvider)().add(widget.duration);
-    _tipIndex = (widget.random ?? Random()).nextInt(7);
+    _tipIndex = (widget.random ?? Random()).nextInt(breakTipCount);
   }
 
   Future<void> _finish(BreakOutcome outcome) async {
@@ -138,7 +141,7 @@ class _BreakScreenState extends ConsumerState<BreakScreen> {
                       ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 360),
                         child: Text(
-                          _tips(l10n)[_tipIndex],
+                          breakTips(l10n)[_tipIndex],
                           textAlign: TextAlign.center,
                           style: theme.textTheme.titleMedium,
                         ),

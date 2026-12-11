@@ -53,12 +53,12 @@ flowchart TB
 
 ## Bloqueo de apps durante el descanso (Android)
 
-Decisión en [ADR 0003](../adr/0003-android-break-lock.md).
+Decisiones en [ADR 0003](../adr/0003-android-break-lock.md) y [ADR 0009](../adr/0009-android-break-overlay.md).
 
-1. Al llegar la hora, la alarma despierta la app, que inicia un **servicio en primer plano** con notificación visible.
-2. El servicio dibuja una ventana `TYPE_APPLICATION_OVERLAY` a pantalla completa (permiso `SYSTEM_ALERT_WINDOW`, "Mostrar sobre otras apps") con la cuenta regresiva. Queda encima de cualquier app, también si el usuario pulsa Inicio o Recientes.
-3. Al terminar la pausa, o con la salida de emergencia (mantener 3 s), el servicio quita la capa y registra el resultado.
-4. Se implementa en Kotlin dentro de `app/android/` y se comunica con Dart mediante un *platform channel*.
+1. Al llegar la hora (la alarma con la app cerrada, o el temporizador de la propia app), Kotlin (`BreakSession`) muestra una ventana `TYPE_APPLICATION_OVERLAY` a pantalla completa (permiso `SYSTEM_ALERT_WINDOW`, "Mostrar sobre otras apps") y después inicia un **servicio en primer plano** con una notificación fija. Queda encima de cualquier app, también si el usuario pulsa Inicio o Recientes.
+2. La capa la dibuja un segundo motor de Flutter (`overlayMain`) con el estilo de temporizador elegido y una sugerencia. Mientras suena el teléfono o hay una llamada, se aparta.
+3. Al terminar el descanso (alarma exacta), o con la salida de emergencia (mantener 3 s, "interrumpido"), Kotlin quita la capa, avisa "Descanso terminado" (también en la pantalla de bloqueo), programa el siguiente descanso según el plan que mandó Dart y guarda el resultado. La app lo registra cuando se ejecuta.
+4. Sin el permiso, la alarma muestra una notificación y la app enseña su propia pantalla de descanso. Ajustes muestra el estado y abre la pantalla del permiso.
 
 **Límites:** el usuario puede revocar el permiso en Ajustes, bajar el panel de notificaciones o apagar la pantalla; algunas marcas cierran servicios en segundo plano. Es un compromiso personal, no un bloqueo inviolable. En v0.2 se evaluará un `AccessibilityService` que reabra la capa si se cambia de app, sabiendo que Google Play exige divulgación y declaración para ese uso.
 

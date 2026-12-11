@@ -17,7 +17,13 @@ final desktopShellProvider = Provider<DesktopShell>((ref) {
 /// System alarms for breaks (Android). Override in tests.
 final breakAlarmsProvider = Provider<BreakAlarms>(
   (ref) =>
-      Platform.isAndroid ? const AndroidBreakAlarms() : const NoopBreakAlarms(),
+      Platform.isAndroid ? AndroidBreakAlarms() : const NoopBreakAlarms(),
+);
+
+/// Whether breaks can cover other apps ("Display over other apps");
+/// refreshed when the app comes back to the foreground.
+final overlayAllowedProvider = FutureProvider<bool>(
+  (ref) => ref.watch(breakAlarmsProvider).canDrawOverlays(),
 );
 
 /// Whether break alarms fire on time; refreshed when the app comes back to

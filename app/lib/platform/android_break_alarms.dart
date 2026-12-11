@@ -1,44 +1,63 @@
 import 'package:flutter/services.dart';
 
+import '../core/core.dart';
 import 'break_alarms.dart';
 
-/// [BreakAlarms] backed by the Kotlin `BreakAlarms` (AlarmManager), through
-/// a method channel.
+/// [BreakAlarms] backed by the Kotlin `BreakAlarms` (AlarmManager) and
+/// `BreakSession` (overlay), through a method channel.
 class AndroidBreakAlarms implements BreakAlarms {
-  const AndroidBreakAlarms();
+  AndroidBreakAlarms() {
+    _channel.setMethodCallHandler((call) async {
+      if (call.method == 'resultsReady') _onResults?.call();
+    });
+  }
 
   static const _channel = MethodChannel('descansovisual/alarms');
 
+  void Function()? _onResults;
+
   @override
   bool get isSupported => true;
+
+  @override
+  set onResults(void Function()? callback) => _onResults = callback;
 
   @override
   Future<void> requestNotificationPermission() =>
       _channel.invokeMethod('requestNotificationPermission');
 
   @override
-  Future<void> schedule(DateTime at, BreakAlarmTexts texts) =>
-      _channel.invokeMethod('schedule', {
-        'at': at.millisecondsSinceEpoch,
-        'title': texts.title,
-        'body': texts.body,
-        'action': texts.action,
-        'channel': texts.channel,
-        'countdownTitle': texts.countdownTitle,
-        'countdownBody': texts.countdownBody,
-        'countdownChannel': texts.countdownChannel,
-      });
+  Future<void> schedule(DateTime at, BreakPlan plan) => _channel.invokeMethod(
+    'schedule',
+    {'at': at.millisecondsSinceEpoch, 'plan': plan.toMap()},
+  );
 
   @override
   Future<void> cancel() => _channel.invokeMethod('cancel');
 
   @override
-  Future<void> scheduleBreakEnd(DateTime at, BreakEndTexts texts) =>
+  Future<bool> startBreak(BreakPlan plan) async =>
+      await _channel.invokeMethod<bool>('startBreak', {'plan': plan.toMap()}) ??
+      false;
+
+  @override
+  Future<List<BreakResult>> takeResults() async {
+    final raw = await _channel.invokeListMethod<Map>('takeResults') ?? [];
+    return [
+      for (final r in raw)
+        (
+          kind: BreakKind.values.byName(r['kind'] as String),
+          outcome: BreakOutcome.values.byName(r['outcome'] as String),
+          at: DateTime.fromMillisecondsSinceEpoch((r['at'] as num).toInt()),
+        ),
+    ];
+  }
+
+  @override
+  Future<void> scheduleBreakEnd(DateTime at, BreakTexts texts) =>
       _channel.invokeMethod('scheduleBreakEnd', {
         'at': at.millisecondsSinceEpoch,
-        'title': texts.title,
-        'body': texts.body,
-        'channel': texts.channel,
+        'texts': texts.toMap(),
       });
 
   @override
@@ -51,4 +70,12 @@ class AndroidBreakAlarms implements BreakAlarms {
   @override
   Future<void> openExactAlarmSettings() =>
       _channel.invokeMethod('openExactAlarmSettings');
+
+  @override
+  Future<bool> canDrawOverlays() async =>
+      await _channel.invokeMethod<bool>('canDrawOverlays') ?? false;
+
+  @override
+  Future<void> openOverlaySettings() =>
+      _channel.invokeMethod('openOverlaySettings');
 }
