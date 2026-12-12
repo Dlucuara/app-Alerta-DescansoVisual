@@ -12,15 +12,15 @@ class FakeSyncServer {
   final tokens = <String, String>{};
   final pushes = <(String, Map<String, Object?>)>[];
   final events = <({SyncedEvent event, DateTime createdAt})>[];
-  final _listeners = <void Function()>[];
+  final _listeners = <void Function(SyncDoc?, RemoteDoc?)>[];
   DateTime Function() clock = DateTime.now;
 
   /// Codes sent per email.
   final codes = <String, String>{};
 
-  void _notify() {
+  void _notify([SyncDoc? doc, RemoteDoc? row]) {
     for (final l in [..._listeners]) {
-      l();
+      l(doc, row);
     }
   }
 }
@@ -99,8 +99,9 @@ class FakeSyncBackend implements SyncBackend {
     pushes++;
     final current = server.docs[doc];
     if (current != null && current.changedAt.isAfter(changedAt)) return false;
-    server.docs[doc] = (data: data, changedAt: changedAt);
-    server._notify();
+    final row = (data: data, changedAt: changedAt);
+    server.docs[doc] = row;
+    server._notify(doc, row);
     return true;
   }
 
@@ -146,7 +147,7 @@ class FakeSyncBackend implements SyncBackend {
   }
 
   @override
-  void Function() listen(void Function() onChange) {
+  void Function() listen(void Function(SyncDoc?, RemoteDoc?) onChange) {
     server._listeners.add(onChange);
     return () => server._listeners.remove(onChange);
   }

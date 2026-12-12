@@ -77,7 +77,9 @@ abstract interface class SyncBackend {
   /// Sends [payload] by push to the account's other devices (not [device]).
   Future<void> notifyDevices(String device, Map<String, Object?> payload);
 
-  /// Calls [onChange] when another device changes the shared data, until the
-  /// returned function is called.
-  void Function() listen(void Function() onChange);
+  /// Calls [onChange] when the shared data changes on the server, until the
+  /// returned function is called. For the settings and the scheduler state
+  /// it passes the new row, so it can be applied without downloading it;
+  /// for anything else both are `null`.
+  void Function() listen(void Function(SyncDoc? doc, RemoteDoc? row) onChange);
 }

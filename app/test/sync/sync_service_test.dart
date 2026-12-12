@@ -242,6 +242,22 @@ void main() {
     expect(server.pushes, hasLength(1));
   });
 
+  test('a change heard by realtime applies without downloading', () async {
+    phone.sync.start();
+    await phone.sync.whenIdle();
+    final changes = expectLater(phone.sync.remoteChanges, emits(null));
+    await pc.repo.saveSchedulerState(
+      SchedulerState(lastActiveBreakAt: DateTime(2026, 12, 11, 9, 30)),
+    );
+    await pc.sync.sync();
+    // No phone.sync.sync(): the realtime row is enough.
+    await changes;
+    expect(
+      (await phone.repo.loadSchedulerState()).lastActiveBreakAt,
+      DateTime(2026, 12, 11, 9, 30),
+    );
+  });
+
   test('a local change is uploaded after a short wait', () async {
     final fast = SyncService(
       repo: pc.repo,

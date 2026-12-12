@@ -204,6 +204,51 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('an overlay removed by push does not block later breaks', (
+    tester,
+  ) async {
+    final alarms = FakeBreakAlarms()..overlay = true;
+    repo.schedulerState = SchedulerState(
+      lastActiveBreakAt: DateTime(2026, 12, 7, 8),
+    );
+    clock.now = DateTime(2026, 12, 7, 8, 59, 58);
+    await pumpApp(
+      tester,
+      repo: repo,
+      clock: clock,
+      alarms: alarms,
+      sync: FakeSyncBackend(server, email: email),
+    );
+    await advance(tester, clock, const Duration(seconds: 3));
+    expect(alarms.startedPlan, isNotNull);
+    // Android removed it (ended on another device) without a result.
+    alarms.startedPlan = null;
+    alarms.calls.clear();
+
+    // Later the PC starts a break now.
+    final begun = clock.now.add(const Duration(minutes: 10));
+    clock.now = begun;
+    await FakeSyncBackend(server, email: email).push(
+      SyncDoc.schedulerState,
+      schedulerStateToJson(
+        SchedulerState(
+          lastActiveBreakAt: begun.subtract(const Duration(minutes: 5)),
+          ongoingBreak: (
+            kind: BreakKind.active,
+            startedAt: begun,
+            duration: const Duration(minutes: 5),
+          ),
+        ),
+      ),
+      begun,
+      'pc',
+    );
+    await advance(tester, clock, const Duration(seconds: 2));
+    expect(alarms.calls, contains('startBreak'));
+    expect(alarms.startedPlan, isNotNull);
+    await unmount(tester);
+  });
+
   testWidgets('a failed code request says why', (tester) async {
     final backend = FakeSyncBackend(server)
       ..sendError = const SignInError(SignInErrorKind.rateLimited);

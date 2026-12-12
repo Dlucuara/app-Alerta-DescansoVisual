@@ -71,6 +71,7 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
     if (!_alarms.isSupported) return;
     switch (state) {
       case AppLifecycleState.resumed:
+        _forgetEndedOverlay();
         _alarms.cancel();
         ref.invalidate(exactAlarmsProvider);
         ref.invalidate(overlayAllowedProvider);
@@ -134,6 +135,18 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
   /// Whether the running break is the Android overlay (it ends outside the
   /// app; [_drain] then clears [_breakOpen]).
   bool _overlayBreak = false;
+
+  /// Clears the overlay break if Android no longer shows it without a
+  /// result to record (it ended on another device, by push): otherwise
+  /// this device would skip every later break.
+  Future<void> _forgetEndedOverlay() async {
+    if (!_overlayBreak || !_alarms.isSupported) return;
+    await _drainResults();
+    if (!_overlayBreak || await _alarms.isBreakShowing()) return;
+    _overlayBreak = false;
+    _breakOpen = false;
+    _breakState = null;
+  }
 
   /// What Android needs to run a break of [kind] starting at [start] and to
   /// schedule the next one if the app is not running then.
@@ -207,7 +220,12 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
         _breakState = null;
       }
     }
+    await _forgetEndedOverlay();
     // A break started on another device shows here too.
+    debugPrint(
+      'Sync: remote change; ongoing break: ${st.ongoingBreak}, '
+      'break open here: $_breakOpen',
+    );
     await _maybeStartBreak(ref.read(nowProvider)());
     if (_alarms.isSupported && !_inForeground) await _scheduleAlarm();
   }

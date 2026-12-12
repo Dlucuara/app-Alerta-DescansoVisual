@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+
 import '../data/break_repository.dart';
 import 'push_payload.dart';
 import 'sync_backend.dart';
@@ -42,7 +44,8 @@ class SyncService {
     required this._backend,
     DateTime Function()? now,
     this.pushToken,
-    this.debounce = const Duration(seconds: 1),
+    this.debounce = const Duration(milliseconds: 100),
+    this.pullDelay = const Duration(milliseconds: 1500),
     this.refreshEvery = const Duration(minutes: 5),
     this.retryAfter = const Duration(seconds: 30),
   }) : _now = now ?? DateTime.now;
@@ -58,6 +61,10 @@ class SyncService {
 
   /// Wait after a change before uploading, to group quick changes.
   final Duration debounce;
+
+  /// Wait after another device's change before the full sync that brings
+  /// the history; the settings and state it changed apply at once.
+  final Duration pullDelay;
   final Duration refreshEvery;
   final Duration retryAfter;
 
@@ -74,6 +81,8 @@ class SyncService {
   StreamSubscription<String?>? _accountSub;
   void Function()? _stopListening;
   Timer? _debounceTimer;
+  Timer? _pullTimer;
+  Future<void> _queue = Future.value();
   Timer? _refreshTimer;
   Timer? _retryTimer;
   Future<void>? _running;
@@ -132,7 +141,7 @@ class SyncService {
       _setStatus(const SyncStatus(SyncPhase.signedOut));
       return;
     }
-    _stopListening = _backend.listen(requestSync);
+    _stopListening = _backend.listen(_onServerChange);
     _refreshTimer = Timer.periodic(refreshEvery, (_) => sync());
     sync();
   }
@@ -143,6 +152,70 @@ class SyncService {
     _debounceTimer = Timer(debounce, sync);
   }
 
+  /// The server changed (realtime). A new settings or state row applies at
+  /// once; the history follows in a full sync shortly after.
+  void _onServerChange(SyncDoc? doc, RemoteDoc? row) {
+    if (doc != null && row != null) {
+      _serial(() => _applyIncoming(doc, row));
+    }
+    _pullTimer?.cancel();
+    _pullTimer = Timer(pullDelay, sync);
+  }
+
+  /// Stores [row] unless this device has a change that is pending or not
+  /// older (its own upload coming back, for example).
+  Future<void> _applyIncoming(SyncDoc doc, RemoteDoc row) async {
+    try {
+      final applied = switch (doc) {
+        SyncDoc.settings => await _applyRow(
+          row,
+          load: _repo.settingsForSync,
+          apply: _repo.applyRemoteSettings,
+          decode: settingsFromJson,
+        ),
+        SyncDoc.schedulerState => await _applyRow(
+          row,
+          load: _repo.schedulerStateForSync,
+          apply: _repo.applyRemoteSchedulerState,
+          decode: schedulerStateFromJson,
+        ),
+      };
+      if (applied) {
+        _log('applied ${doc.name} from another device');
+        _remoteChanges.add(null);
+      }
+    } catch (e) {
+      _log('could not apply ${doc.name}: $e');
+    }
+  }
+
+  Future<bool> _applyRow<T>(
+    RemoteDoc row, {
+    required Future<Stamped<T>?> Function() load,
+    required Future<void> Function(T, DateTime) apply,
+    required T? Function(Map<String, dynamic>) decode,
+  }) async {
+    final local = await load();
+    if (local != null &&
+        (local.pending || !row.changedAt.isAfter(local.changedAt))) {
+      return false;
+    }
+    final value = decode(row.data);
+    if (value == null) return false;
+    await apply(value, row.changedAt);
+    return true;
+  }
+
+  /// Runs [step] after the previous ones, so syncs and realtime changes do
+  /// not interleave.
+  Future<T> _serial<T>(Future<T> Function() step) {
+    final result = _queue.then((_) => step());
+    _queue = result.then<void>((_) {}, onError: (_) {});
+    return result;
+  }
+
+  static void _log(String message) => debugPrint('Sync: $message');
+
   /// Uploads local changes and downloads the other devices' ones. Calls made
   /// during a sync lead to one more sync after it.
   Future<void> sync() {
@@ -151,7 +224,7 @@ class SyncService {
       _again = true;
       return running;
     }
-    return _running = _sync().whenComplete(() {
+    return _running = _serial(_sync).whenComplete(() {
       _running = null;
       if (_again) {
         _again = false;
@@ -172,17 +245,9 @@ class SyncService {
       ),
     );
     try {
+      final started = DateTime.now();
       final device = await _repo.deviceId();
-      final settings = await _syncDoc(
-        SyncDoc.settings,
-        device: device,
-        load: _repo.settingsForSync,
-        touch: _repo.saveSettings,
-        apply: _repo.applyRemoteSettings,
-        markSynced: _repo.markSettingsSynced,
-        encode: settingsToJson,
-        decode: settingsFromJson,
-      );
+      // The countdown first: it is what other devices wait for.
       final state = await _syncDoc(
         SyncDoc.schedulerState,
         device: device,
@@ -193,16 +258,39 @@ class SyncService {
         encode: schedulerStateToJson,
         decode: schedulerStateFromJson,
       );
+      final settings = await _syncDoc(
+        SyncDoc.settings,
+        device: device,
+        load: _repo.settingsForSync,
+        touch: _repo.saveSettings,
+        apply: _repo.applyRemoteSettings,
+        markSynced: _repo.markSettingsSynced,
+        encode: settingsToJson,
+        decode: settingsFromJson,
+      );
+      if (settings.stored || state.stored) _remoteChanges.add(null);
+      if (settings.uploaded || state.uploaded) {
+        _log(
+          'uploaded${state.uploaded ? ' state' : ''}'
+          '${settings.uploaded ? ' settings' : ''} in '
+          '${DateTime.now().difference(started).inMilliseconds} ms',
+        );
+        unawaited(_notify(device));
+      }
+      if (settings.stored || state.stored) {
+        _log(
+          'downloaded${state.stored ? ' state' : ''}'
+          '${settings.stored ? ' settings' : ''}',
+        );
+      }
       final eventsChanged = await _syncEvents();
       _setStatus(
         SyncStatus(SyncPhase.synced, email: email, lastSyncedAt: _now()),
       );
-      if (settings.stored || state.stored || eventsChanged) {
-        _remoteChanges.add(null);
-      }
-      if (settings.uploaded || state.uploaded) await _notify(device);
+      if (eventsChanged) _remoteChanges.add(null);
       await _savePushToken(device);
-    } catch (_) {
+    } catch (e) {
+      _log('failed: $e');
       _setStatus(
         SyncStatus(
           SyncPhase.failed,
@@ -225,8 +313,9 @@ class SyncService {
         device,
         pushPayload(settings, st.value, _now(), changedAt: st.changedAt),
       );
-    } catch (_) {
+    } catch (e) {
       // Push not set up, or no connection: realtime and refresh still work.
+      _log('push failed: $e');
     }
   }
 
@@ -238,8 +327,10 @@ class SyncService {
       if (token == null || token == _savedToken) return;
       await _backend.savePushToken(device, token);
       _savedToken = token;
-    } catch (_) {
+      _log('push token saved');
+    } catch (e) {
       // Retried on the next sync.
+      _log('could not save the push token: $e');
     }
   }
 
@@ -264,6 +355,24 @@ class SyncService {
 
     const nothing = (stored: false, uploaded: false);
     var local = await load();
+    // Changed here: upload right away; the server refuses it only if it has
+    // a newer change, which then wins.
+    if (local != null &&
+        local.pending &&
+        local.changedAt.millisecondsSinceEpoch != 0) {
+      if (await _backend.push(
+        doc,
+        encode(local.value),
+        local.changedAt,
+        device,
+      )) {
+        await markSynced(local.changedAt);
+        return (stored: false, uploaded: true);
+      }
+      final newer = await _backend.fetch(doc);
+      if (newer == null) return nothing;
+      return (stored: await store(newer), uploaded: false);
+    }
     final remote = await _backend.fetch(doc);
     if (local == null) {
       if (remote == null) return nothing;
@@ -323,6 +432,7 @@ class SyncService {
     await _accountSub?.cancel();
     _stopListening?.call();
     _debounceTimer?.cancel();
+    _pullTimer?.cancel();
     _refreshTimer?.cancel();
     _retryTimer?.cancel();
     await _remoteChanges.close();

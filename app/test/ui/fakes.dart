@@ -384,6 +384,9 @@ class FakeBreakAlarms implements BreakAlarms {
   Future<String?> pushToken() async => token;
 
   @override
+  Future<bool> isBreakShowing() async => startedPlan != null;
+
+  @override
   Future<void> endBreak() async {
     startedPlan = null;
     calls.add('endBreak');

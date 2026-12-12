@@ -45,6 +45,18 @@ class SupabaseSyncBackend implements SyncBackend {
         _client.auth.verifyOTP(email: email, token: code, type: OtpType.email),
   );
 
+  /// The settings or state row carried by a realtime change, if complete.
+  static RemoteDoc? _row(PostgresChangePayload payload) {
+    final record = payload.newRecord;
+    final data = record['data'];
+    final changedAt = record['changed_at'];
+    if (data is! Map || changedAt is! String) return null;
+    return (
+      data: Map<String, dynamic>.from(data),
+      changedAt: DateTime.parse(changedAt).toLocal(),
+    );
+  }
+
   /// The `message` of a JSON error body, or [body] itself.
   static String _serverMessage(String body) {
     try {
@@ -184,14 +196,15 @@ class SupabaseSyncBackend implements SyncBackend {
     String device,
     Map<String, Object?> payload,
   ) async {
-    await _client.functions.invoke(
+    final res = await _client.functions.invoke(
       'notify-devices',
       body: {'device': device, 'plan': payload},
     );
+    debugPrint('Sync push: ${res.status} ${res.data}');
   }
 
   @override
-  void Function() listen(void Function() onChange) {
+  void Function() listen(void Function(SyncDoc? doc, RemoteDoc? row) onChange) {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) return () {};
     final filter = PostgresChangeFilter(
@@ -200,20 +213,24 @@ class SupabaseSyncBackend implements SyncBackend {
       value: userId,
     );
     var channel = _client.channel('sync-$userId');
-    for (final table in [
-      'sync_settings',
-      'sync_scheduler_state',
-      'break_events',
-    ]) {
+    const tables = {
+      'sync_settings': SyncDoc.settings,
+      'sync_scheduler_state': SyncDoc.schedulerState,
+      'break_events': null,
+    };
+    for (final MapEntry(key: table, value: doc) in tables.entries) {
       channel = channel.onPostgresChanges(
         event: PostgresChangeEvent.all,
         schema: 'public',
         table: table,
         filter: filter,
-        callback: (_) => onChange(),
+        callback: (payload) =>
+            onChange(doc, doc == null ? null : _row(payload)),
       );
     }
-    channel.subscribe();
+    channel.subscribe((status, error) {
+      debugPrint('Sync realtime: $status${error == null ? '' : ' $error'}');
+    });
     return () => _client.removeChannel(channel);
   }
 }
