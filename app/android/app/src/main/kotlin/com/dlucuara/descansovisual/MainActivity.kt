@@ -12,7 +12,23 @@ import io.flutter.plugin.common.MethodChannel
 import org.json.JSONObject
 
 class MainActivity : FlutterActivity() {
+    companion object {
+        /** Whether the app is on screen; then it follows changes itself. */
+        @Volatile
+        var inForeground = false
+    }
+
     private var channel: MethodChannel? = null
+
+    override fun onResume() {
+        super.onResume()
+        inForeground = true
+    }
+
+    override fun onPause() {
+        inForeground = false
+        super.onPause()
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -37,6 +53,7 @@ class MainActivity : FlutterActivity() {
                     BreakSession.start(this, JSONObject(call.argument<Map<String, Any?>>("plan")!!)),
                 )
                 "takeResults" -> result.success(BreakSession.takeResults(this))
+                "pushToken" -> BreakPush.token(this) { result.success(it) }
                 "endBreak" -> {
                     BreakSession.finish(this, null)
                     result.success(null)

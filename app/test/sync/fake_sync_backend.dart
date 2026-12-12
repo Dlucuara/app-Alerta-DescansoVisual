@@ -7,6 +7,10 @@ import 'package:descansovisual/sync/sync_backend.dart';
 /// stored with the same newest-wins rule as the SQL functions.
 class FakeSyncServer {
   final docs = <SyncDoc, RemoteDoc>{};
+
+  /// Push tokens by device, and the pushes sent: (to device, payload).
+  final tokens = <String, String>{};
+  final pushes = <(String, Map<String, Object?>)>[];
   final events = <({SyncedEvent event, DateTime createdAt})>[];
   final _listeners = <void Function()>[];
   DateTime Function() clock = DateTime.now;
@@ -122,6 +126,23 @@ class FakeSyncBackend implements SyncBackend {
       events: [for (final r in rows) r.event],
       cursor: rows.isEmpty ? null : rows.last.createdAt,
     );
+  }
+
+  @override
+  Future<void> savePushToken(String device, String token) async {
+    _check();
+    server.tokens[device] = token;
+  }
+
+  @override
+  Future<void> notifyDevices(
+    String device,
+    Map<String, Object?> payload,
+  ) async {
+    _check();
+    for (final to in server.tokens.keys) {
+      if (to != device) server.pushes.add((to, payload));
+    }
   }
 
   @override

@@ -38,10 +38,21 @@ Editing the templates needs your own mail server (**Authentication → Emails �
 
 4. In the app: **Settings → Sync devices**, enter the email and the code. Do the same on every device with the same email.
 
+## 4. Push to the phone (optional)
+
+Without push, a phone with the app closed or asleep only catches up when the app opens. With push, a change made on another device reaches it at once.
+
+1. In the [Firebase console](https://console.firebase.google.com), create a project and add an Android app with the package `com.dlucuara.descansovisual`. Download `google-services.json` into `app/android/app/` (git ignores it). Without it the app builds without push.
+2. **Firebase → Project settings → Service accounts → Generate new private key**: keep the downloaded JSON private (not in git).
+3. In Supabase, **SQL Editor**: run [`supabase/migrations/20261212000000_push_tokens.sql`](../../supabase/migrations/20261212000000_push_tokens.sql).
+4. **Edge Functions → Secrets**: add `FCM_SERVICE_ACCOUNT` with the whole content of the JSON of step 2.
+5. **Edge Functions → Deploy a new function → Via Editor**: name it `notify-devices`, paste [`supabase/functions/notify-devices/index.ts`](../../supabase/functions/notify-devices/index.ts) and deploy. (Or with the CLI: `npx supabase functions deploy notify-devices --project-ref <project-ref>`.)
+6. Install the app on the phone again and open it once signed in, so it uploads its push token.
+
 ## How it behaves
 
 - The newest change wins: settings and the countdown changed on a device replace the server's unless the server has a newer change. History entries are only added; a break that two devices showed at once is counted once.
 - Open apps hear about changes at once (realtime) and also check every 5 minutes and when they come to the foreground. Without a connection the app keeps working and uploads later.
 - A break that starts on one device (when due or with "Start break now") shows on the others for the time left. When it is completed, snoozed or skipped on one, it closes on the others, also the Android overlay.
-- Apps keep listening in the background (Windows tray, Android while the app is alive). On Android with the app closed or the phone asleep there is no push message yet (planned with Firebase): the phone catches up when the app opens.
+- Apps keep listening in the background (Windows tray, Android while the app is alive). With push set up (step 4), a phone with the app closed or asleep also follows each change at once: it shows or ends the break and schedules the next one. Without it, the phone catches up when the app opens.
 - Free Supabase projects pause after a week without use; restore them from the dashboard.

@@ -55,6 +55,7 @@ object BreakAlarms {
 
     /** Schedules the next break, replacing any, and shows the countdown. */
     fun schedule(context: Context, atMillis: Long, plan: JSONObject) {
+        BreakPush.saveTemplate(context, plan)
         prefs(context).edit().clear()
             .putLong("at", atMillis)
             .putString("plan", plan.toString())
@@ -92,7 +93,11 @@ object BreakAlarms {
         prefs.edit().clear().commit()
         NotificationManagerCompat.from(context).cancel(ID_COUNTDOWN)
         if (BreakSession.start(context, plan)) return
+        notifyBreak(context, plan)
+    }
 
+    /** Reminds of a break with a notification that opens the app. */
+    fun notifyBreak(context: Context, plan: JSONObject) {
         val texts = plan.getJSONObject("texts")
         val open = openAppIntent(context)
         ensureChannel(context, CHANNEL_BREAKS, texts.getString("channel"), NotificationManager.IMPORTANCE_HIGH)

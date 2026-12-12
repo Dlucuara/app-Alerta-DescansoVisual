@@ -38,10 +38,21 @@ Para editar las plantillas hace falta un servidor de correo propio (**Authentica
 
 4. En la app: **Ajustes → Sincronizar dispositivos**, escribe el correo y el código. Haz lo mismo en cada dispositivo con el mismo correo.
 
+## 4. Push al celular (opcional)
+
+Sin push, un celular con la app cerrada o dormido solo se pone al día al abrir la app. Con push, un cambio hecho en otro dispositivo le llega al instante.
+
+1. En la [consola de Firebase](https://console.firebase.google.com), crea un proyecto y añade una app Android con el paquete `com.dlucuara.descansovisual`. Descarga `google-services.json` en `app/android/app/` (git lo ignora). Sin él la app se compila sin push.
+2. **Firebase → Configuración del proyecto → Cuentas de servicio → Generar nueva clave privada**: guarda el JSON descargado en privado (fuera de git).
+3. En Supabase, **SQL Editor**: ejecuta [`supabase/migrations/20261212000000_push_tokens.sql`](../../supabase/migrations/20261212000000_push_tokens.sql).
+4. **Edge Functions → Secrets**: añade `FCM_SERVICE_ACCOUNT` con todo el contenido del JSON del paso 2.
+5. **Edge Functions → Deploy a new function → Via Editor**: llámala `notify-devices`, pega [`supabase/functions/notify-devices/index.ts`](../../supabase/functions/notify-devices/index.ts) y despliégala. (O con la CLI: `npx supabase functions deploy notify-devices --project-ref <project-ref>`.)
+6. Vuelve a instalar la app en el celular y ábrela una vez con la sesión iniciada, para que suba su token de push.
+
 ## Cómo se comporta
 
 - Gana el cambio más reciente: los ajustes y el contador cambiados en un dispositivo reemplazan los del servidor, salvo que el servidor tenga un cambio más nuevo. El historial solo se suma; un descanso que dos dispositivos mostraron a la vez cuenta una sola vez.
 - Las apps abiertas se enteran de los cambios al instante (tiempo real) y además revisan cada 5 minutos y al volver al primer plano. Sin conexión la app sigue funcionando y sube los cambios después.
 - Un descanso que empieza en un dispositivo (al tocar o con "Empezar descanso ahora") aparece en los demás por el tiempo que le queda. Si se completa, pospone o salta en uno, se cierra en los demás, también la capa de Android.
-- Las apps siguen escuchando en segundo plano (bandeja de Windows, Android mientras la app sigue viva). En Android con la app cerrada o el celular dormido todavía no hay mensajes push (previsto con Firebase): el celular se pone al día al abrir la app.
+- Las apps siguen escuchando en segundo plano (bandeja de Windows, Android mientras la app sigue viva). Con el push configurado (paso 4), un celular con la app cerrada o dormido también sigue cada cambio al instante: muestra o termina el descanso y programa el siguiente. Sin él, el celular se pone al día al abrir la app.
 - Los proyectos gratuitos de Supabase se pausan tras una semana sin uso; se reactivan desde el panel.

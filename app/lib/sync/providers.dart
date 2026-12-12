@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/providers.dart';
+import '../platform/providers.dart';
 import 'supabase_sync_backend.dart';
 import 'sync_backend.dart';
 import 'sync_config.dart';
@@ -23,9 +24,11 @@ final syncBackendProvider = Provider<SyncBackend?>((ref) {
 final syncServiceProvider = Provider<SyncService?>((ref) {
   final backend = ref.watch(syncBackendProvider);
   if (backend == null) return null;
+  final alarms = ref.watch(breakAlarmsProvider);
   final service = SyncService(
     repo: ref.watch(breakRepositoryProvider),
     backend: backend,
+    pushToken: alarms.isSupported ? alarms.pushToken : null,
   );
   ref.onDispose(service.dispose);
   return service;

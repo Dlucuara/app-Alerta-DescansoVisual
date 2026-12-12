@@ -170,6 +170,27 @@ class SupabaseSyncBackend implements SyncBackend {
   }
 
   @override
+  Future<void> savePushToken(String device, String token) async {
+    await _client.from('push_tokens').upsert({
+      'device_id': device,
+      'token': token,
+      'platform': 'android',
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    }, onConflict: 'user_id,device_id');
+  }
+
+  @override
+  Future<void> notifyDevices(
+    String device,
+    Map<String, Object?> payload,
+  ) async {
+    await _client.functions.invoke(
+      'notify-devices',
+      body: {'device': device, 'plan': payload},
+    );
+  }
+
+  @override
   void Function() listen(void Function() onChange) {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) return () {};

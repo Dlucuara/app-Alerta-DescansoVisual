@@ -49,3 +49,6 @@ app.*.map.json
 
 # Supabase project for sync (see supabase.example.json)
 /supabase.json
+
+# Firebase project for push (see docs/en/sync-setup.md)
+/android/app/google-services.json

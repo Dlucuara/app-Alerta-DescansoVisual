@@ -378,6 +378,11 @@ class FakeBreakAlarms implements BreakAlarms {
   @override
   set onResults(void Function()? callback) => resultsCallback = callback;
 
+  String? token;
+
+  @override
+  Future<String?> pushToken() async => token;
+
   @override
   Future<void> endBreak() async {
     startedPlan = null;

@@ -52,6 +52,7 @@ object BreakSession {
      */
     fun start(context: Context, plan: JSONObject): Boolean {
         val app = context.applicationContext
+        BreakPush.saveTemplate(app, plan)
         if (!canDrawOverlays(app)) return false
         finishStale(app)
         if (isRunning(app)) {

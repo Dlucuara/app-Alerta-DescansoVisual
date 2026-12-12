@@ -71,6 +71,12 @@ abstract interface class SyncBackend {
   /// Events the server received at or after [since] (all if `null`).
   Future<RemoteEvents> fetchEvents(DateTime? since);
 
+  /// Stores this device's push token, so other devices can wake it.
+  Future<void> savePushToken(String device, String token);
+
+  /// Sends [payload] by push to the account's other devices (not [device]).
+  Future<void> notifyDevices(String device, Map<String, Object?> payload);
+
   /// Calls [onChange] when another device changes the shared data, until the
   /// returned function is called.
   void Function() listen(void Function() onChange);

@@ -213,6 +213,35 @@ void main() {
     },
   );
 
+  test('an uploaded change is pushed to the other devices', () async {
+    final pushing = SyncService(
+      repo: phone.repo,
+      backend: phone.backend,
+      now: () => phone.clock,
+      pushToken: () async => 'phone-token',
+      debounce: const Duration(hours: 1),
+      refreshEvery: const Duration(hours: 1),
+      retryAfter: const Duration(hours: 1),
+    );
+    addTearDown(pushing.dispose);
+    await pushing.sync();
+    expect(server.tokens, {await phone.repo.deviceId(): 'phone-token'});
+
+    // A change on the PC wakes the phone, not the PC itself.
+    await pc.repo.saveSchedulerState(
+      SchedulerState(lastActiveBreakAt: DateTime(2026, 12, 11, 9)),
+    );
+    await pc.sync.sync();
+    expect(server.pushes, hasLength(1));
+    final (to, payload) = server.pushes.single;
+    expect(to, await phone.repo.deviceId());
+    expect((payload['next']! as Map)['kind'], 'active');
+
+    // Downloading a change does not push it again.
+    await pushing.sync();
+    expect(server.pushes, hasLength(1));
+  });
+
   test('a local change is uploaded after a short wait', () async {
     final fast = SyncService(
       repo: pc.repo,

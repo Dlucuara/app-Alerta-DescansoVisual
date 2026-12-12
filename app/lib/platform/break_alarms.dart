@@ -149,6 +149,10 @@ abstract interface class BreakAlarms {
   /// Breaks that ended outside the app since the last call, oldest first.
   Future<List<BreakResult>> takeResults();
 
+  /// This device's push token (Firebase), or `null` when push is not set
+  /// up (ADR 0007).
+  Future<String?> pushToken();
+
   /// Removes the break shown over other apps without recording anything:
   /// it ended on another device (ADR 0007).
   Future<void> endBreak();
@@ -201,6 +205,9 @@ class NoopBreakAlarms implements BreakAlarms {
 
   @override
   Future<void> endBreak() async {}
+
+  @override
+  Future<String?> pushToken() async => null;
 
   @override
   set onResults(void Function()? callback) {}

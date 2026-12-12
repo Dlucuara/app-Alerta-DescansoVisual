@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../data/break_repository.dart';
+import 'push_payload.dart';
 import 'sync_backend.dart';
 import 'sync_codec.dart';
 
@@ -40,6 +41,7 @@ class SyncService {
     required this._repo,
     required this._backend,
     DateTime Function()? now,
+    this.pushToken,
     this.debounce = const Duration(seconds: 1),
     this.refreshEvery = const Duration(minutes: 5),
     this.retryAfter = const Duration(seconds: 30),
@@ -48,6 +50,11 @@ class SyncService {
   final BreakRepository _repo;
   final SyncBackend _backend;
   final DateTime Function() _now;
+
+  /// This device's push token, if it can receive push (Android with
+  /// Firebase); uploaded so other devices can wake it.
+  final Future<String?> Function()? pushToken;
+  String? _savedToken;
 
   /// Wait after a change before uploading, to group quick changes.
   final Duration debounce;
@@ -166,7 +173,7 @@ class SyncService {
     );
     try {
       final device = await _repo.deviceId();
-      final settingsChanged = await _syncDoc(
+      final settings = await _syncDoc(
         SyncDoc.settings,
         device: device,
         load: _repo.settingsForSync,
@@ -176,7 +183,7 @@ class SyncService {
         encode: settingsToJson,
         decode: settingsFromJson,
       );
-      final stateChanged = await _syncDoc(
+      final state = await _syncDoc(
         SyncDoc.schedulerState,
         device: device,
         load: _repo.schedulerStateForSync,
@@ -190,9 +197,11 @@ class SyncService {
       _setStatus(
         SyncStatus(SyncPhase.synced, email: email, lastSyncedAt: _now()),
       );
-      if (settingsChanged || stateChanged || eventsChanged) {
+      if (settings.stored || state.stored || eventsChanged) {
         _remoteChanges.add(null);
       }
+      if (settings.uploaded || state.uploaded) await _notify(device);
+      await _savePushToken(device);
     } catch (_) {
       _setStatus(
         SyncStatus(
@@ -205,9 +214,38 @@ class SyncService {
     }
   }
 
+  /// Wakes the other devices so they follow this change with the app closed.
+  /// Best effort: without it they catch up when their app runs.
+  Future<void> _notify(String device) async {
+    try {
+      final st = await _repo.schedulerStateForSync();
+      if (st == null) return;
+      final settings = await _repo.loadSettings();
+      await _backend.notifyDevices(
+        device,
+        pushPayload(settings, st.value, _now(), changedAt: st.changedAt),
+      );
+    } catch (_) {
+      // Push not set up, or no connection: realtime and refresh still work.
+    }
+  }
+
+  Future<void> _savePushToken(String device) async {
+    final get = pushToken;
+    if (get == null) return;
+    try {
+      final token = await get();
+      if (token == null || token == _savedToken) return;
+      await _backend.savePushToken(device, token);
+      _savedToken = token;
+    } catch (_) {
+      // Retried on the next sync.
+    }
+  }
+
   /// Syncs one shared document. Returns whether the server's version was
-  /// stored here.
-  Future<bool> _syncDoc<T>(
+  /// stored here, and whether this device's was uploaded.
+  Future<({bool stored, bool uploaded})> _syncDoc<T>(
     SyncDoc doc, {
     required String device,
     required Future<Stamped<T>?> Function() load,
@@ -224,13 +262,18 @@ class SyncService {
       return true;
     }
 
+    const nothing = (stored: false, uploaded: false);
     var local = await load();
     final remote = await _backend.fetch(doc);
-    if (local == null) return remote != null && await store(remote);
+    if (local == null) {
+      if (remote == null) return nothing;
+      return (stored: await store(remote), uploaded: false);
+    }
     if (remote != null &&
         !local.pending &&
         !local.changedAt.isAfter(remote.changedAt)) {
-      return remote.changedAt.isAfter(local.changedAt) && await store(remote);
+      if (!remote.changedAt.isAfter(local.changedAt)) return nothing;
+      return (stored: await store(remote), uploaded: false);
     }
     // Changed here, newer here, or not on the server yet: upload. A value
     // saved before sync existed has no change time; stamp it now.
@@ -245,11 +288,12 @@ class SyncService {
       device,
     )) {
       await markSynced(local.changedAt);
-      return false;
+      return (stored: false, uploaded: true);
     }
     // The server has a newer change: it wins.
     final newer = await _backend.fetch(doc);
-    return newer != null && await store(newer);
+    if (newer == null) return nothing;
+    return (stored: await store(newer), uploaded: false);
   }
 
   /// Uploads new local events and stores the ones from other devices.

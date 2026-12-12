@@ -30,6 +30,17 @@ final class ScheduledBreak {
   String toString() => 'ScheduledBreak($kind at $at for $duration)';
 }
 
+/// The break after another one, as a delay from its end, so a device can
+/// schedule it with the app closed. [repeat] is true only when every
+/// following break is alike: no 20-20-20 breaks, no active hours and no
+/// pause.
+typedef FollowingBreak = ({
+  Duration delay,
+  BreakKind kind,
+  Duration duration,
+  bool repeat,
+});
+
 /// Decides when the next break happens. Pure: no clock, timers or I/O; the
 /// caller passes the current time and keeps the returned state.
 ///
@@ -128,6 +139,29 @@ final class BreakScheduler {
     final b = state.ongoingBreak;
     if (b == null) return null;
     return now.isBefore(b.startedAt.add(b.duration)) ? b : null;
+  }
+
+  /// The break after one of [kind] ending at [end], assuming it runs to its
+  /// end; `null` if none follows.
+  FollowingBreak? followUpAfter(
+    SchedulerState state,
+    BreakKind kind,
+    DateTime end,
+  ) {
+    final after = recordOutcome(state, kind, BreakOutcome.completed, end);
+    final next = nextBreak(after, end);
+    if (next == null) return null;
+    final delay = next.at.difference(end);
+    return (
+      delay: delay.isNegative ? Duration.zero : delay,
+      kind: next.kind,
+      duration: next.duration,
+      repeat:
+          next.kind == kind &&
+          !settings.microBreak.enabled &&
+          settings.activeHours.isAllDay &&
+          after.pausedUntil == null,
+    );
   }
 
   /// Whether the current break can still be snoozed.

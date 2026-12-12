@@ -438,25 +438,13 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
 /// `repeat` is true only when every following break is alike: no 20-20-20
 /// breaks, no active hours and no pause.
 FollowUp? followUpOf(BreakSession session, BreakKind kind, DateTime end) {
-  final scheduler = BreakScheduler(session.settings);
-  final after = scheduler.recordOutcome(
-    session.schedulerState,
-    kind,
-    BreakOutcome.completed,
-    end,
-  );
-  final next = scheduler.nextBreak(after, end);
-  if (next == null) return null;
-  final delay = next.at.difference(end);
-  final s = session.settings;
+  final f = BreakScheduler(session.settings)
+      .followUpAfter(session.schedulerState, kind, end);
+  if (f == null) return null;
   return FollowUp(
-    delay: delay.isNegative ? Duration.zero : delay,
-    kind: next.kind,
-    duration: next.duration,
-    repeat:
-        next.kind == kind &&
-        !s.microBreak.enabled &&
-        s.activeHours.isAllDay &&
-        after.pausedUntil == null,
+    delay: f.delay,
+    kind: f.kind,
+    duration: f.duration,
+    repeat: f.repeat,
   );
 }
