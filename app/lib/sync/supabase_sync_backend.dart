@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -43,13 +45,31 @@ class SupabaseSyncBackend implements SyncBackend {
         _client.auth.verifyOTP(email: email, token: code, type: OtpType.email),
   );
 
+  /// The `message` of a JSON error body, or [body] itself.
+  static String _serverMessage(String body) {
+    try {
+      final decoded = jsonDecode(body);
+      if (decoded is Map && decoded['message'] is String) {
+        return decoded['message'] as String;
+      }
+    } on FormatException {
+      // Not JSON.
+    }
+    return body;
+  }
+
   /// Runs a sign-in call and turns its failure into a [SignInError].
   static Future<void> _signIn(Future<Object?> Function() call) async {
     try {
       await call();
     } on AuthRetryableFetchException catch (e) {
       debugPrint('Sync sign-in: $e');
-      throw SignInError(SignInErrorKind.network, e.message);
+      // Without a status the server was not reached; with one (5xx) it
+      // answered with an error, sent as JSON in the message.
+      if (e.statusCode == null) {
+        throw SignInError(SignInErrorKind.network, e.message);
+      }
+      throw SignInError(SignInErrorKind.other, _serverMessage(e.message));
     } on AuthException catch (e) {
       debugPrint('Sync sign-in: $e');
       final kind = switch ((e.code, e.statusCode)) {
