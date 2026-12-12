@@ -1,0 +1,46 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../data/providers.dart';
+import '../platform/providers.dart';
+import 'supabase_sync_backend.dart';
+import 'sync_backend.dart';
+import 'sync_config.dart';
+import 'sync_service.dart';
+
+/// The sync server, or `null` when the app was built without a Supabase
+/// project (see [SyncConfig]) or it failed to start. Override in tests.
+final syncBackendProvider = Provider<SyncBackend?>((ref) {
+  if (!SyncConfig.isConfigured) return null;
+  try {
+    return SupabaseSyncBackend(Supabase.instance.client);
+  } catch (_) {
+    return null;
+  }
+});
+
+/// Syncs with the user's other devices; `null` without a sync server. The
+/// app shell starts it.
+final syncServiceProvider = Provider<SyncService?>((ref) {
+  final backend = ref.watch(syncBackendProvider);
+  if (backend == null) return null;
+  final alarms = ref.watch(breakAlarmsProvider);
+  final service = SyncService(
+    repo: ref.watch(breakRepositoryProvider),
+    backend: backend,
+    pushToken: alarms.isSupported ? alarms.pushToken : null,
+  );
+  ref.onDispose(service.dispose);
+  return service;
+});
+
+/// Where sync stands; `null` without a sync server.
+final syncStatusProvider = StreamProvider<SyncStatus?>((ref) async* {
+  final service = ref.watch(syncServiceProvider);
+  if (service == null) {
+    yield null;
+    return;
+  }
+  yield service.status;
+  yield* service.statusChanges;
+});

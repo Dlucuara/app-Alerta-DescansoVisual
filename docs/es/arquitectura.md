@@ -32,6 +32,7 @@ flowchart TB
 | Núcleo | `app/lib/core/` | Modelos (`BreakRule`, `BreakEvent`) y planificador; sin dependencias de Flutter |
 | Datos | `app/lib/data/` | `BreakRepository` y base SQLite local con Drift: ajustes, estado del planificador, apariencia e historial completo (ADR 0005) |
 | Plataforma | `app/lib/platform/` | Notificaciones/alarmas en Android, bandeja e inicio automático en Windows |
+| Sincronización | `app/lib/sync/` | `SyncService` y el backend de Supabase: comparte ajustes, contador e historial entre dispositivos (ADR 0007) |
 
 ## Reglas del planificador
 
@@ -62,6 +63,12 @@ Decisiones en [ADR 0003](../adr/0003-android-break-lock.md) y [ADR 0009](../adr/
 
 **Límites:** el usuario puede revocar el permiso en Ajustes, bajar el panel de notificaciones o apagar la pantalla; algunas marcas cierran servicios en segundo plano. Es un compromiso personal, no un bloqueo inviolable. En v0.2 se evaluará un `AccessibilityService` que reabra la capa si se cambia de app, sabiendo que Google Play exige divulgación y declaración para ese uso.
 
-## Sincronización (siguiente fase)
+## Sincronización
 
-Decisión en el [ADR 0007](../adr/0007-shared-countdown-with-supabase.md). El PC y el celular comparten un solo contador mediante Supabase. Como el próximo descanso se calcula a partir del estado del planificador y de los ajustes, basta con compartir eso para que todos los dispositivos calculen la misma hora. El descanso salta en todos a la vez; terminarlo, posponerlo o saltarlo en uno lo termina en los demás. Cada dispositivo sigue funcionando sin conexión.
+Decisión en el [ADR 0007](../adr/0007-shared-countdown-with-supabase.md); configuración en [configurar-sincronizacion.md](configurar-sincronizacion.md). El PC y el celular comparten un solo contador mediante Supabase. Como el próximo descanso se calcula a partir del estado del planificador y de los ajustes, basta con compartir eso para que todos los dispositivos calculen la misma hora, así que el descanso salta en todos a la vez.
+
+- **Servidor** (`supabase/migrations/`): `sync_settings` y `sync_scheduler_state` (una fila JSON por cuenta, con la hora del cambio en el dispositivo) y `break_events`. La seguridad por fila limita cada cuenta a sus filas. `push_settings` / `push_scheduler_state` guardan una subida solo si no es más antigua que la guardada.
+- **Dispositivo:** cada fila en Drift lleva `changed_at_ms` y `pending_sync`; los eventos llevan un `sync_id` compartido (esquema 8). `BreakRepository.onLocalChange` avisa a `SyncService` de los cambios locales; este sube lo pendiente (o baja lo del servidor si es más nuevo), sube los eventos nuevos y baja los de los demás desde un cursor. Corre tras cada cambio (espera de 1 s), con los cambios en tiempo real, cada 5 minutos y al volver a la app.
+- **Descanso en curso:** `SchedulerState.ongoingBreak` (esquema 9) se marca cuando un descanso empieza en cualquier dispositivo (`BreakScheduler.beginBreak`) y se borra con su resultado, al iniciar, detener, pausar o reanudar. Los demás dispositivos lo muestran por el tiempo restante; cuando se borra en otro, cierran su pantalla de descanso o la capa de Android (`endBreak`) sin registrar nada.
+- **App:** tras una bajada, el shell recarga `BreakController`. En Android en segundo plano se reprograma la alarma. La conexión en tiempo real sigue abierta en segundo plano (`RealtimeLifecycleOptions.manual`).
+- **Push:** tras subir un cambio, el dispositivo que lo hizo llama a la función `notify-devices` con los descansos que calculó (`pushPayload`: el descanso en curso y el próximo, cada uno con su siguiente). La función envía un mensaje de datos FCM de alta prioridad a los otros dispositivos de la cuenta (`push_tokens`). En Android, `PushService` / `BreakPush` (Kotlin) lo aplican con la app cerrada: muestran el descanso en curso (capa) por el tiempo restante, terminan uno que acabó en otro dispositivo o programan la siguiente alarma, con los textos y el aspecto del último plan que dio la app. La app abierta ignora los push y sigue el tiempo real. El token de FCM se lee en nativo, así que Dart no depende de Firebase y Windows no se ve afectado.

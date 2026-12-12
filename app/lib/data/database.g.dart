@@ -153,6 +153,33 @@ class $SettingsTableTable extends SettingsTable
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _changedAtMsMeta = const VerificationMeta(
+    'changedAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> changedAtMs = GeneratedColumn<int>(
+    'changed_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _pendingSyncMeta = const VerificationMeta(
+    'pendingSync',
+  );
+  @override
+  late final GeneratedColumn<bool> pendingSync = GeneratedColumn<bool>(
+    'pending_sync',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pending_sync" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -168,6 +195,8 @@ class $SettingsTableTable extends SettingsTable
     snoozeSeconds,
     maxConsecutiveSnoozes,
     microSkipMarginSeconds,
+    changedAtMs,
+    pendingSync,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -314,6 +343,24 @@ class $SettingsTableTable extends SettingsTable
     } else if (isInserting) {
       context.missing(_microSkipMarginSecondsMeta);
     }
+    if (data.containsKey('changed_at_ms')) {
+      context.handle(
+        _changedAtMsMeta,
+        changedAtMs.isAcceptableOrUnknown(
+          data['changed_at_ms']!,
+          _changedAtMsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('pending_sync')) {
+      context.handle(
+        _pendingSyncMeta,
+        pendingSync.isAcceptableOrUnknown(
+          data['pending_sync']!,
+          _pendingSyncMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -375,6 +422,14 @@ class $SettingsTableTable extends SettingsTable
         DriftSqlType.int,
         data['${effectivePrefix}micro_skip_margin_seconds'],
       )!,
+      changedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}changed_at_ms'],
+      )!,
+      pendingSync: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pending_sync'],
+      )!,
     );
   }
 
@@ -400,6 +455,12 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
   final int snoozeSeconds;
   final int maxConsecutiveSnoozes;
   final int microSkipMarginSeconds;
+
+  /// Added in schema 8 for sync (ADR 0007): when this row last changed on
+  /// this device (milliseconds since epoch, 0 = never), and whether that
+  /// change still has to be uploaded.
+  final int changedAtMs;
+  final bool pendingSync;
   const SettingsRow({
     required this.id,
     required this.activeEnabled,
@@ -414,6 +475,8 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     required this.snoozeSeconds,
     required this.maxConsecutiveSnoozes,
     required this.microSkipMarginSeconds,
+    required this.changedAtMs,
+    required this.pendingSync,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -431,6 +494,8 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     map['snooze_seconds'] = Variable<int>(snoozeSeconds);
     map['max_consecutive_snoozes'] = Variable<int>(maxConsecutiveSnoozes);
     map['micro_skip_margin_seconds'] = Variable<int>(microSkipMarginSeconds);
+    map['changed_at_ms'] = Variable<int>(changedAtMs);
+    map['pending_sync'] = Variable<bool>(pendingSync);
     return map;
   }
 
@@ -449,6 +514,8 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       snoozeSeconds: Value(snoozeSeconds),
       maxConsecutiveSnoozes: Value(maxConsecutiveSnoozes),
       microSkipMarginSeconds: Value(microSkipMarginSeconds),
+      changedAtMs: Value(changedAtMs),
+      pendingSync: Value(pendingSync),
     );
   }
 
@@ -487,6 +554,8 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       microSkipMarginSeconds: serializer.fromJson<int>(
         json['microSkipMarginSeconds'],
       ),
+      changedAtMs: serializer.fromJson<int>(json['changedAtMs']),
+      pendingSync: serializer.fromJson<bool>(json['pendingSync']),
     );
   }
   @override
@@ -508,6 +577,8 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       'snoozeSeconds': serializer.toJson<int>(snoozeSeconds),
       'maxConsecutiveSnoozes': serializer.toJson<int>(maxConsecutiveSnoozes),
       'microSkipMarginSeconds': serializer.toJson<int>(microSkipMarginSeconds),
+      'changedAtMs': serializer.toJson<int>(changedAtMs),
+      'pendingSync': serializer.toJson<bool>(pendingSync),
     };
   }
 
@@ -525,6 +596,8 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     int? snoozeSeconds,
     int? maxConsecutiveSnoozes,
     int? microSkipMarginSeconds,
+    int? changedAtMs,
+    bool? pendingSync,
   }) => SettingsRow(
     id: id ?? this.id,
     activeEnabled: activeEnabled ?? this.activeEnabled,
@@ -541,6 +614,8 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     maxConsecutiveSnoozes: maxConsecutiveSnoozes ?? this.maxConsecutiveSnoozes,
     microSkipMarginSeconds:
         microSkipMarginSeconds ?? this.microSkipMarginSeconds,
+    changedAtMs: changedAtMs ?? this.changedAtMs,
+    pendingSync: pendingSync ?? this.pendingSync,
   );
   SettingsRow copyWithCompanion(SettingsTableCompanion data) {
     return SettingsRow(
@@ -581,6 +656,12 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       microSkipMarginSeconds: data.microSkipMarginSeconds.present
           ? data.microSkipMarginSeconds.value
           : this.microSkipMarginSeconds,
+      changedAtMs: data.changedAtMs.present
+          ? data.changedAtMs.value
+          : this.changedAtMs,
+      pendingSync: data.pendingSync.present
+          ? data.pendingSync.value
+          : this.pendingSync,
     );
   }
 
@@ -599,7 +680,9 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           ..write('activeHoursEnabled: $activeHoursEnabled, ')
           ..write('snoozeSeconds: $snoozeSeconds, ')
           ..write('maxConsecutiveSnoozes: $maxConsecutiveSnoozes, ')
-          ..write('microSkipMarginSeconds: $microSkipMarginSeconds')
+          ..write('microSkipMarginSeconds: $microSkipMarginSeconds, ')
+          ..write('changedAtMs: $changedAtMs, ')
+          ..write('pendingSync: $pendingSync')
           ..write(')'))
         .toString();
   }
@@ -619,6 +702,8 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     snoozeSeconds,
     maxConsecutiveSnoozes,
     microSkipMarginSeconds,
+    changedAtMs,
+    pendingSync,
   );
   @override
   bool operator ==(Object other) =>
@@ -636,7 +721,9 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           other.activeHoursEnabled == this.activeHoursEnabled &&
           other.snoozeSeconds == this.snoozeSeconds &&
           other.maxConsecutiveSnoozes == this.maxConsecutiveSnoozes &&
-          other.microSkipMarginSeconds == this.microSkipMarginSeconds);
+          other.microSkipMarginSeconds == this.microSkipMarginSeconds &&
+          other.changedAtMs == this.changedAtMs &&
+          other.pendingSync == this.pendingSync);
 }
 
 class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
@@ -653,6 +740,8 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
   final Value<int> snoozeSeconds;
   final Value<int> maxConsecutiveSnoozes;
   final Value<int> microSkipMarginSeconds;
+  final Value<int> changedAtMs;
+  final Value<bool> pendingSync;
   const SettingsTableCompanion({
     this.id = const Value.absent(),
     this.activeEnabled = const Value.absent(),
@@ -667,6 +756,8 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
     this.snoozeSeconds = const Value.absent(),
     this.maxConsecutiveSnoozes = const Value.absent(),
     this.microSkipMarginSeconds = const Value.absent(),
+    this.changedAtMs = const Value.absent(),
+    this.pendingSync = const Value.absent(),
   });
   SettingsTableCompanion.insert({
     this.id = const Value.absent(),
@@ -682,6 +773,8 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
     required int snoozeSeconds,
     required int maxConsecutiveSnoozes,
     required int microSkipMarginSeconds,
+    this.changedAtMs = const Value.absent(),
+    this.pendingSync = const Value.absent(),
   }) : activeEnabled = Value(activeEnabled),
        activeIntervalSeconds = Value(activeIntervalSeconds),
        activeDurationSeconds = Value(activeDurationSeconds),
@@ -707,6 +800,8 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
     Expression<int>? snoozeSeconds,
     Expression<int>? maxConsecutiveSnoozes,
     Expression<int>? microSkipMarginSeconds,
+    Expression<int>? changedAtMs,
+    Expression<bool>? pendingSync,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -731,6 +826,8 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
         'max_consecutive_snoozes': maxConsecutiveSnoozes,
       if (microSkipMarginSeconds != null)
         'micro_skip_margin_seconds': microSkipMarginSeconds,
+      if (changedAtMs != null) 'changed_at_ms': changedAtMs,
+      if (pendingSync != null) 'pending_sync': pendingSync,
     });
   }
 
@@ -748,6 +845,8 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
     Value<int>? snoozeSeconds,
     Value<int>? maxConsecutiveSnoozes,
     Value<int>? microSkipMarginSeconds,
+    Value<int>? changedAtMs,
+    Value<bool>? pendingSync,
   }) {
     return SettingsTableCompanion(
       id: id ?? this.id,
@@ -769,6 +868,8 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
           maxConsecutiveSnoozes ?? this.maxConsecutiveSnoozes,
       microSkipMarginSeconds:
           microSkipMarginSeconds ?? this.microSkipMarginSeconds,
+      changedAtMs: changedAtMs ?? this.changedAtMs,
+      pendingSync: pendingSync ?? this.pendingSync,
     );
   }
 
@@ -826,6 +927,12 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
         microSkipMarginSeconds.value,
       );
     }
+    if (changedAtMs.present) {
+      map['changed_at_ms'] = Variable<int>(changedAtMs.value);
+    }
+    if (pendingSync.present) {
+      map['pending_sync'] = Variable<bool>(pendingSync.value);
+    }
     return map;
   }
 
@@ -844,7 +951,9 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
           ..write('activeHoursEnabled: $activeHoursEnabled, ')
           ..write('snoozeSeconds: $snoozeSeconds, ')
           ..write('maxConsecutiveSnoozes: $maxConsecutiveSnoozes, ')
-          ..write('microSkipMarginSeconds: $microSkipMarginSeconds')
+          ..write('microSkipMarginSeconds: $microSkipMarginSeconds, ')
+          ..write('changedAtMs: $changedAtMs, ')
+          ..write('pendingSync: $pendingSync')
           ..write(')'))
         .toString();
   }
@@ -973,6 +1082,66 @@ class $SchedulerStateTableTable extends SchedulerStateTable
     defaultValue: const Constant(false),
   );
   @override
+  late final GeneratedColumnWithTypeConverter<BreakKind?, String> ongoingKind =
+      GeneratedColumn<String>(
+        'ongoing_kind',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<BreakKind?>(
+        $SchedulerStateTableTable.$converterongoingKindn,
+      );
+  static const VerificationMeta _ongoingStartedAtMeta = const VerificationMeta(
+    'ongoingStartedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> ongoingStartedAt =
+      GeneratedColumn<DateTime>(
+        'ongoing_started_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _ongoingDurationSecondsMeta =
+      const VerificationMeta('ongoingDurationSeconds');
+  @override
+  late final GeneratedColumn<int> ongoingDurationSeconds = GeneratedColumn<int>(
+    'ongoing_duration_seconds',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _changedAtMsMeta = const VerificationMeta(
+    'changedAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> changedAtMs = GeneratedColumn<int>(
+    'changed_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _pendingSyncMeta = const VerificationMeta(
+    'pendingSync',
+  );
+  @override
+  late final GeneratedColumn<bool> pendingSync = GeneratedColumn<bool>(
+    'pending_sync',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pending_sync" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     lastActiveBreakAt,
@@ -984,6 +1153,11 @@ class $SchedulerStateTableTable extends SchedulerStateTable
     pausedUntil,
     pausedIndefinitely,
     running,
+    ongoingKind,
+    ongoingStartedAt,
+    ongoingDurationSeconds,
+    changedAtMs,
+    pendingSync,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1070,6 +1244,42 @@ class $SchedulerStateTableTable extends SchedulerStateTable
         running.isAcceptableOrUnknown(data['running']!, _runningMeta),
       );
     }
+    if (data.containsKey('ongoing_started_at')) {
+      context.handle(
+        _ongoingStartedAtMeta,
+        ongoingStartedAt.isAcceptableOrUnknown(
+          data['ongoing_started_at']!,
+          _ongoingStartedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ongoing_duration_seconds')) {
+      context.handle(
+        _ongoingDurationSecondsMeta,
+        ongoingDurationSeconds.isAcceptableOrUnknown(
+          data['ongoing_duration_seconds']!,
+          _ongoingDurationSecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('changed_at_ms')) {
+      context.handle(
+        _changedAtMsMeta,
+        changedAtMs.isAcceptableOrUnknown(
+          data['changed_at_ms']!,
+          _changedAtMsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('pending_sync')) {
+      context.handle(
+        _pendingSyncMeta,
+        pendingSync.isAcceptableOrUnknown(
+          data['pending_sync']!,
+          _pendingSyncMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1121,6 +1331,28 @@ class $SchedulerStateTableTable extends SchedulerStateTable
         DriftSqlType.bool,
         data['${effectivePrefix}running'],
       )!,
+      ongoingKind: $SchedulerStateTableTable.$converterongoingKindn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}ongoing_kind'],
+        ),
+      ),
+      ongoingStartedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}ongoing_started_at'],
+      ),
+      ongoingDurationSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ongoing_duration_seconds'],
+      ),
+      changedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}changed_at_ms'],
+      )!,
+      pendingSync: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pending_sync'],
+      )!,
     );
   }
 
@@ -1133,6 +1365,10 @@ class $SchedulerStateTableTable extends SchedulerStateTable
       const EnumNameConverter<BreakKind>(BreakKind.values);
   static JsonTypeConverter2<BreakKind?, String?, String?>
   $convertersnoozeKindn = JsonTypeConverter2.asNullable($convertersnoozeKind);
+  static JsonTypeConverter2<BreakKind, String, String> $converterongoingKind =
+      const EnumNameConverter<BreakKind>(BreakKind.values);
+  static JsonTypeConverter2<BreakKind?, String?, String?>
+  $converterongoingKindn = JsonTypeConverter2.asNullable($converterongoingKind);
 }
 
 class SchedulerStateRow extends DataClass
@@ -1152,6 +1388,17 @@ class SchedulerStateRow extends DataClass
   /// Added in schema 7. Existing timers start stopped: the user presses
   /// "Start" once.
   final bool running;
+
+  /// Added in schema 9: the break in progress, shared between devices.
+  final BreakKind? ongoingKind;
+  final DateTime? ongoingStartedAt;
+  final int? ongoingDurationSeconds;
+
+  /// Added in schema 8 for sync (ADR 0007): when this row last changed on
+  /// this device (milliseconds since epoch, 0 = never), and whether that
+  /// change still has to be uploaded.
+  final int changedAtMs;
+  final bool pendingSync;
   const SchedulerStateRow({
     required this.id,
     this.lastActiveBreakAt,
@@ -1163,6 +1410,11 @@ class SchedulerStateRow extends DataClass
     this.pausedUntil,
     required this.pausedIndefinitely,
     required this.running,
+    this.ongoingKind,
+    this.ongoingStartedAt,
+    this.ongoingDurationSeconds,
+    required this.changedAtMs,
+    required this.pendingSync,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1191,6 +1443,19 @@ class SchedulerStateRow extends DataClass
     }
     map['paused_indefinitely'] = Variable<bool>(pausedIndefinitely);
     map['running'] = Variable<bool>(running);
+    if (!nullToAbsent || ongoingKind != null) {
+      map['ongoing_kind'] = Variable<String>(
+        $SchedulerStateTableTable.$converterongoingKindn.toSql(ongoingKind),
+      );
+    }
+    if (!nullToAbsent || ongoingStartedAt != null) {
+      map['ongoing_started_at'] = Variable<DateTime>(ongoingStartedAt);
+    }
+    if (!nullToAbsent || ongoingDurationSeconds != null) {
+      map['ongoing_duration_seconds'] = Variable<int>(ongoingDurationSeconds);
+    }
+    map['changed_at_ms'] = Variable<int>(changedAtMs);
+    map['pending_sync'] = Variable<bool>(pendingSync);
     return map;
   }
 
@@ -1218,6 +1483,17 @@ class SchedulerStateRow extends DataClass
           : Value(pausedUntil),
       pausedIndefinitely: Value(pausedIndefinitely),
       running: Value(running),
+      ongoingKind: ongoingKind == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ongoingKind),
+      ongoingStartedAt: ongoingStartedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ongoingStartedAt),
+      ongoingDurationSeconds: ongoingDurationSeconds == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ongoingDurationSeconds),
+      changedAtMs: Value(changedAtMs),
+      pendingSync: Value(pendingSync),
     );
   }
 
@@ -1243,6 +1519,17 @@ class SchedulerStateRow extends DataClass
       pausedUntil: serializer.fromJson<DateTime?>(json['pausedUntil']),
       pausedIndefinitely: serializer.fromJson<bool>(json['pausedIndefinitely']),
       running: serializer.fromJson<bool>(json['running']),
+      ongoingKind: $SchedulerStateTableTable.$converterongoingKindn.fromJson(
+        serializer.fromJson<String?>(json['ongoingKind']),
+      ),
+      ongoingStartedAt: serializer.fromJson<DateTime?>(
+        json['ongoingStartedAt'],
+      ),
+      ongoingDurationSeconds: serializer.fromJson<int?>(
+        json['ongoingDurationSeconds'],
+      ),
+      changedAtMs: serializer.fromJson<int>(json['changedAtMs']),
+      pendingSync: serializer.fromJson<bool>(json['pendingSync']),
     );
   }
   @override
@@ -1261,6 +1548,13 @@ class SchedulerStateRow extends DataClass
       'pausedUntil': serializer.toJson<DateTime?>(pausedUntil),
       'pausedIndefinitely': serializer.toJson<bool>(pausedIndefinitely),
       'running': serializer.toJson<bool>(running),
+      'ongoingKind': serializer.toJson<String?>(
+        $SchedulerStateTableTable.$converterongoingKindn.toJson(ongoingKind),
+      ),
+      'ongoingStartedAt': serializer.toJson<DateTime?>(ongoingStartedAt),
+      'ongoingDurationSeconds': serializer.toJson<int?>(ongoingDurationSeconds),
+      'changedAtMs': serializer.toJson<int>(changedAtMs),
+      'pendingSync': serializer.toJson<bool>(pendingSync),
     };
   }
 
@@ -1275,6 +1569,11 @@ class SchedulerStateRow extends DataClass
     Value<DateTime?> pausedUntil = const Value.absent(),
     bool? pausedIndefinitely,
     bool? running,
+    Value<BreakKind?> ongoingKind = const Value.absent(),
+    Value<DateTime?> ongoingStartedAt = const Value.absent(),
+    Value<int?> ongoingDurationSeconds = const Value.absent(),
+    int? changedAtMs,
+    bool? pendingSync,
   }) => SchedulerStateRow(
     id: id ?? this.id,
     lastActiveBreakAt: lastActiveBreakAt.present
@@ -1290,6 +1589,15 @@ class SchedulerStateRow extends DataClass
     pausedUntil: pausedUntil.present ? pausedUntil.value : this.pausedUntil,
     pausedIndefinitely: pausedIndefinitely ?? this.pausedIndefinitely,
     running: running ?? this.running,
+    ongoingKind: ongoingKind.present ? ongoingKind.value : this.ongoingKind,
+    ongoingStartedAt: ongoingStartedAt.present
+        ? ongoingStartedAt.value
+        : this.ongoingStartedAt,
+    ongoingDurationSeconds: ongoingDurationSeconds.present
+        ? ongoingDurationSeconds.value
+        : this.ongoingDurationSeconds,
+    changedAtMs: changedAtMs ?? this.changedAtMs,
+    pendingSync: pendingSync ?? this.pendingSync,
   );
   SchedulerStateRow copyWithCompanion(SchedulerStateTableCompanion data) {
     return SchedulerStateRow(
@@ -1317,6 +1625,21 @@ class SchedulerStateRow extends DataClass
           ? data.pausedIndefinitely.value
           : this.pausedIndefinitely,
       running: data.running.present ? data.running.value : this.running,
+      ongoingKind: data.ongoingKind.present
+          ? data.ongoingKind.value
+          : this.ongoingKind,
+      ongoingStartedAt: data.ongoingStartedAt.present
+          ? data.ongoingStartedAt.value
+          : this.ongoingStartedAt,
+      ongoingDurationSeconds: data.ongoingDurationSeconds.present
+          ? data.ongoingDurationSeconds.value
+          : this.ongoingDurationSeconds,
+      changedAtMs: data.changedAtMs.present
+          ? data.changedAtMs.value
+          : this.changedAtMs,
+      pendingSync: data.pendingSync.present
+          ? data.pendingSync.value
+          : this.pendingSync,
     );
   }
 
@@ -1332,7 +1655,12 @@ class SchedulerStateRow extends DataClass
           ..write('pausedAt: $pausedAt, ')
           ..write('pausedUntil: $pausedUntil, ')
           ..write('pausedIndefinitely: $pausedIndefinitely, ')
-          ..write('running: $running')
+          ..write('running: $running, ')
+          ..write('ongoingKind: $ongoingKind, ')
+          ..write('ongoingStartedAt: $ongoingStartedAt, ')
+          ..write('ongoingDurationSeconds: $ongoingDurationSeconds, ')
+          ..write('changedAtMs: $changedAtMs, ')
+          ..write('pendingSync: $pendingSync')
           ..write(')'))
         .toString();
   }
@@ -1349,6 +1677,11 @@ class SchedulerStateRow extends DataClass
     pausedUntil,
     pausedIndefinitely,
     running,
+    ongoingKind,
+    ongoingStartedAt,
+    ongoingDurationSeconds,
+    changedAtMs,
+    pendingSync,
   );
   @override
   bool operator ==(Object other) =>
@@ -1363,7 +1696,12 @@ class SchedulerStateRow extends DataClass
           other.pausedAt == this.pausedAt &&
           other.pausedUntil == this.pausedUntil &&
           other.pausedIndefinitely == this.pausedIndefinitely &&
-          other.running == this.running);
+          other.running == this.running &&
+          other.ongoingKind == this.ongoingKind &&
+          other.ongoingStartedAt == this.ongoingStartedAt &&
+          other.ongoingDurationSeconds == this.ongoingDurationSeconds &&
+          other.changedAtMs == this.changedAtMs &&
+          other.pendingSync == this.pendingSync);
 }
 
 class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
@@ -1377,6 +1715,11 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
   final Value<DateTime?> pausedUntil;
   final Value<bool> pausedIndefinitely;
   final Value<bool> running;
+  final Value<BreakKind?> ongoingKind;
+  final Value<DateTime?> ongoingStartedAt;
+  final Value<int?> ongoingDurationSeconds;
+  final Value<int> changedAtMs;
+  final Value<bool> pendingSync;
   const SchedulerStateTableCompanion({
     this.id = const Value.absent(),
     this.lastActiveBreakAt = const Value.absent(),
@@ -1388,6 +1731,11 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
     this.pausedUntil = const Value.absent(),
     this.pausedIndefinitely = const Value.absent(),
     this.running = const Value.absent(),
+    this.ongoingKind = const Value.absent(),
+    this.ongoingStartedAt = const Value.absent(),
+    this.ongoingDurationSeconds = const Value.absent(),
+    this.changedAtMs = const Value.absent(),
+    this.pendingSync = const Value.absent(),
   });
   SchedulerStateTableCompanion.insert({
     this.id = const Value.absent(),
@@ -1400,6 +1748,11 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
     this.pausedUntil = const Value.absent(),
     required bool pausedIndefinitely,
     this.running = const Value.absent(),
+    this.ongoingKind = const Value.absent(),
+    this.ongoingStartedAt = const Value.absent(),
+    this.ongoingDurationSeconds = const Value.absent(),
+    this.changedAtMs = const Value.absent(),
+    this.pendingSync = const Value.absent(),
   }) : consecutiveSnoozes = Value(consecutiveSnoozes),
        pausedIndefinitely = Value(pausedIndefinitely);
   static Insertable<SchedulerStateRow> custom({
@@ -1413,6 +1766,11 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
     Expression<DateTime>? pausedUntil,
     Expression<bool>? pausedIndefinitely,
     Expression<bool>? running,
+    Expression<String>? ongoingKind,
+    Expression<DateTime>? ongoingStartedAt,
+    Expression<int>? ongoingDurationSeconds,
+    Expression<int>? changedAtMs,
+    Expression<bool>? pendingSync,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1425,6 +1783,12 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
       if (pausedUntil != null) 'paused_until': pausedUntil,
       if (pausedIndefinitely != null) 'paused_indefinitely': pausedIndefinitely,
       if (running != null) 'running': running,
+      if (ongoingKind != null) 'ongoing_kind': ongoingKind,
+      if (ongoingStartedAt != null) 'ongoing_started_at': ongoingStartedAt,
+      if (ongoingDurationSeconds != null)
+        'ongoing_duration_seconds': ongoingDurationSeconds,
+      if (changedAtMs != null) 'changed_at_ms': changedAtMs,
+      if (pendingSync != null) 'pending_sync': pendingSync,
     });
   }
 
@@ -1439,6 +1803,11 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
     Value<DateTime?>? pausedUntil,
     Value<bool>? pausedIndefinitely,
     Value<bool>? running,
+    Value<BreakKind?>? ongoingKind,
+    Value<DateTime?>? ongoingStartedAt,
+    Value<int?>? ongoingDurationSeconds,
+    Value<int>? changedAtMs,
+    Value<bool>? pendingSync,
   }) {
     return SchedulerStateTableCompanion(
       id: id ?? this.id,
@@ -1451,6 +1820,12 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
       pausedUntil: pausedUntil ?? this.pausedUntil,
       pausedIndefinitely: pausedIndefinitely ?? this.pausedIndefinitely,
       running: running ?? this.running,
+      ongoingKind: ongoingKind ?? this.ongoingKind,
+      ongoingStartedAt: ongoingStartedAt ?? this.ongoingStartedAt,
+      ongoingDurationSeconds:
+          ongoingDurationSeconds ?? this.ongoingDurationSeconds,
+      changedAtMs: changedAtMs ?? this.changedAtMs,
+      pendingSync: pendingSync ?? this.pendingSync,
     );
   }
 
@@ -1489,6 +1864,27 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
     if (running.present) {
       map['running'] = Variable<bool>(running.value);
     }
+    if (ongoingKind.present) {
+      map['ongoing_kind'] = Variable<String>(
+        $SchedulerStateTableTable.$converterongoingKindn.toSql(
+          ongoingKind.value,
+        ),
+      );
+    }
+    if (ongoingStartedAt.present) {
+      map['ongoing_started_at'] = Variable<DateTime>(ongoingStartedAt.value);
+    }
+    if (ongoingDurationSeconds.present) {
+      map['ongoing_duration_seconds'] = Variable<int>(
+        ongoingDurationSeconds.value,
+      );
+    }
+    if (changedAtMs.present) {
+      map['changed_at_ms'] = Variable<int>(changedAtMs.value);
+    }
+    if (pendingSync.present) {
+      map['pending_sync'] = Variable<bool>(pendingSync.value);
+    }
     return map;
   }
 
@@ -1504,7 +1900,12 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
           ..write('pausedAt: $pausedAt, ')
           ..write('pausedUntil: $pausedUntil, ')
           ..write('pausedIndefinitely: $pausedIndefinitely, ')
-          ..write('running: $running')
+          ..write('running: $running, ')
+          ..write('ongoingKind: $ongoingKind, ')
+          ..write('ongoingStartedAt: $ongoingStartedAt, ')
+          ..write('ongoingDurationSeconds: $ongoingDurationSeconds, ')
+          ..write('changedAtMs: $changedAtMs, ')
+          ..write('pendingSync: $pendingSync')
           ..write(')'))
         .toString();
   }
@@ -1556,8 +1957,30 @@ class $BreakEventsTable extends BreakEvents
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _syncIdMeta = const VerificationMeta('syncId');
   @override
-  List<GeneratedColumn> get $columns => [id, kind, outcome, at];
+  late final GeneratedColumn<String> syncId = GeneratedColumn<String>(
+    'sync_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncedMeta = const VerificationMeta('synced');
+  @override
+  late final GeneratedColumn<bool> synced = GeneratedColumn<bool>(
+    'synced',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("synced" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, kind, outcome, at, syncId, synced];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1577,6 +2000,18 @@ class $BreakEventsTable extends BreakEvents
       context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
     } else if (isInserting) {
       context.missing(_atMeta);
+    }
+    if (data.containsKey('sync_id')) {
+      context.handle(
+        _syncIdMeta,
+        syncId.isAcceptableOrUnknown(data['sync_id']!, _syncIdMeta),
+      );
+    }
+    if (data.containsKey('synced')) {
+      context.handle(
+        _syncedMeta,
+        synced.isAcceptableOrUnknown(data['synced']!, _syncedMeta),
+      );
     }
     return context;
   }
@@ -1607,6 +2042,14 @@ class $BreakEventsTable extends BreakEvents
         DriftSqlType.dateTime,
         data['${effectivePrefix}at'],
       )!,
+      syncId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_id'],
+      ),
+      synced: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}synced'],
+      )!,
     );
   }
 
@@ -1626,11 +2069,18 @@ class BreakEventRow extends DataClass implements Insertable<BreakEventRow> {
   final BreakKind kind;
   final BreakOutcome outcome;
   final DateTime at;
+
+  /// Added in schema 8 for sync: an id shared by every device, and whether
+  /// the event is already on the server.
+  final String? syncId;
+  final bool synced;
   const BreakEventRow({
     required this.id,
     required this.kind,
     required this.outcome,
     required this.at,
+    this.syncId,
+    required this.synced,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1647,6 +2097,10 @@ class BreakEventRow extends DataClass implements Insertable<BreakEventRow> {
       );
     }
     map['at'] = Variable<DateTime>(at);
+    if (!nullToAbsent || syncId != null) {
+      map['sync_id'] = Variable<String>(syncId);
+    }
+    map['synced'] = Variable<bool>(synced);
     return map;
   }
 
@@ -1656,6 +2110,10 @@ class BreakEventRow extends DataClass implements Insertable<BreakEventRow> {
       kind: Value(kind),
       outcome: Value(outcome),
       at: Value(at),
+      syncId: syncId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncId),
+      synced: Value(synced),
     );
   }
 
@@ -1673,6 +2131,8 @@ class BreakEventRow extends DataClass implements Insertable<BreakEventRow> {
         serializer.fromJson<String>(json['outcome']),
       ),
       at: serializer.fromJson<DateTime>(json['at']),
+      syncId: serializer.fromJson<String?>(json['syncId']),
+      synced: serializer.fromJson<bool>(json['synced']),
     );
   }
   @override
@@ -1687,6 +2147,8 @@ class BreakEventRow extends DataClass implements Insertable<BreakEventRow> {
         $BreakEventsTable.$converteroutcome.toJson(outcome),
       ),
       'at': serializer.toJson<DateTime>(at),
+      'syncId': serializer.toJson<String?>(syncId),
+      'synced': serializer.toJson<bool>(synced),
     };
   }
 
@@ -1695,11 +2157,15 @@ class BreakEventRow extends DataClass implements Insertable<BreakEventRow> {
     BreakKind? kind,
     BreakOutcome? outcome,
     DateTime? at,
+    Value<String?> syncId = const Value.absent(),
+    bool? synced,
   }) => BreakEventRow(
     id: id ?? this.id,
     kind: kind ?? this.kind,
     outcome: outcome ?? this.outcome,
     at: at ?? this.at,
+    syncId: syncId.present ? syncId.value : this.syncId,
+    synced: synced ?? this.synced,
   );
   BreakEventRow copyWithCompanion(BreakEventsCompanion data) {
     return BreakEventRow(
@@ -1707,6 +2173,8 @@ class BreakEventRow extends DataClass implements Insertable<BreakEventRow> {
       kind: data.kind.present ? data.kind.value : this.kind,
       outcome: data.outcome.present ? data.outcome.value : this.outcome,
       at: data.at.present ? data.at.value : this.at,
+      syncId: data.syncId.present ? data.syncId.value : this.syncId,
+      synced: data.synced.present ? data.synced.value : this.synced,
     );
   }
 
@@ -1716,13 +2184,15 @@ class BreakEventRow extends DataClass implements Insertable<BreakEventRow> {
           ..write('id: $id, ')
           ..write('kind: $kind, ')
           ..write('outcome: $outcome, ')
-          ..write('at: $at')
+          ..write('at: $at, ')
+          ..write('syncId: $syncId, ')
+          ..write('synced: $synced')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, kind, outcome, at);
+  int get hashCode => Object.hash(id, kind, outcome, at, syncId, synced);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1730,7 +2200,9 @@ class BreakEventRow extends DataClass implements Insertable<BreakEventRow> {
           other.id == this.id &&
           other.kind == this.kind &&
           other.outcome == this.outcome &&
-          other.at == this.at);
+          other.at == this.at &&
+          other.syncId == this.syncId &&
+          other.synced == this.synced);
 }
 
 class BreakEventsCompanion extends UpdateCompanion<BreakEventRow> {
@@ -1738,17 +2210,23 @@ class BreakEventsCompanion extends UpdateCompanion<BreakEventRow> {
   final Value<BreakKind> kind;
   final Value<BreakOutcome> outcome;
   final Value<DateTime> at;
+  final Value<String?> syncId;
+  final Value<bool> synced;
   const BreakEventsCompanion({
     this.id = const Value.absent(),
     this.kind = const Value.absent(),
     this.outcome = const Value.absent(),
     this.at = const Value.absent(),
+    this.syncId = const Value.absent(),
+    this.synced = const Value.absent(),
   });
   BreakEventsCompanion.insert({
     this.id = const Value.absent(),
     required BreakKind kind,
     required BreakOutcome outcome,
     required DateTime at,
+    this.syncId = const Value.absent(),
+    this.synced = const Value.absent(),
   }) : kind = Value(kind),
        outcome = Value(outcome),
        at = Value(at);
@@ -1757,12 +2235,16 @@ class BreakEventsCompanion extends UpdateCompanion<BreakEventRow> {
     Expression<String>? kind,
     Expression<String>? outcome,
     Expression<DateTime>? at,
+    Expression<String>? syncId,
+    Expression<bool>? synced,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (kind != null) 'kind': kind,
       if (outcome != null) 'outcome': outcome,
       if (at != null) 'at': at,
+      if (syncId != null) 'sync_id': syncId,
+      if (synced != null) 'synced': synced,
     });
   }
 
@@ -1771,12 +2253,16 @@ class BreakEventsCompanion extends UpdateCompanion<BreakEventRow> {
     Value<BreakKind>? kind,
     Value<BreakOutcome>? outcome,
     Value<DateTime>? at,
+    Value<String?>? syncId,
+    Value<bool>? synced,
   }) {
     return BreakEventsCompanion(
       id: id ?? this.id,
       kind: kind ?? this.kind,
       outcome: outcome ?? this.outcome,
       at: at ?? this.at,
+      syncId: syncId ?? this.syncId,
+      synced: synced ?? this.synced,
     );
   }
 
@@ -1799,6 +2285,12 @@ class BreakEventsCompanion extends UpdateCompanion<BreakEventRow> {
     if (at.present) {
       map['at'] = Variable<DateTime>(at.value);
     }
+    if (syncId.present) {
+      map['sync_id'] = Variable<String>(syncId.value);
+    }
+    if (synced.present) {
+      map['synced'] = Variable<bool>(synced.value);
+    }
     return map;
   }
 
@@ -1808,7 +2300,9 @@ class BreakEventsCompanion extends UpdateCompanion<BreakEventRow> {
           ..write('id: $id, ')
           ..write('kind: $kind, ')
           ..write('outcome: $outcome, ')
-          ..write('at: $at')
+          ..write('at: $at, ')
+          ..write('syncId: $syncId, ')
+          ..write('synced: $synced')
           ..write(')'))
         .toString();
   }
@@ -2335,6 +2829,269 @@ class DesktopSettingsTableCompanion
   }
 }
 
+class $SyncMetaTableTable extends SyncMetaTable
+    with TableInfo<$SyncMetaTableTable, SyncMetaRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncMetaTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    check: () => _isSingleRow,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _eventsCursorMsMeta = const VerificationMeta(
+    'eventsCursorMs',
+  );
+  @override
+  late final GeneratedColumn<int> eventsCursorMs = GeneratedColumn<int>(
+    'events_cursor_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, deviceId, eventsCursorMs];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_meta';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncMetaRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deviceIdMeta);
+    }
+    if (data.containsKey('events_cursor_ms')) {
+      context.handle(
+        _eventsCursorMsMeta,
+        eventsCursorMs.isAcceptableOrUnknown(
+          data['events_cursor_ms']!,
+          _eventsCursorMsMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SyncMetaRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncMetaRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+      eventsCursorMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}events_cursor_ms'],
+      ),
+    );
+  }
+
+  @override
+  $SyncMetaTableTable createAlias(String alias) {
+    return $SyncMetaTableTable(attachedDatabase, alias);
+  }
+}
+
+class SyncMetaRow extends DataClass implements Insertable<SyncMetaRow> {
+  final int id;
+
+  /// Random id of this install, stored with each upload.
+  final String deviceId;
+
+  /// Server time of the newest downloaded event (milliseconds since epoch).
+  final int? eventsCursorMs;
+  const SyncMetaRow({
+    required this.id,
+    required this.deviceId,
+    this.eventsCursorMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['device_id'] = Variable<String>(deviceId);
+    if (!nullToAbsent || eventsCursorMs != null) {
+      map['events_cursor_ms'] = Variable<int>(eventsCursorMs);
+    }
+    return map;
+  }
+
+  SyncMetaTableCompanion toCompanion(bool nullToAbsent) {
+    return SyncMetaTableCompanion(
+      id: Value(id),
+      deviceId: Value(deviceId),
+      eventsCursorMs: eventsCursorMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(eventsCursorMs),
+    );
+  }
+
+  factory SyncMetaRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncMetaRow(
+      id: serializer.fromJson<int>(json['id']),
+      deviceId: serializer.fromJson<String>(json['deviceId']),
+      eventsCursorMs: serializer.fromJson<int?>(json['eventsCursorMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'deviceId': serializer.toJson<String>(deviceId),
+      'eventsCursorMs': serializer.toJson<int?>(eventsCursorMs),
+    };
+  }
+
+  SyncMetaRow copyWith({
+    int? id,
+    String? deviceId,
+    Value<int?> eventsCursorMs = const Value.absent(),
+  }) => SyncMetaRow(
+    id: id ?? this.id,
+    deviceId: deviceId ?? this.deviceId,
+    eventsCursorMs: eventsCursorMs.present
+        ? eventsCursorMs.value
+        : this.eventsCursorMs,
+  );
+  SyncMetaRow copyWithCompanion(SyncMetaTableCompanion data) {
+    return SyncMetaRow(
+      id: data.id.present ? data.id.value : this.id,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      eventsCursorMs: data.eventsCursorMs.present
+          ? data.eventsCursorMs.value
+          : this.eventsCursorMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncMetaRow(')
+          ..write('id: $id, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('eventsCursorMs: $eventsCursorMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, deviceId, eventsCursorMs);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncMetaRow &&
+          other.id == this.id &&
+          other.deviceId == this.deviceId &&
+          other.eventsCursorMs == this.eventsCursorMs);
+}
+
+class SyncMetaTableCompanion extends UpdateCompanion<SyncMetaRow> {
+  final Value<int> id;
+  final Value<String> deviceId;
+  final Value<int?> eventsCursorMs;
+  const SyncMetaTableCompanion({
+    this.id = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.eventsCursorMs = const Value.absent(),
+  });
+  SyncMetaTableCompanion.insert({
+    this.id = const Value.absent(),
+    required String deviceId,
+    this.eventsCursorMs = const Value.absent(),
+  }) : deviceId = Value(deviceId);
+  static Insertable<SyncMetaRow> custom({
+    Expression<int>? id,
+    Expression<String>? deviceId,
+    Expression<int>? eventsCursorMs,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (deviceId != null) 'device_id': deviceId,
+      if (eventsCursorMs != null) 'events_cursor_ms': eventsCursorMs,
+    });
+  }
+
+  SyncMetaTableCompanion copyWith({
+    Value<int>? id,
+    Value<String>? deviceId,
+    Value<int?>? eventsCursorMs,
+  }) {
+    return SyncMetaTableCompanion(
+      id: id ?? this.id,
+      deviceId: deviceId ?? this.deviceId,
+      eventsCursorMs: eventsCursorMs ?? this.eventsCursorMs,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (eventsCursorMs.present) {
+      map['events_cursor_ms'] = Variable<int>(eventsCursorMs.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncMetaTableCompanion(')
+          ..write('id: $id, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('eventsCursorMs: $eventsCursorMs')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2347,9 +3104,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $DesktopSettingsTableTable desktopSettingsTable =
       $DesktopSettingsTableTable(this);
+  late final $SyncMetaTableTable syncMetaTable = $SyncMetaTableTable(this);
   late final Index breakEventsAt = Index(
     'break_events_at',
     'CREATE INDEX break_events_at ON break_events (at)',
+  );
+  late final Index breakEventsSyncId = Index(
+    'break_events_sync_id',
+    'CREATE UNIQUE INDEX break_events_sync_id ON break_events (sync_id)',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -2361,7 +3123,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     breakEvents,
     appearanceTable,
     desktopSettingsTable,
+    syncMetaTable,
     breakEventsAt,
+    breakEventsSyncId,
   ];
 }
 
@@ -2380,6 +3144,8 @@ typedef $$SettingsTableTableCreateCompanionBuilder =
       required int snoozeSeconds,
       required int maxConsecutiveSnoozes,
       required int microSkipMarginSeconds,
+      Value<int> changedAtMs,
+      Value<bool> pendingSync,
     });
 typedef $$SettingsTableTableUpdateCompanionBuilder =
     SettingsTableCompanion Function({
@@ -2396,6 +3162,8 @@ typedef $$SettingsTableTableUpdateCompanionBuilder =
       Value<int> snoozeSeconds,
       Value<int> maxConsecutiveSnoozes,
       Value<int> microSkipMarginSeconds,
+      Value<int> changedAtMs,
+      Value<bool> pendingSync,
     });
 
 class $$SettingsTableTableFilterComposer
@@ -2469,6 +3237,16 @@ class $$SettingsTableTableFilterComposer
 
   ColumnFilters<int> get microSkipMarginSeconds => $composableBuilder(
     column: $table.microSkipMarginSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get changedAtMs => $composableBuilder(
+    column: $table.changedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get pendingSync => $composableBuilder(
+    column: $table.pendingSync,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -2546,6 +3324,16 @@ class $$SettingsTableTableOrderingComposer
     column: $table.microSkipMarginSeconds,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get changedAtMs => $composableBuilder(
+    column: $table.changedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get pendingSync => $composableBuilder(
+    column: $table.pendingSync,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SettingsTableTableAnnotationComposer
@@ -2619,6 +3407,16 @@ class $$SettingsTableTableAnnotationComposer
     column: $table.microSkipMarginSeconds,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get changedAtMs => $composableBuilder(
+    column: $table.changedAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get pendingSync => $composableBuilder(
+    column: $table.pendingSync,
+    builder: (column) => column,
+  );
 }
 
 class $$SettingsTableTableTableManager
@@ -2665,6 +3463,8 @@ class $$SettingsTableTableTableManager
                 Value<int> snoozeSeconds = const Value.absent(),
                 Value<int> maxConsecutiveSnoozes = const Value.absent(),
                 Value<int> microSkipMarginSeconds = const Value.absent(),
+                Value<int> changedAtMs = const Value.absent(),
+                Value<bool> pendingSync = const Value.absent(),
               }) => SettingsTableCompanion(
                 id: id,
                 activeEnabled: activeEnabled,
@@ -2679,6 +3479,8 @@ class $$SettingsTableTableTableManager
                 snoozeSeconds: snoozeSeconds,
                 maxConsecutiveSnoozes: maxConsecutiveSnoozes,
                 microSkipMarginSeconds: microSkipMarginSeconds,
+                changedAtMs: changedAtMs,
+                pendingSync: pendingSync,
               ),
           createCompanionCallback:
               ({
@@ -2695,6 +3497,8 @@ class $$SettingsTableTableTableManager
                 required int snoozeSeconds,
                 required int maxConsecutiveSnoozes,
                 required int microSkipMarginSeconds,
+                Value<int> changedAtMs = const Value.absent(),
+                Value<bool> pendingSync = const Value.absent(),
               }) => SettingsTableCompanion.insert(
                 id: id,
                 activeEnabled: activeEnabled,
@@ -2709,6 +3513,8 @@ class $$SettingsTableTableTableManager
                 snoozeSeconds: snoozeSeconds,
                 maxConsecutiveSnoozes: maxConsecutiveSnoozes,
                 microSkipMarginSeconds: microSkipMarginSeconds,
+                changedAtMs: changedAtMs,
+                pendingSync: pendingSync,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -2756,6 +3562,11 @@ typedef $$SchedulerStateTableTableCreateCompanionBuilder =
       Value<DateTime?> pausedUntil,
       required bool pausedIndefinitely,
       Value<bool> running,
+      Value<BreakKind?> ongoingKind,
+      Value<DateTime?> ongoingStartedAt,
+      Value<int?> ongoingDurationSeconds,
+      Value<int> changedAtMs,
+      Value<bool> pendingSync,
     });
 typedef $$SchedulerStateTableTableUpdateCompanionBuilder =
     SchedulerStateTableCompanion Function({
@@ -2769,6 +3580,11 @@ typedef $$SchedulerStateTableTableUpdateCompanionBuilder =
       Value<DateTime?> pausedUntil,
       Value<bool> pausedIndefinitely,
       Value<bool> running,
+      Value<BreakKind?> ongoingKind,
+      Value<DateTime?> ongoingStartedAt,
+      Value<int?> ongoingDurationSeconds,
+      Value<int> changedAtMs,
+      Value<bool> pendingSync,
     });
 
 class $$SchedulerStateTableTableFilterComposer
@@ -2828,6 +3644,32 @@ class $$SchedulerStateTableTableFilterComposer
 
   ColumnFilters<bool> get running => $composableBuilder(
     column: $table.running,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<BreakKind?, BreakKind, String>
+  get ongoingKind => $composableBuilder(
+    column: $table.ongoingKind,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<DateTime> get ongoingStartedAt => $composableBuilder(
+    column: $table.ongoingStartedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get ongoingDurationSeconds => $composableBuilder(
+    column: $table.ongoingDurationSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get changedAtMs => $composableBuilder(
+    column: $table.changedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get pendingSync => $composableBuilder(
+    column: $table.pendingSync,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -2890,6 +3732,31 @@ class $$SchedulerStateTableTableOrderingComposer
     column: $table.running,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get ongoingKind => $composableBuilder(
+    column: $table.ongoingKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get ongoingStartedAt => $composableBuilder(
+    column: $table.ongoingStartedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get ongoingDurationSeconds => $composableBuilder(
+    column: $table.ongoingDurationSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get changedAtMs => $composableBuilder(
+    column: $table.changedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get pendingSync => $composableBuilder(
+    column: $table.pendingSync,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SchedulerStateTableTableAnnotationComposer
@@ -2945,6 +3812,32 @@ class $$SchedulerStateTableTableAnnotationComposer
 
   GeneratedColumn<bool> get running =>
       $composableBuilder(column: $table.running, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<BreakKind?, String> get ongoingKind =>
+      $composableBuilder(
+        column: $table.ongoingKind,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<DateTime> get ongoingStartedAt => $composableBuilder(
+    column: $table.ongoingStartedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get ongoingDurationSeconds => $composableBuilder(
+    column: $table.ongoingDurationSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get changedAtMs => $composableBuilder(
+    column: $table.changedAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get pendingSync => $composableBuilder(
+    column: $table.pendingSync,
+    builder: (column) => column,
+  );
 }
 
 class $$SchedulerStateTableTableTableManager
@@ -3000,6 +3893,11 @@ class $$SchedulerStateTableTableTableManager
                 Value<DateTime?> pausedUntil = const Value.absent(),
                 Value<bool> pausedIndefinitely = const Value.absent(),
                 Value<bool> running = const Value.absent(),
+                Value<BreakKind?> ongoingKind = const Value.absent(),
+                Value<DateTime?> ongoingStartedAt = const Value.absent(),
+                Value<int?> ongoingDurationSeconds = const Value.absent(),
+                Value<int> changedAtMs = const Value.absent(),
+                Value<bool> pendingSync = const Value.absent(),
               }) => SchedulerStateTableCompanion(
                 id: id,
                 lastActiveBreakAt: lastActiveBreakAt,
@@ -3011,6 +3909,11 @@ class $$SchedulerStateTableTableTableManager
                 pausedUntil: pausedUntil,
                 pausedIndefinitely: pausedIndefinitely,
                 running: running,
+                ongoingKind: ongoingKind,
+                ongoingStartedAt: ongoingStartedAt,
+                ongoingDurationSeconds: ongoingDurationSeconds,
+                changedAtMs: changedAtMs,
+                pendingSync: pendingSync,
               ),
           createCompanionCallback:
               ({
@@ -3024,6 +3927,11 @@ class $$SchedulerStateTableTableTableManager
                 Value<DateTime?> pausedUntil = const Value.absent(),
                 required bool pausedIndefinitely,
                 Value<bool> running = const Value.absent(),
+                Value<BreakKind?> ongoingKind = const Value.absent(),
+                Value<DateTime?> ongoingStartedAt = const Value.absent(),
+                Value<int?> ongoingDurationSeconds = const Value.absent(),
+                Value<int> changedAtMs = const Value.absent(),
+                Value<bool> pendingSync = const Value.absent(),
               }) => SchedulerStateTableCompanion.insert(
                 id: id,
                 lastActiveBreakAt: lastActiveBreakAt,
@@ -3035,6 +3943,11 @@ class $$SchedulerStateTableTableTableManager
                 pausedUntil: pausedUntil,
                 pausedIndefinitely: pausedIndefinitely,
                 running: running,
+                ongoingKind: ongoingKind,
+                ongoingStartedAt: ongoingStartedAt,
+                ongoingDurationSeconds: ongoingDurationSeconds,
+                changedAtMs: changedAtMs,
+                pendingSync: pendingSync,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -3082,6 +3995,8 @@ typedef $$BreakEventsTableCreateCompanionBuilder =
       required BreakKind kind,
       required BreakOutcome outcome,
       required DateTime at,
+      Value<String?> syncId,
+      Value<bool> synced,
     });
 typedef $$BreakEventsTableUpdateCompanionBuilder =
     BreakEventsCompanion Function({
@@ -3089,6 +4004,8 @@ typedef $$BreakEventsTableUpdateCompanionBuilder =
       Value<BreakKind> kind,
       Value<BreakOutcome> outcome,
       Value<DateTime> at,
+      Value<String?> syncId,
+      Value<bool> synced,
     });
 
 class $$BreakEventsTableFilterComposer
@@ -3121,6 +4038,16 @@ class $$BreakEventsTableFilterComposer
     column: $table.at,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<String> get syncId => $composableBuilder(
+    column: $table.syncId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get synced => $composableBuilder(
+    column: $table.synced,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$BreakEventsTableOrderingComposer
@@ -3151,6 +4078,16 @@ class $$BreakEventsTableOrderingComposer
     column: $table.at,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get syncId => $composableBuilder(
+    column: $table.syncId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get synced => $composableBuilder(
+    column: $table.synced,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$BreakEventsTableAnnotationComposer
@@ -3173,6 +4110,12 @@ class $$BreakEventsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get at =>
       $composableBuilder(column: $table.at, builder: (column) => column);
+
+  GeneratedColumn<String> get syncId =>
+      $composableBuilder(column: $table.syncId, builder: (column) => column);
+
+  GeneratedColumn<bool> get synced =>
+      $composableBuilder(column: $table.synced, builder: (column) => column);
 }
 
 class $$BreakEventsTableTableManager
@@ -3210,11 +4153,15 @@ class $$BreakEventsTableTableManager
                 Value<BreakKind> kind = const Value.absent(),
                 Value<BreakOutcome> outcome = const Value.absent(),
                 Value<DateTime> at = const Value.absent(),
+                Value<String?> syncId = const Value.absent(),
+                Value<bool> synced = const Value.absent(),
               }) => BreakEventsCompanion(
                 id: id,
                 kind: kind,
                 outcome: outcome,
                 at: at,
+                syncId: syncId,
+                synced: synced,
               ),
           createCompanionCallback:
               ({
@@ -3222,11 +4169,15 @@ class $$BreakEventsTableTableManager
                 required BreakKind kind,
                 required BreakOutcome outcome,
                 required DateTime at,
+                Value<String?> syncId = const Value.absent(),
+                Value<bool> synced = const Value.absent(),
               }) => BreakEventsCompanion.insert(
                 id: id,
                 kind: kind,
                 outcome: outcome,
                 at: at,
+                syncId: syncId,
+                synced: synced,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -3619,6 +4570,173 @@ typedef $$DesktopSettingsTableTableProcessedTableManager =
       DesktopSettingsRow,
       PrefetchHooks Function()
     >;
+typedef $$SyncMetaTableTableCreateCompanionBuilder =
+    SyncMetaTableCompanion Function({
+      Value<int> id,
+      required String deviceId,
+      Value<int?> eventsCursorMs,
+    });
+typedef $$SyncMetaTableTableUpdateCompanionBuilder =
+    SyncMetaTableCompanion Function({
+      Value<int> id,
+      Value<String> deviceId,
+      Value<int?> eventsCursorMs,
+    });
+
+class $$SyncMetaTableTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncMetaTableTable> {
+  $$SyncMetaTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get eventsCursorMs => $composableBuilder(
+    column: $table.eventsCursorMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncMetaTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncMetaTableTable> {
+  $$SyncMetaTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get eventsCursorMs => $composableBuilder(
+    column: $table.eventsCursorMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncMetaTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncMetaTableTable> {
+  $$SyncMetaTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<int> get eventsCursorMs => $composableBuilder(
+    column: $table.eventsCursorMs,
+    builder: (column) => column,
+  );
+}
+
+class $$SyncMetaTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SyncMetaTableTable,
+          SyncMetaRow,
+          $$SyncMetaTableTableFilterComposer,
+          $$SyncMetaTableTableOrderingComposer,
+          $$SyncMetaTableTableAnnotationComposer,
+          $$SyncMetaTableTableCreateCompanionBuilder,
+          $$SyncMetaTableTableUpdateCompanionBuilder,
+          (
+            SyncMetaRow,
+            BaseReferences<_$AppDatabase, $SyncMetaTableTable, SyncMetaRow>,
+          ),
+          SyncMetaRow,
+          PrefetchHooks Function()
+        > {
+  $$SyncMetaTableTableTableManager(_$AppDatabase db, $SyncMetaTableTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncMetaTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncMetaTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncMetaTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> deviceId = const Value.absent(),
+                Value<int?> eventsCursorMs = const Value.absent(),
+              }) => SyncMetaTableCompanion(
+                id: id,
+                deviceId: deviceId,
+                eventsCursorMs: eventsCursorMs,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String deviceId,
+                Value<int?> eventsCursorMs = const Value.absent(),
+              }) => SyncMetaTableCompanion.insert(
+                id: id,
+                deviceId: deviceId,
+                eventsCursorMs: eventsCursorMs,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SyncMetaTableTable, SyncMetaRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $SyncMetaTableTable,
+                    SyncMetaRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncMetaTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SyncMetaTableTable,
+      SyncMetaRow,
+      $$SyncMetaTableTableFilterComposer,
+      $$SyncMetaTableTableOrderingComposer,
+      $$SyncMetaTableTableAnnotationComposer,
+      $$SyncMetaTableTableCreateCompanionBuilder,
+      $$SyncMetaTableTableUpdateCompanionBuilder,
+      (
+        SyncMetaRow,
+        BaseReferences<_$AppDatabase, $SyncMetaTableTable, SyncMetaRow>,
+      ),
+      SyncMetaRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3633,4 +4751,6 @@ class $AppDatabaseManager {
       $$AppearanceTableTableTableManager(_db, _db.appearanceTable);
   $$DesktopSettingsTableTableTableManager get desktopSettingsTable =>
       $$DesktopSettingsTableTableTableManager(_db, _db.desktopSettingsTable);
+  $$SyncMetaTableTableTableManager get syncMetaTable =>
+      $$SyncMetaTableTableTableManager(_db, _db.syncMetaTable);
 }

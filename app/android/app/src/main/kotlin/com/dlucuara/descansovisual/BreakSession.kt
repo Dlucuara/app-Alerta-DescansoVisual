@@ -52,6 +52,7 @@ object BreakSession {
      */
     fun start(context: Context, plan: JSONObject): Boolean {
         val app = context.applicationContext
+        BreakPush.saveTemplate(app, plan)
         if (!canDrawOverlays(app)) return false
         finishStale(app)
         if (isRunning(app)) {
@@ -104,7 +105,12 @@ object BreakSession {
      * says "break over" when it [outcome] is completed and schedules the
      * follow-up break the plan carries.
      */
-    fun finish(context: Context, outcome: String, notify: Boolean = true) {
+    /**
+     * Ends the break. [outcome] is queued for the app; `null` when the break
+     * ended on another device: then nothing is recorded or scheduled, the
+     * app does it.
+     */
+    fun finish(context: Context, outcome: String?, notify: Boolean = true) {
         val app = context.applicationContext
         val (plan, end) = current(app) ?: return
         val now = System.currentTimeMillis()
@@ -122,6 +128,7 @@ object BreakSession {
         BreakAlarms.cancelAlarm(app, BreakAlarms.sessionEndIntent(app))
         app.stopService(Intent(app, BreakService::class.java))
 
+        if (outcome == null) return
         addResult(app, plan.getString("kind"), outcome, at)
         if (outcome == "completed" && notify) {
             BreakAlarms.notifyBreakOver(app, plan.getJSONObject("texts"))

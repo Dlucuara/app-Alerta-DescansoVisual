@@ -1,0 +1,58 @@
+# Configurar la sincronización
+
+La sincronización (v0.2, [ADR 0007](../adr/0007-shared-countdown-with-supabase.md)) mantiene un solo contador, los ajustes y el historial en todos los dispositivos que entran con el mismo correo. Necesita un proyecto de Supabase. Sin él, la app funciona como antes, cada dispositivo por su cuenta.
+
+## 1. Crear el proyecto
+
+1. Crea un proyecto gratuito en [supabase.com](https://supabase.com).
+2. En **SQL Editor**, pega el contenido de [`supabase/migrations/20261211000000_sync.sql`](../../supabase/migrations/20261211000000_sync.sql) y ejecútalo. Crea las tablas, las políticas de seguridad por fila (cada cuenta ve solo sus datos), las funciones de subida y la publicación en tiempo real.
+
+## 2. Entrar con un código por correo
+
+La app pide un correo y después el código que Supabase envía a ese correo; no hay contraseña.
+
+1. **Authentication → Sign In / Providers → Email**: déjalo activado y pon **Email OTP Length** en **6** (la app muestra seis recuadros).
+2. **Authentication → Emails → Templates**: en **Confirm signup** (primera vez) y en **Magic link** (las siguientes), muestra el código, por ejemplo:
+
+   ```html
+   <h2>Off Screen</h2>
+   <p>Tu código para entrar: <strong>{{ .Token }}</strong></p>
+   ```
+
+   Sin `{{ .Token }}` el correo solo trae un enlace, que la app no usa.
+
+Para editar las plantillas hace falta un servidor de correo propio (**Authentication → Emails → SMTP Settings**). Gmail lo rechaza salvo con contraseña de aplicación, y aun así puede bloquear los servidores de Supabase. Es más sencillo un servicio de correo para apps, por ejemplo [Resend](https://resend.com) (plan gratuito): regístrate con el correo con el que vas a entrar, crea una API key y pon host `smtp.resend.com`, puerto `465`, usuario `resend`, contraseña la API key y remitente `onboarding@resend.dev`. Sin dominio verificado, Resend solo envía al correo de tu cuenta, suficiente para una persona.
+
+## 3. Conectar la app
+
+1. En **Project Settings → API Keys**, copia la URL del proyecto y la clave **publishable**. Esa clave puede ser pública: la seguridad la dan las políticas del paso 1. Nunca uses la clave secreta en la app.
+2. Copia `app/supabase.example.json` a `app/supabase.json` (git lo ignora) y complétalo.
+3. Compila o ejecuta con el archivo:
+
+   ```
+   cd app
+   flutter run -d windows --dart-define-from-file=supabase.json
+   flutter build windows --release --dart-define-from-file=supabase.json
+   flutter build apk --release --dart-define-from-file=supabase.json
+   ```
+
+4. En la app: **Ajustes → Sincronizar dispositivos**, escribe el correo y el código. Haz lo mismo en cada dispositivo con el mismo correo.
+
+## 4. Push al celular (opcional)
+
+Sin push, un celular con la app cerrada o dormido solo se pone al día al abrir la app. Con push, un cambio hecho en otro dispositivo le llega al instante.
+
+1. En la [consola de Firebase](https://console.firebase.google.com), crea un proyecto y añade una app Android con el paquete `com.dlucuara.descansovisual`. Descarga `google-services.json` en `app/android/app/` (git lo ignora). Sin él la app se compila sin push.
+2. **Firebase → Configuración del proyecto → Cuentas de servicio → Generar nueva clave privada**: guarda el JSON descargado en privado (fuera de git).
+3. En Supabase, **SQL Editor**: ejecuta [`supabase/migrations/20261212000000_push_tokens.sql`](../../supabase/migrations/20261212000000_push_tokens.sql).
+4. **Edge Functions → Secrets**: añade `FCM_SERVICE_ACCOUNT` con todo el contenido del JSON del paso 2.
+5. **Edge Functions → Deploy a new function → Via Editor**: llámala `notify-devices`, pega [`supabase/functions/notify-devices/index.ts`](../../supabase/functions/notify-devices/index.ts) y despliégala. (O con la CLI: `npx supabase functions deploy notify-devices --project-ref <project-ref>`.)
+6. Vuelve a instalar la app en el celular y ábrela una vez con la sesión iniciada, para que suba su token de push.
+
+## Cómo se comporta
+
+- Gana el cambio más reciente: los ajustes y el contador cambiados en un dispositivo reemplazan los del servidor, salvo que el servidor tenga un cambio más nuevo. El historial solo se suma; un descanso que dos dispositivos mostraron a la vez cuenta una sola vez.
+- Las apps abiertas se enteran de los cambios al instante (tiempo real) y además revisan cada 5 minutos y al volver al primer plano. Sin conexión la app sigue funcionando y sube los cambios después.
+- Un descanso que empieza en un dispositivo (al tocar o con "Empezar descanso ahora") aparece en los demás por el tiempo que le queda. Si se completa, pospone o salta en uno, se cierra en los demás, también la capa de Android.
+- Las apps siguen escuchando en segundo plano (bandeja de Windows, Android mientras la app sigue viva). Con el push configurado (paso 4), un celular con la app cerrada o dormido también sigue cada cambio al instante: muestra o termina el descanso y programa el siguiente. Sin él, el celular se pone al día al abrir la app.
+- Los proyectos gratuitos de Supabase se pausan tras una semana sin uso; se reactivan desde el panel.

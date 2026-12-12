@@ -25,16 +25,20 @@ List<String> breakTips(AppLocalizations l10n) => [
 const breakTipCount = 7;
 
 /// Opens the break screen and waits until the break ends. Returns how it
-/// ended, or `null` if the screen was closed another way.
+/// ended, or `null` if the screen was closed another way: for example when
+/// [closed] completes because the break ended on another device. Then
+/// nothing is recorded here.
 Future<BreakOutcome?> showBreakScreen(
   BuildContext context, {
   required BreakKind kind,
   required Duration duration,
+  Future<void>? closed,
 }) {
   return Navigator.of(context).push(
     MaterialPageRoute<BreakOutcome>(
       fullscreenDialog: true,
-      builder: (_) => BreakScreen(kind: kind, duration: duration),
+      builder: (_) =>
+          BreakScreen(kind: kind, duration: duration, closed: closed),
     ),
   );
 }
@@ -46,10 +50,14 @@ class BreakScreen extends ConsumerStatefulWidget {
     required this.kind,
     required this.duration,
     this.random,
+    this.closed,
   });
 
   final BreakKind kind;
   final Duration duration;
+
+  /// Closes the screen without recording anything when it completes.
+  final Future<void>? closed;
 
   /// Picks the suggestion; injectable for tests.
   final Random? random;
@@ -68,6 +76,11 @@ class _BreakScreenState extends ConsumerState<BreakScreen> {
     super.initState();
     _endsAt = ref.read(nowProvider)().add(widget.duration);
     _tipIndex = (widget.random ?? Random()).nextInt(breakTipCount);
+    widget.closed?.then((_) {
+      if (!mounted || _finished) return;
+      _finished = true;
+      Navigator.of(context).pop();
+    });
   }
 
   Future<void> _finish(BreakOutcome outcome) async {

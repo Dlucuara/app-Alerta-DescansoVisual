@@ -45,6 +45,7 @@ dependencies:
   window_manager: ^0.7.2
   launch_at_startup: ^0.6.0
   flutter_local_notifications: ^23.0.4
+  supabase_flutter: ^2.18.5
 dev_dependencies:
   flutter_test:
     sdk: flutter

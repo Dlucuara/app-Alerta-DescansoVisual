@@ -6,6 +6,8 @@ import 'package:descansovisual/data/providers.dart';
 import 'package:descansovisual/platform/break_alarms.dart';
 import 'package:descansovisual/platform/desktop_shell.dart';
 import 'package:descansovisual/platform/providers.dart';
+import 'package:descansovisual/sync/providers.dart';
+import 'package:descansovisual/sync/sync_backend.dart';
 import 'package:descansovisual/ui/app.dart';
 import 'package:descansovisual/ui/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +21,23 @@ class FakeBreakRepository implements BreakRepository {
   final events = <BreakEvent>[];
   Appearance appearance = const Appearance();
   final _changes = StreamController<void>.broadcast();
+
+  // Sync bookkeeping, in memory.
+  DateTime settingsChangedAt = DateTime.fromMillisecondsSinceEpoch(0);
+  bool settingsPending = false;
+  bool settingsSaved = false;
+  DateTime stateChangedAt = DateTime.fromMillisecondsSinceEpoch(0);
+  bool statePending = false;
+  bool stateSaved = false;
+  final eventIds = <String>[];
+  final syncedIds = <String>{};
+  DateTime? cursor;
+
+  /// Time stamped on local changes.
+  DateTime Function() now = DateTime.now;
+
+  @override
+  void Function()? onLocalChange;
 
   @override
   Future<BreakSettings> loadSettings() async => settings;
@@ -34,7 +53,11 @@ class FakeBreakRepository implements BreakRepository {
   @override
   Future<void> saveSettings(BreakSettings s) async {
     settings = s;
+    settingsSaved = true;
+    settingsChangedAt = now();
+    settingsPending = true;
     _changes.add(null);
+    onLocalChange?.call();
   }
 
   @override
@@ -77,12 +100,110 @@ class FakeBreakRepository implements BreakRepository {
   Future<SchedulerState> loadSchedulerState() async => schedulerState;
 
   @override
-  Future<void> saveSchedulerState(SchedulerState s) async => schedulerState = s;
+  Future<void> saveSchedulerState(SchedulerState s) async {
+    schedulerState = s;
+    stateSaved = true;
+    stateChangedAt = now();
+    statePending = true;
+    onLocalChange?.call();
+  }
 
   @override
   Future<void> addEvent(BreakEvent e) async {
     events.add(e);
+    eventIds.add(newSyncId());
     _changes.add(null);
+    onLocalChange?.call();
+  }
+
+  @override
+  Future<Stamped<BreakSettings>?> settingsForSync() async => settingsSaved
+      ? (
+          value: settings,
+          changedAt: settingsChangedAt,
+          pending: settingsPending,
+        )
+      : null;
+
+  @override
+  Future<void> applyRemoteSettings(BreakSettings s, DateTime changedAt) async {
+    settings = s;
+    settingsSaved = true;
+    settingsChangedAt = changedAt;
+    settingsPending = false;
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> markSettingsSynced(DateTime changedAt) async {
+    if (changedAt == settingsChangedAt) settingsPending = false;
+  }
+
+  @override
+  Future<Stamped<SchedulerState>?> schedulerStateForSync() async => stateSaved
+      ? (
+          value: schedulerState,
+          changedAt: stateChangedAt,
+          pending: statePending,
+        )
+      : null;
+
+  @override
+  Future<void> applyRemoteSchedulerState(
+    SchedulerState s,
+    DateTime changedAt,
+  ) async {
+    schedulerState = s;
+    stateSaved = true;
+    stateChangedAt = changedAt;
+    statePending = false;
+  }
+
+  @override
+  Future<void> markSchedulerStateSynced(DateTime changedAt) async {
+    if (changedAt == stateChangedAt) statePending = false;
+  }
+
+  @override
+  Future<List<SyncedEvent>> unsyncedEvents() async => [
+    for (var i = 0; i < events.length; i++)
+      if (!syncedIds.contains(eventIds[i])) (id: eventIds[i], event: events[i]),
+  ];
+
+  @override
+  Future<void> markEventsSynced(Iterable<String> ids) async =>
+      syncedIds.addAll(ids);
+
+  @override
+  Future<int> addRemoteEvents(
+    Iterable<SyncedEvent> remote, {
+    Duration window = const Duration(minutes: 2),
+  }) async {
+    var added = 0;
+    for (final (:id, :event) in remote) {
+      if (eventIds.contains(id)) continue;
+      events.add(event);
+      eventIds.add(id);
+      syncedIds.add(id);
+      added++;
+    }
+    if (added > 0) _changes.add(null);
+    return added;
+  }
+
+  @override
+  Future<String> deviceId() async => 'test-device';
+
+  @override
+  Future<DateTime?> eventsCursor() async => cursor;
+
+  @override
+  Future<void> setEventsCursor(DateTime? at) async => cursor = at;
+
+  @override
+  Future<void> resetSync() async {
+    syncedIds.clear();
+    cursor = null;
   }
 
   @override
@@ -176,6 +297,7 @@ Future<void> pumpApp(
   required TestClock clock,
   DesktopShell shell = const NoopDesktopShell(),
   BreakAlarms alarms = const NoopBreakAlarms(),
+  SyncBackend? sync,
   Locale locale = const Locale('es'),
 }) async {
   tester.platformDispatcher.localesTestValue = [locale];
@@ -191,6 +313,7 @@ Future<void> pumpApp(
         nowProvider.overrideWithValue(clock.call),
         desktopShellProvider.overrideWithValue(shell),
         breakAlarmsProvider.overrideWithValue(alarms),
+        syncBackendProvider.overrideWithValue(sync),
       ],
       child: const DescansoVisualApp(),
     ),
@@ -254,6 +377,20 @@ class FakeBreakAlarms implements BreakAlarms {
 
   @override
   set onResults(void Function()? callback) => resultsCallback = callback;
+
+  String? token;
+
+  @override
+  Future<String?> pushToken() async => token;
+
+  @override
+  Future<bool> isBreakShowing() async => startedPlan != null;
+
+  @override
+  Future<void> endBreak() async {
+    startedPlan = null;
+    calls.add('endBreak');
+  }
 
   @override
   Future<bool> canDrawOverlays() async => overlay;

@@ -32,6 +32,7 @@ flowchart TB
 | Core | `app/lib/core/` | Models (`BreakRule`, `BreakEvent`) and scheduler; no Flutter dependencies |
 | Data | `app/lib/data/` | `BreakRepository` and local SQLite database with Drift: settings, scheduler state, appearance and full history (ADR 0005) |
 | Platform | `app/lib/platform/` | Android notifications/alarms, Windows tray and autostart |
+| Sync | `app/lib/sync/` | `SyncService` and the Supabase backend: shares settings, countdown and history between devices (ADR 0007) |
 
 ## Scheduler rules
 
@@ -62,6 +63,12 @@ Decisions in [ADR 0003](../adr/0003-android-break-lock.md) and [ADR 0009](../adr
 
 **Limits:** the user can revoke the permission in Settings, pull down the notification shade or turn off the screen; some vendors kill background services. It is a personal commitment, not an unbreakable lock. v0.2 will evaluate an `AccessibilityService` that re-opens the layer on app switch, knowing Google Play requires disclosure and a declaration for that use.
 
-## Sync (next phase)
+## Sync
 
-Decision in [ADR 0007](../adr/0007-shared-countdown-with-supabase.md). The PC and the phone share one countdown through Supabase. Since the next break is computed from the scheduler state and the settings, sharing those is enough for every device to compute the same time. A break fires on every device at once; finishing, snoozing or skipping it on one ends it on the others. Each device keeps working offline.
+Decision in [ADR 0007](../adr/0007-shared-countdown-with-supabase.md); setup in [sync-setup.md](sync-setup.md). The PC and the phone share one countdown through Supabase. Since the next break is computed from the scheduler state and the settings, sharing those is enough for every device to compute the same time, so a break fires on every device at once.
+
+- **Server** (`supabase/migrations/`): `sync_settings` and `sync_scheduler_state` (one JSON row per account, with the time of the change on the device) and `break_events`. Row level security limits each account to its rows. `push_settings` / `push_scheduler_state` store an upload only if it is not older than the stored one.
+- **Device:** each row in Drift carries `changed_at_ms` and `pending_sync`; events carry a shared `sync_id` (schema 8). `BreakRepository.onLocalChange` tells `SyncService` about local changes; it uploads pending values (or downloads the server's if newer), uploads new events and downloads the others' since a cursor. It runs after each change (1 s debounce), on realtime changes, every 5 minutes and on resume.
+- **Break in progress:** `SchedulerState.ongoingBreak` (schema 9) is set when a break starts on any device (`BreakScheduler.beginBreak`) and cleared by its outcome, start, stop, pause and resume. Other devices show it for the time left; when it is cleared elsewhere they close their break screen, or the Android overlay (`endBreak`), without recording anything.
+- **App:** after a download the app shell reloads `BreakController`. On Android in the background the alarm is rescheduled. The realtime socket stays open in the background (`RealtimeLifecycleOptions.manual`).
+- **Push:** after uploading a change, the sender calls the `notify-devices` Edge Function with the breaks it computed (`pushPayload`: the break in progress and the next break, each with its follow-up). The function sends a high-priority FCM data message to the account's other devices (`push_tokens`). On Android, `PushService` / `BreakPush` (Kotlin) apply it with the app closed: show the ongoing break (overlay) for the time left, end one that ended elsewhere, or schedule the next alarm, using the texts and look of the last plan the app gave. The open app ignores pushes and follows realtime. The FCM token is read natively, so Dart has no Firebase dependency and Windows is unaffected.

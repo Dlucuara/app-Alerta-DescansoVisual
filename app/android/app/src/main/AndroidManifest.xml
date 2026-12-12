@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Sync with the user's other devices (ADR 0007). -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- Break alarms (ADR 0008). USE_EXACT_ALARM is not used: Google Play
          keeps it for alarm clock and calendar apps. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -41,6 +43,14 @@
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Shows a timed eye break over other apps, chosen by the user, until the break ends." />
+        </service>
+        <!-- Pushes from the user's other devices (ADR 0007). -->
+        <service
+            android:name=".PushService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
         </service>
         <receiver
             android:name=".BreakAlarmReceiver"

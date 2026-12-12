@@ -31,13 +31,14 @@ En celulares y tablets Android, la app puede **bloquear las demás apps mientras
 | Requisitos | [requisitos.md](docs/es/requisitos.md) | [requirements.md](docs/en/requirements.md) |
 | Arquitectura | [arquitectura.md](docs/es/arquitectura.md) | [architecture.md](docs/en/architecture.md) |
 | Roadmap | [roadmap.md](docs/es/roadmap.md) | [roadmap.md](docs/en/roadmap.md) |
+| Configurar la sincronización | [configurar-sincronizacion.md](docs/es/configurar-sincronizacion.md) | [sync-setup.md](docs/en/sync-setup.md) |
 | Decisiones (ADR) | [docs/adr](docs/adr) | [docs/adr](docs/adr) |
 
 ## Estructura del repositorio
 
 ```
 app/       App Flutter (Windows + Android)
-supabase/  Backend de sincronización: esquema y políticas (siguiente fase, ADR 0007)
+supabase/  Backend de sincronización: esquema y políticas (ADR 0007)
 docs/      Documentación bilingüe y ADRs
 ```
 

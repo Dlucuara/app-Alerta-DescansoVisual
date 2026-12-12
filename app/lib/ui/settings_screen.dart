@@ -6,9 +6,11 @@ import '../l10n/app_localizations.dart';
 import '../data/providers.dart';
 import '../platform/break_alarms.dart';
 import '../platform/providers.dart';
+import '../sync/providers.dart';
 import 'break_controller.dart';
 import 'providers.dart';
 import 'break_timer.dart';
+import 'sync_settings.dart';
 import 'theme.dart';
 
 /// Break settings (RF-01, RF-02, RF-07). Changes are saved immediately.
@@ -56,6 +58,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final look = ref.watch(appearanceProvider).value ?? const Appearance();
     final shell = ref.watch(desktopShellProvider);
     final alarms = ref.watch(breakAlarmsProvider);
+    final sync = ref.watch(syncServiceProvider);
     void saveLook(Appearance a) =>
         ref.read(breakRepositoryProvider).saveAppearance(a);
 
@@ -136,6 +139,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           trailing: Text(hours.end.toString()),
           onTap: () => _pickTime(s, start: false),
         ),
+        if (sync != null) ...[const Divider(), SyncTile(service: sync)],
         if (alarms.isSupported) ...[
           const Divider(),
           _OverlayTile(alarms: alarms),

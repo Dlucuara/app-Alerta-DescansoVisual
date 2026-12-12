@@ -1,0 +1,277 @@
+import 'package:descansovisual/core/core.dart';
+import 'package:descansovisual/data/break_repository.dart';
+import 'package:descansovisual/data/database.dart';
+import 'package:descansovisual/sync/sync_backend.dart';
+import 'package:descansovisual/sync/sync_service.dart';
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'fake_sync_backend.dart';
+
+/// One device: its database, repository, connection and sync.
+class Device {
+  Device(FakeSyncServer server, {String? email})
+    : db = AppDatabase(NativeDatabase.memory()) {
+    repo = BreakRepository(db, now: () => clock);
+    backend = FakeSyncBackend(server, email: email);
+    sync = SyncService(
+      repo: repo,
+      backend: backend,
+      now: () => clock,
+      // Tests call sync() themselves.
+      debounce: const Duration(hours: 1),
+      refreshEvery: const Duration(hours: 1),
+      retryAfter: const Duration(hours: 1),
+    );
+  }
+
+  final AppDatabase db;
+  late final BreakRepository repo;
+  late final FakeSyncBackend backend;
+  late final SyncService sync;
+  DateTime clock = DateTime(2026, 12, 11, 9);
+
+  Future<void> close() async {
+    await sync.dispose();
+    await db.close();
+  }
+}
+
+const email = 'david@example.com';
+
+BreakSettings withInterval(int minutes) {
+  const s = BreakSettings();
+  return s.copyWith(
+    activeBreak: s.activeBreak.copyWith(interval: Duration(minutes: minutes)),
+  );
+}
+
+void main() {
+  setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
+
+  late FakeSyncServer server;
+  late Device pc;
+  late Device phone;
+
+  setUp(() {
+    server = FakeSyncServer();
+    pc = Device(server, email: email);
+    phone = Device(server, email: email);
+  });
+
+  tearDown(() async {
+    await pc.close();
+    await phone.close();
+  });
+
+  test('a change on one device reaches the other', () async {
+    await pc.repo.saveSettings(withInterval(45));
+    await pc.repo.saveSchedulerState(
+      SchedulerState(lastActiveBreakAt: DateTime(2026, 12, 11, 9)),
+    );
+    await pc.sync.sync();
+    expect(pc.sync.status.phase, SyncPhase.synced);
+    expect((await pc.repo.settingsForSync())!.pending, isFalse);
+
+    final changes = expectLater(phone.sync.remoteChanges, emits(null));
+    await phone.sync.sync();
+    await changes;
+    expect(
+      (await phone.repo.loadSettings()).activeBreak.interval,
+      const Duration(minutes: 45),
+    );
+    expect(
+      (await phone.repo.loadSchedulerState()).lastActiveBreakAt,
+      DateTime(2026, 12, 11, 9),
+    );
+    // Stored as the server's, so it is not uploaded back.
+    expect((await phone.repo.settingsForSync())!.pending, isFalse);
+  });
+
+  test('the newest change wins, even if the older one uploads later', () async {
+    // The phone changes at 9:00 while offline; the PC at 9:05.
+    await phone.repo.saveSettings(withInterval(90));
+    phone.backend.offline = true;
+    await phone.sync.sync();
+    expect(phone.sync.status.phase, SyncPhase.failed);
+
+    pc.clock = DateTime(2026, 12, 11, 9, 5);
+    await pc.repo.saveSettings(withInterval(45));
+    await pc.sync.sync();
+
+    phone.backend.offline = false;
+    await phone.sync.sync();
+    expect(
+      (await phone.repo.loadSettings()).activeBreak.interval,
+      const Duration(minutes: 45),
+    );
+    expect((await phone.repo.settingsForSync())!.pending, isFalse);
+  });
+
+  test('a newer local change replaces the server one', () async {
+    await pc.repo.saveSettings(withInterval(45));
+    await pc.sync.sync();
+    phone.clock = DateTime(2026, 12, 11, 9, 10);
+    await phone.repo.saveSettings(withInterval(90));
+    await phone.sync.sync();
+    await pc.sync.sync();
+    expect(
+      (await pc.repo.loadSettings()).activeBreak.interval,
+      const Duration(minutes: 90),
+    );
+  });
+
+  test('data saved before sync existed is uploaded on first sync', () async {
+    await pc.repo.applyRemoteSettings(
+      withInterval(50),
+      DateTime.fromMillisecondsSinceEpoch(0),
+    );
+    await pc.sync.sync();
+    expect(server.docs[SyncDoc.settings]!.changedAt, pc.clock);
+
+    // The phone's own pre-sync settings lose to the uploaded ones.
+    await phone.repo.applyRemoteSettings(
+      withInterval(100),
+      DateTime.fromMillisecondsSinceEpoch(0),
+    );
+    await phone.sync.sync();
+    expect(
+      (await phone.repo.loadSettings()).activeBreak.interval,
+      const Duration(minutes: 50),
+    );
+  });
+
+  test(
+    'history is shared and a break both devices showed counts once',
+    () async {
+      final at = DateTime(2026, 12, 11, 10, 5);
+      await pc.repo.addEvent(
+        BreakEvent(
+          kind: BreakKind.active,
+          outcome: BreakOutcome.completed,
+          at: at,
+        ),
+      );
+      // The phone showed the same break and finished it a second later.
+      await phone.repo.addEvent(
+        BreakEvent(
+          kind: BreakKind.active,
+          outcome: BreakOutcome.completed,
+          at: at.add(const Duration(seconds: 1)),
+        ),
+      );
+      await phone.repo.addEvent(
+        BreakEvent(
+          kind: BreakKind.active,
+          outcome: BreakOutcome.snoozed,
+          at: DateTime(2026, 12, 11, 11),
+        ),
+      );
+      await pc.sync.sync();
+      await phone.sync.sync();
+      await pc.sync.sync();
+      expect(server.events, hasLength(3));
+      final pcDay = await pc.repo.eventsOn(at);
+      expect(pcDay.map((e) => e.outcome), [
+        BreakOutcome.completed,
+        BreakOutcome.snoozed,
+      ]);
+      expect(await phone.repo.eventsOn(at), hasLength(2));
+      expect(await pc.repo.unsyncedEvents(), isEmpty);
+    },
+  );
+
+  test(
+    'signing in uploads this device history and follows the account',
+    () async {
+      final laptop = Device(server);
+      addTearDown(laptop.close);
+      await laptop.repo.addEvent(
+        BreakEvent(
+          kind: BreakKind.micro,
+          outcome: BreakOutcome.completed,
+          at: DateTime(2026, 12, 11, 8),
+        ),
+      );
+      laptop.sync.start();
+      expect(laptop.sync.status.phase, SyncPhase.signedOut);
+
+      await laptop.sync.sendCode(email);
+      await expectLater(
+        laptop.sync.verifyCode(email, '000000'),
+        throwsA(anything),
+      );
+      await laptop.sync.verifyCode(email, server.codes[email]!);
+      await laptop.sync.whenIdle();
+      expect(laptop.sync.status.phase, SyncPhase.synced);
+      expect(laptop.sync.status.email, email);
+      expect(server.events, hasLength(1));
+
+      await laptop.sync.signOut();
+      expect(laptop.sync.status.phase, SyncPhase.signedOut);
+    },
+  );
+
+  test('an uploaded change is pushed to the other devices', () async {
+    final pushing = SyncService(
+      repo: phone.repo,
+      backend: phone.backend,
+      now: () => phone.clock,
+      pushToken: () async => 'phone-token',
+      debounce: const Duration(hours: 1),
+      refreshEvery: const Duration(hours: 1),
+      retryAfter: const Duration(hours: 1),
+    );
+    addTearDown(pushing.dispose);
+    await pushing.sync();
+    expect(server.tokens, {await phone.repo.deviceId(): 'phone-token'});
+
+    // A change on the PC wakes the phone, not the PC itself.
+    await pc.repo.saveSchedulerState(
+      SchedulerState(lastActiveBreakAt: DateTime(2026, 12, 11, 9)),
+    );
+    await pc.sync.sync();
+    expect(server.pushes, hasLength(1));
+    final (to, payload) = server.pushes.single;
+    expect(to, await phone.repo.deviceId());
+    expect((payload['next']! as Map)['kind'], 'active');
+
+    // Downloading a change does not push it again.
+    await pushing.sync();
+    expect(server.pushes, hasLength(1));
+  });
+
+  test('a change heard by realtime applies without downloading', () async {
+    phone.sync.start();
+    await phone.sync.whenIdle();
+    final changes = expectLater(phone.sync.remoteChanges, emits(null));
+    await pc.repo.saveSchedulerState(
+      SchedulerState(lastActiveBreakAt: DateTime(2026, 12, 11, 9, 30)),
+    );
+    await pc.sync.sync();
+    // No phone.sync.sync(): the realtime row is enough.
+    await changes;
+    expect(
+      (await phone.repo.loadSchedulerState()).lastActiveBreakAt,
+      DateTime(2026, 12, 11, 9, 30),
+    );
+  });
+
+  test('a local change is uploaded after a short wait', () async {
+    final fast = SyncService(
+      repo: pc.repo,
+      backend: pc.backend,
+      debounce: Duration.zero,
+      refreshEvery: const Duration(hours: 1),
+      retryAfter: const Duration(hours: 1),
+    );
+    addTearDown(fast.dispose);
+    fast.start();
+    await fast.sync();
+    await pc.repo.saveSettings(withInterval(75));
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await fast.sync();
+    expect(server.docs[SyncDoc.settings]!.data['activeIntervalSeconds'], 4500);
+  });
+}
