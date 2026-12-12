@@ -107,5 +107,6 @@
   "syncWrongCode": "El código no es válido o ya caducó.",
   "cancel": "Cancelar",
   "syncRateLimited": "Se pidieron demasiados códigos. Espera unos minutos e inténtalo de nuevo (el servidor limita los correos por hora).",
-  "syncServerError": "El servidor respondió: {message}"
+  "syncServerError": "El servidor respondió: {message}",
+  "syncUnexpectedError": "Algo falló: {message}"
 }

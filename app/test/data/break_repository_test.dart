@@ -403,6 +403,15 @@ void main() {
       expect(await stamped.unsyncedEvents(), hasLength(2));
     });
 
+    test('device id is created once, even when asked for at once', () async {
+      final ids = await Future.wait([
+        stamped.deviceId(),
+        stamped.setEventsCursor(null).then((_) => stamped.deviceId()),
+        stamped.deviceId(),
+      ]);
+      expect(ids.toSet(), hasLength(1));
+    });
+
     test('device id and events cursor persist', () async {
       final id = await stamped.deviceId();
       expect(await stamped.deviceId(), id);

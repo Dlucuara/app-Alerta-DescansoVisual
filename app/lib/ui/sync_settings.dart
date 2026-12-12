@@ -77,6 +77,7 @@ class _SignInDialogState extends State<SignInDialog> {
   static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
   Future<void> _sendCode() async {
+    if (_busy) return;
     final l10n = AppLocalizations.of(context);
     final email = _email.text.trim();
     if (!_emailPattern.hasMatch(email)) {
@@ -93,21 +94,22 @@ class _SignInDialogState extends State<SignInDialog> {
       setState(() => _sentTo = email);
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = _describe(l10n, e, l10n.syncSendFailed));
+      setState(() => _error = _describe(l10n, e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
+  /// Checks the code once: a second submit (Enter and the button) while the
+  /// first is under way would reuse a code the server already spent and
+  /// report it as expired.
   Future<void> _verify() async {
     final l10n = AppLocalizations.of(context);
     final email = _sentTo;
     final code = _code.text.trim();
-    if (email == null || code.isEmpty) return;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
+    if (_busy || email == null || code.isEmpty) return;
+    _busy = true;
+    setState(() => _error = null);
     try {
       await widget.service.verifyCode(email, code);
       if (mounted) Navigator.of(context).pop();
@@ -115,15 +117,14 @@ class _SignInDialogState extends State<SignInDialog> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = _describe(l10n, e, l10n.syncWrongCode);
+        _error = _describe(l10n, e);
       });
     }
   }
 
-  /// The message for a failed sign-in step; [fallback] for the step's usual
-  /// failure.
-  static String _describe(AppLocalizations l10n, Object e, String fallback) {
-    if (e is! SignInError) return fallback;
+  /// The message for a failed sign-in step.
+  static String _describe(AppLocalizations l10n, Object e) {
+    if (e is! SignInError) return l10n.syncUnexpectedError('$e');
     return switch (e.kind) {
       SignInErrorKind.network => l10n.syncSendFailed,
       SignInErrorKind.rateLimited => l10n.syncRateLimited,

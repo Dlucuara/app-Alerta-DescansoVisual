@@ -91,14 +91,18 @@ class SyncService {
 
   Future<void> sendCode(String email) => _backend.sendCode(email.trim());
 
-  /// Signs in and sends this device's history to the account, then brings
-  /// in the account's settings, countdown and history (newest wins).
+  /// Signs in. Returns once the code is accepted; the first sync, which
+  /// sends this device's history to the account and brings in the account's
+  /// settings, countdown and history (newest wins), goes on in the
+  /// background ([status] shows it, [whenIdle] waits for it).
   Future<void> verifyCode(String email, String code) async {
     await _backend.verifyCode(email.trim(), code.trim());
     await _repo.resetSync();
     _onAccount(_backend.email);
-    await sync();
-    // A sync requested meanwhile (sign-in event) runs right after.
+  }
+
+  /// Completes when no sync is running or queued.
+  Future<void> whenIdle() async {
     for (var r = _running; r != null; r = _running) {
       await r;
     }

@@ -203,6 +203,7 @@ void main() {
         throwsA(anything),
       );
       await laptop.sync.verifyCode(email, server.codes[email]!);
+      await laptop.sync.whenIdle();
       expect(laptop.sync.status.phase, SyncPhase.synced);
       expect(laptop.sync.status.email, email);
       expect(server.events, hasLength(1));

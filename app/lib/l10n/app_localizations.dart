@@ -742,6 +742,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The server said: {message}'**
   String syncServerError(String message);
+
+  /// No description provided for @syncUnexpectedError.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong: {message}'**
+  String syncUnexpectedError(String message);
 }
 
 class _AppLocalizationsDelegate

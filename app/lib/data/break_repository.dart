@@ -340,17 +340,21 @@ class BreakRepository {
     return added;
   });
 
-  /// This install's random id, created on first use.
+  /// This install's random id, created on first use. Safe to call several
+  /// times at once: the first insert wins and every caller gets its id.
   Future<String> deviceId() async {
     final row = await _syncMetaQuery().getSingleOrNull();
     if (row != null) return row.deviceId;
-    final id = newSyncId();
     await _db
         .into(_db.syncMetaTable)
         .insert(
-          SyncMetaTableCompanion.insert(id: const Value(_rowId), deviceId: id),
+          SyncMetaTableCompanion.insert(
+            id: const Value(_rowId),
+            deviceId: newSyncId(),
+          ),
+          mode: InsertMode.insertOrIgnore,
         );
-    return id;
+    return (await _syncMetaQuery().getSingle()).deviceId;
   }
 
   /// Server time of the newest downloaded event, if any.

@@ -371,4 +371,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String syncServerError(String message) {
     return 'The server said: $message';
   }
+
+  @override
+  String syncUnexpectedError(String message) {
+    return 'Something went wrong: $message';
+  }
 }

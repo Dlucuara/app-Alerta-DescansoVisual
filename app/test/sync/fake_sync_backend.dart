@@ -34,6 +34,10 @@ class FakeSyncBackend implements SyncBackend {
 
   /// When set, [sendCode] fails with it.
   SignInError? sendError;
+
+  /// When set, [verifyCode] waits for it.
+  Future<void>? verifyGate;
+  int verifies = 0;
   int pushes = 0;
 
   void _check() {
@@ -56,11 +60,16 @@ class FakeSyncBackend implements SyncBackend {
   @override
   Future<void> verifyCode(String email, String code) async {
     _check();
-    if (server.codes[email] != code) {
-      throw const SignInError(SignInErrorKind.wrongCode);
+    verifies++;
+    await verifyGate;
+    // A code works once.
+    if (server.codes[email] == code) {
+      server.codes.remove(email);
+      _email = email;
+      _emails.add(email);
+      return;
     }
-    _email = email;
-    _emails.add(email);
+    throw const SignInError(SignInErrorKind.wrongCode);
   }
 
   @override

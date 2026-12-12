@@ -218,5 +218,13 @@
         "type": "String"
       }
     }
+  },
+  "syncUnexpectedError": "Something went wrong: {message}",
+  "@syncUnexpectedError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
   }
 }

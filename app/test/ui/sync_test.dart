@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:descansovisual/core/core.dart';
 import 'package:descansovisual/sync/sync_backend.dart';
 import 'package:descansovisual/sync/sync_codec.dart';
@@ -71,6 +73,35 @@ void main() {
     await tester.tap(find.text('Cerrar sesión'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     expect(find.textContaining('Toca para entrar con tu correo'), findsOne);
+    await unmount(tester);
+  });
+
+  testWidgets('the code is checked once, even if submitted twice', (
+    tester,
+  ) async {
+    final backend = FakeSyncBackend(server);
+    final gate = Completer<void>();
+    backend.verifyGate = gate.future;
+    await pumpApp(tester, repo: repo, clock: clock, sync: backend);
+    await openSettings(tester);
+    await tester.tap(find.text('Sincronizar dispositivos'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await tester.enterText(find.byKey(const ValueKey('syncEmail')), email);
+    await tester.tap(find.text('Enviar código'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await tester.enterText(find.byKey(const ValueKey('syncCode')), '123456');
+
+    // Enter and the button at once.
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.tap(find.text('Entrar'), warnIfMissed: false);
+    await tester.pump();
+    expect(backend.verifies, 1);
+
+    gate.complete();
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(find.text('El código no es válido o ya caducó.'), findsNothing);
+    expect(find.text('Entrar con tu correo'), findsNothing);
+    expect(find.text('$email · al día'), findsOneWidget);
     await unmount(tester);
   });
 
