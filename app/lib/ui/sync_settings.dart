@@ -5,6 +5,11 @@ import '../l10n/app_localizations.dart';
 import '../sync/providers.dart';
 import '../sync/sync_backend.dart';
 import '../sync/sync_service.dart';
+import 'code_field.dart';
+
+/// Digits in the emailed sign-in code. Must match the project's "Email OTP
+/// Length" in Supabase.
+const codeLength = 6;
 
 /// Sync with the user's other devices (ADR 0007): signs in with an emailed
 /// code, then shows the account and whether it is up to date.
@@ -107,7 +112,7 @@ class _SignInDialogState extends State<SignInDialog> {
     final l10n = AppLocalizations.of(context);
     final email = _sentTo;
     final code = _code.text.trim();
-    if (_busy || email == null || code.isEmpty) return;
+    if (_busy || email == null || code.length != codeLength) return;
     _busy = true;
     setState(() => _error = null);
     try {
@@ -149,21 +154,14 @@ class _SignInDialogState extends State<SignInDialog> {
             Text(askCode ? l10n.syncCodeSent(sentTo) : l10n.syncSignInHint),
             const SizedBox(height: 16),
             if (askCode)
-              TextField(
-                key: const ValueKey('syncCode'),
+              CodeField(
+                fieldKey: const ValueKey('syncCode'),
                 controller: _code,
-                autofocus: true,
+                label: l10n.syncCodeLabel,
+                length: codeLength,
                 enabled: !_busy,
-                keyboardType: TextInputType.number,
-                autofillHints: const [AutofillHints.oneTimeCode],
-                maxLength: 10,
-                decoration: InputDecoration(
-                  labelText: l10n.syncCodeLabel,
-                  counterText: '',
-                  errorText: _error,
-                  errorMaxLines: 4,
-                ),
-                onSubmitted: (_) => _verify(),
+                errorText: _error,
+                onCompleted: _verify,
               )
             else
               TextField(

@@ -1081,6 +1081,39 @@ class $SchedulerStateTableTable extends SchedulerStateTable
     ),
     defaultValue: const Constant(false),
   );
+  @override
+  late final GeneratedColumnWithTypeConverter<BreakKind?, String> ongoingKind =
+      GeneratedColumn<String>(
+        'ongoing_kind',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<BreakKind?>(
+        $SchedulerStateTableTable.$converterongoingKindn,
+      );
+  static const VerificationMeta _ongoingStartedAtMeta = const VerificationMeta(
+    'ongoingStartedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> ongoingStartedAt =
+      GeneratedColumn<DateTime>(
+        'ongoing_started_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _ongoingDurationSecondsMeta =
+      const VerificationMeta('ongoingDurationSeconds');
+  @override
+  late final GeneratedColumn<int> ongoingDurationSeconds = GeneratedColumn<int>(
+    'ongoing_duration_seconds',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _changedAtMsMeta = const VerificationMeta(
     'changedAtMs',
   );
@@ -1120,6 +1153,9 @@ class $SchedulerStateTableTable extends SchedulerStateTable
     pausedUntil,
     pausedIndefinitely,
     running,
+    ongoingKind,
+    ongoingStartedAt,
+    ongoingDurationSeconds,
     changedAtMs,
     pendingSync,
   ];
@@ -1208,6 +1244,24 @@ class $SchedulerStateTableTable extends SchedulerStateTable
         running.isAcceptableOrUnknown(data['running']!, _runningMeta),
       );
     }
+    if (data.containsKey('ongoing_started_at')) {
+      context.handle(
+        _ongoingStartedAtMeta,
+        ongoingStartedAt.isAcceptableOrUnknown(
+          data['ongoing_started_at']!,
+          _ongoingStartedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ongoing_duration_seconds')) {
+      context.handle(
+        _ongoingDurationSecondsMeta,
+        ongoingDurationSeconds.isAcceptableOrUnknown(
+          data['ongoing_duration_seconds']!,
+          _ongoingDurationSecondsMeta,
+        ),
+      );
+    }
     if (data.containsKey('changed_at_ms')) {
       context.handle(
         _changedAtMsMeta,
@@ -1277,6 +1331,20 @@ class $SchedulerStateTableTable extends SchedulerStateTable
         DriftSqlType.bool,
         data['${effectivePrefix}running'],
       )!,
+      ongoingKind: $SchedulerStateTableTable.$converterongoingKindn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}ongoing_kind'],
+        ),
+      ),
+      ongoingStartedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}ongoing_started_at'],
+      ),
+      ongoingDurationSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ongoing_duration_seconds'],
+      ),
       changedAtMs: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}changed_at_ms'],
@@ -1297,6 +1365,10 @@ class $SchedulerStateTableTable extends SchedulerStateTable
       const EnumNameConverter<BreakKind>(BreakKind.values);
   static JsonTypeConverter2<BreakKind?, String?, String?>
   $convertersnoozeKindn = JsonTypeConverter2.asNullable($convertersnoozeKind);
+  static JsonTypeConverter2<BreakKind, String, String> $converterongoingKind =
+      const EnumNameConverter<BreakKind>(BreakKind.values);
+  static JsonTypeConverter2<BreakKind?, String?, String?>
+  $converterongoingKindn = JsonTypeConverter2.asNullable($converterongoingKind);
 }
 
 class SchedulerStateRow extends DataClass
@@ -1317,6 +1389,11 @@ class SchedulerStateRow extends DataClass
   /// "Start" once.
   final bool running;
 
+  /// Added in schema 9: the break in progress, shared between devices.
+  final BreakKind? ongoingKind;
+  final DateTime? ongoingStartedAt;
+  final int? ongoingDurationSeconds;
+
   /// Added in schema 8 for sync (ADR 0007): when this row last changed on
   /// this device (milliseconds since epoch, 0 = never), and whether that
   /// change still has to be uploaded.
@@ -1333,6 +1410,9 @@ class SchedulerStateRow extends DataClass
     this.pausedUntil,
     required this.pausedIndefinitely,
     required this.running,
+    this.ongoingKind,
+    this.ongoingStartedAt,
+    this.ongoingDurationSeconds,
     required this.changedAtMs,
     required this.pendingSync,
   });
@@ -1363,6 +1443,17 @@ class SchedulerStateRow extends DataClass
     }
     map['paused_indefinitely'] = Variable<bool>(pausedIndefinitely);
     map['running'] = Variable<bool>(running);
+    if (!nullToAbsent || ongoingKind != null) {
+      map['ongoing_kind'] = Variable<String>(
+        $SchedulerStateTableTable.$converterongoingKindn.toSql(ongoingKind),
+      );
+    }
+    if (!nullToAbsent || ongoingStartedAt != null) {
+      map['ongoing_started_at'] = Variable<DateTime>(ongoingStartedAt);
+    }
+    if (!nullToAbsent || ongoingDurationSeconds != null) {
+      map['ongoing_duration_seconds'] = Variable<int>(ongoingDurationSeconds);
+    }
     map['changed_at_ms'] = Variable<int>(changedAtMs);
     map['pending_sync'] = Variable<bool>(pendingSync);
     return map;
@@ -1392,6 +1483,15 @@ class SchedulerStateRow extends DataClass
           : Value(pausedUntil),
       pausedIndefinitely: Value(pausedIndefinitely),
       running: Value(running),
+      ongoingKind: ongoingKind == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ongoingKind),
+      ongoingStartedAt: ongoingStartedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ongoingStartedAt),
+      ongoingDurationSeconds: ongoingDurationSeconds == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ongoingDurationSeconds),
       changedAtMs: Value(changedAtMs),
       pendingSync: Value(pendingSync),
     );
@@ -1419,6 +1519,15 @@ class SchedulerStateRow extends DataClass
       pausedUntil: serializer.fromJson<DateTime?>(json['pausedUntil']),
       pausedIndefinitely: serializer.fromJson<bool>(json['pausedIndefinitely']),
       running: serializer.fromJson<bool>(json['running']),
+      ongoingKind: $SchedulerStateTableTable.$converterongoingKindn.fromJson(
+        serializer.fromJson<String?>(json['ongoingKind']),
+      ),
+      ongoingStartedAt: serializer.fromJson<DateTime?>(
+        json['ongoingStartedAt'],
+      ),
+      ongoingDurationSeconds: serializer.fromJson<int?>(
+        json['ongoingDurationSeconds'],
+      ),
       changedAtMs: serializer.fromJson<int>(json['changedAtMs']),
       pendingSync: serializer.fromJson<bool>(json['pendingSync']),
     );
@@ -1439,6 +1548,11 @@ class SchedulerStateRow extends DataClass
       'pausedUntil': serializer.toJson<DateTime?>(pausedUntil),
       'pausedIndefinitely': serializer.toJson<bool>(pausedIndefinitely),
       'running': serializer.toJson<bool>(running),
+      'ongoingKind': serializer.toJson<String?>(
+        $SchedulerStateTableTable.$converterongoingKindn.toJson(ongoingKind),
+      ),
+      'ongoingStartedAt': serializer.toJson<DateTime?>(ongoingStartedAt),
+      'ongoingDurationSeconds': serializer.toJson<int?>(ongoingDurationSeconds),
       'changedAtMs': serializer.toJson<int>(changedAtMs),
       'pendingSync': serializer.toJson<bool>(pendingSync),
     };
@@ -1455,6 +1569,9 @@ class SchedulerStateRow extends DataClass
     Value<DateTime?> pausedUntil = const Value.absent(),
     bool? pausedIndefinitely,
     bool? running,
+    Value<BreakKind?> ongoingKind = const Value.absent(),
+    Value<DateTime?> ongoingStartedAt = const Value.absent(),
+    Value<int?> ongoingDurationSeconds = const Value.absent(),
     int? changedAtMs,
     bool? pendingSync,
   }) => SchedulerStateRow(
@@ -1472,6 +1589,13 @@ class SchedulerStateRow extends DataClass
     pausedUntil: pausedUntil.present ? pausedUntil.value : this.pausedUntil,
     pausedIndefinitely: pausedIndefinitely ?? this.pausedIndefinitely,
     running: running ?? this.running,
+    ongoingKind: ongoingKind.present ? ongoingKind.value : this.ongoingKind,
+    ongoingStartedAt: ongoingStartedAt.present
+        ? ongoingStartedAt.value
+        : this.ongoingStartedAt,
+    ongoingDurationSeconds: ongoingDurationSeconds.present
+        ? ongoingDurationSeconds.value
+        : this.ongoingDurationSeconds,
     changedAtMs: changedAtMs ?? this.changedAtMs,
     pendingSync: pendingSync ?? this.pendingSync,
   );
@@ -1501,6 +1625,15 @@ class SchedulerStateRow extends DataClass
           ? data.pausedIndefinitely.value
           : this.pausedIndefinitely,
       running: data.running.present ? data.running.value : this.running,
+      ongoingKind: data.ongoingKind.present
+          ? data.ongoingKind.value
+          : this.ongoingKind,
+      ongoingStartedAt: data.ongoingStartedAt.present
+          ? data.ongoingStartedAt.value
+          : this.ongoingStartedAt,
+      ongoingDurationSeconds: data.ongoingDurationSeconds.present
+          ? data.ongoingDurationSeconds.value
+          : this.ongoingDurationSeconds,
       changedAtMs: data.changedAtMs.present
           ? data.changedAtMs.value
           : this.changedAtMs,
@@ -1523,6 +1656,9 @@ class SchedulerStateRow extends DataClass
           ..write('pausedUntil: $pausedUntil, ')
           ..write('pausedIndefinitely: $pausedIndefinitely, ')
           ..write('running: $running, ')
+          ..write('ongoingKind: $ongoingKind, ')
+          ..write('ongoingStartedAt: $ongoingStartedAt, ')
+          ..write('ongoingDurationSeconds: $ongoingDurationSeconds, ')
           ..write('changedAtMs: $changedAtMs, ')
           ..write('pendingSync: $pendingSync')
           ..write(')'))
@@ -1541,6 +1677,9 @@ class SchedulerStateRow extends DataClass
     pausedUntil,
     pausedIndefinitely,
     running,
+    ongoingKind,
+    ongoingStartedAt,
+    ongoingDurationSeconds,
     changedAtMs,
     pendingSync,
   );
@@ -1558,6 +1697,9 @@ class SchedulerStateRow extends DataClass
           other.pausedUntil == this.pausedUntil &&
           other.pausedIndefinitely == this.pausedIndefinitely &&
           other.running == this.running &&
+          other.ongoingKind == this.ongoingKind &&
+          other.ongoingStartedAt == this.ongoingStartedAt &&
+          other.ongoingDurationSeconds == this.ongoingDurationSeconds &&
           other.changedAtMs == this.changedAtMs &&
           other.pendingSync == this.pendingSync);
 }
@@ -1573,6 +1715,9 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
   final Value<DateTime?> pausedUntil;
   final Value<bool> pausedIndefinitely;
   final Value<bool> running;
+  final Value<BreakKind?> ongoingKind;
+  final Value<DateTime?> ongoingStartedAt;
+  final Value<int?> ongoingDurationSeconds;
   final Value<int> changedAtMs;
   final Value<bool> pendingSync;
   const SchedulerStateTableCompanion({
@@ -1586,6 +1731,9 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
     this.pausedUntil = const Value.absent(),
     this.pausedIndefinitely = const Value.absent(),
     this.running = const Value.absent(),
+    this.ongoingKind = const Value.absent(),
+    this.ongoingStartedAt = const Value.absent(),
+    this.ongoingDurationSeconds = const Value.absent(),
     this.changedAtMs = const Value.absent(),
     this.pendingSync = const Value.absent(),
   });
@@ -1600,6 +1748,9 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
     this.pausedUntil = const Value.absent(),
     required bool pausedIndefinitely,
     this.running = const Value.absent(),
+    this.ongoingKind = const Value.absent(),
+    this.ongoingStartedAt = const Value.absent(),
+    this.ongoingDurationSeconds = const Value.absent(),
     this.changedAtMs = const Value.absent(),
     this.pendingSync = const Value.absent(),
   }) : consecutiveSnoozes = Value(consecutiveSnoozes),
@@ -1615,6 +1766,9 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
     Expression<DateTime>? pausedUntil,
     Expression<bool>? pausedIndefinitely,
     Expression<bool>? running,
+    Expression<String>? ongoingKind,
+    Expression<DateTime>? ongoingStartedAt,
+    Expression<int>? ongoingDurationSeconds,
     Expression<int>? changedAtMs,
     Expression<bool>? pendingSync,
   }) {
@@ -1629,6 +1783,10 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
       if (pausedUntil != null) 'paused_until': pausedUntil,
       if (pausedIndefinitely != null) 'paused_indefinitely': pausedIndefinitely,
       if (running != null) 'running': running,
+      if (ongoingKind != null) 'ongoing_kind': ongoingKind,
+      if (ongoingStartedAt != null) 'ongoing_started_at': ongoingStartedAt,
+      if (ongoingDurationSeconds != null)
+        'ongoing_duration_seconds': ongoingDurationSeconds,
       if (changedAtMs != null) 'changed_at_ms': changedAtMs,
       if (pendingSync != null) 'pending_sync': pendingSync,
     });
@@ -1645,6 +1803,9 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
     Value<DateTime?>? pausedUntil,
     Value<bool>? pausedIndefinitely,
     Value<bool>? running,
+    Value<BreakKind?>? ongoingKind,
+    Value<DateTime?>? ongoingStartedAt,
+    Value<int?>? ongoingDurationSeconds,
     Value<int>? changedAtMs,
     Value<bool>? pendingSync,
   }) {
@@ -1659,6 +1820,10 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
       pausedUntil: pausedUntil ?? this.pausedUntil,
       pausedIndefinitely: pausedIndefinitely ?? this.pausedIndefinitely,
       running: running ?? this.running,
+      ongoingKind: ongoingKind ?? this.ongoingKind,
+      ongoingStartedAt: ongoingStartedAt ?? this.ongoingStartedAt,
+      ongoingDurationSeconds:
+          ongoingDurationSeconds ?? this.ongoingDurationSeconds,
       changedAtMs: changedAtMs ?? this.changedAtMs,
       pendingSync: pendingSync ?? this.pendingSync,
     );
@@ -1699,6 +1864,21 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
     if (running.present) {
       map['running'] = Variable<bool>(running.value);
     }
+    if (ongoingKind.present) {
+      map['ongoing_kind'] = Variable<String>(
+        $SchedulerStateTableTable.$converterongoingKindn.toSql(
+          ongoingKind.value,
+        ),
+      );
+    }
+    if (ongoingStartedAt.present) {
+      map['ongoing_started_at'] = Variable<DateTime>(ongoingStartedAt.value);
+    }
+    if (ongoingDurationSeconds.present) {
+      map['ongoing_duration_seconds'] = Variable<int>(
+        ongoingDurationSeconds.value,
+      );
+    }
     if (changedAtMs.present) {
       map['changed_at_ms'] = Variable<int>(changedAtMs.value);
     }
@@ -1721,6 +1901,9 @@ class SchedulerStateTableCompanion extends UpdateCompanion<SchedulerStateRow> {
           ..write('pausedUntil: $pausedUntil, ')
           ..write('pausedIndefinitely: $pausedIndefinitely, ')
           ..write('running: $running, ')
+          ..write('ongoingKind: $ongoingKind, ')
+          ..write('ongoingStartedAt: $ongoingStartedAt, ')
+          ..write('ongoingDurationSeconds: $ongoingDurationSeconds, ')
           ..write('changedAtMs: $changedAtMs, ')
           ..write('pendingSync: $pendingSync')
           ..write(')'))
@@ -3379,6 +3562,9 @@ typedef $$SchedulerStateTableTableCreateCompanionBuilder =
       Value<DateTime?> pausedUntil,
       required bool pausedIndefinitely,
       Value<bool> running,
+      Value<BreakKind?> ongoingKind,
+      Value<DateTime?> ongoingStartedAt,
+      Value<int?> ongoingDurationSeconds,
       Value<int> changedAtMs,
       Value<bool> pendingSync,
     });
@@ -3394,6 +3580,9 @@ typedef $$SchedulerStateTableTableUpdateCompanionBuilder =
       Value<DateTime?> pausedUntil,
       Value<bool> pausedIndefinitely,
       Value<bool> running,
+      Value<BreakKind?> ongoingKind,
+      Value<DateTime?> ongoingStartedAt,
+      Value<int?> ongoingDurationSeconds,
       Value<int> changedAtMs,
       Value<bool> pendingSync,
     });
@@ -3455,6 +3644,22 @@ class $$SchedulerStateTableTableFilterComposer
 
   ColumnFilters<bool> get running => $composableBuilder(
     column: $table.running,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<BreakKind?, BreakKind, String>
+  get ongoingKind => $composableBuilder(
+    column: $table.ongoingKind,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<DateTime> get ongoingStartedAt => $composableBuilder(
+    column: $table.ongoingStartedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get ongoingDurationSeconds => $composableBuilder(
+    column: $table.ongoingDurationSeconds,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3528,6 +3733,21 @@ class $$SchedulerStateTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get ongoingKind => $composableBuilder(
+    column: $table.ongoingKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get ongoingStartedAt => $composableBuilder(
+    column: $table.ongoingStartedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get ongoingDurationSeconds => $composableBuilder(
+    column: $table.ongoingDurationSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get changedAtMs => $composableBuilder(
     column: $table.changedAtMs,
     builder: (column) => ColumnOrderings(column),
@@ -3593,6 +3813,22 @@ class $$SchedulerStateTableTableAnnotationComposer
   GeneratedColumn<bool> get running =>
       $composableBuilder(column: $table.running, builder: (column) => column);
 
+  GeneratedColumnWithTypeConverter<BreakKind?, String> get ongoingKind =>
+      $composableBuilder(
+        column: $table.ongoingKind,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<DateTime> get ongoingStartedAt => $composableBuilder(
+    column: $table.ongoingStartedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get ongoingDurationSeconds => $composableBuilder(
+    column: $table.ongoingDurationSeconds,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<int> get changedAtMs => $composableBuilder(
     column: $table.changedAtMs,
     builder: (column) => column,
@@ -3657,6 +3893,9 @@ class $$SchedulerStateTableTableTableManager
                 Value<DateTime?> pausedUntil = const Value.absent(),
                 Value<bool> pausedIndefinitely = const Value.absent(),
                 Value<bool> running = const Value.absent(),
+                Value<BreakKind?> ongoingKind = const Value.absent(),
+                Value<DateTime?> ongoingStartedAt = const Value.absent(),
+                Value<int?> ongoingDurationSeconds = const Value.absent(),
                 Value<int> changedAtMs = const Value.absent(),
                 Value<bool> pendingSync = const Value.absent(),
               }) => SchedulerStateTableCompanion(
@@ -3670,6 +3909,9 @@ class $$SchedulerStateTableTableTableManager
                 pausedUntil: pausedUntil,
                 pausedIndefinitely: pausedIndefinitely,
                 running: running,
+                ongoingKind: ongoingKind,
+                ongoingStartedAt: ongoingStartedAt,
+                ongoingDurationSeconds: ongoingDurationSeconds,
                 changedAtMs: changedAtMs,
                 pendingSync: pendingSync,
               ),
@@ -3685,6 +3927,9 @@ class $$SchedulerStateTableTableTableManager
                 Value<DateTime?> pausedUntil = const Value.absent(),
                 required bool pausedIndefinitely,
                 Value<bool> running = const Value.absent(),
+                Value<BreakKind?> ongoingKind = const Value.absent(),
+                Value<DateTime?> ongoingStartedAt = const Value.absent(),
+                Value<int?> ongoingDurationSeconds = const Value.absent(),
                 Value<int> changedAtMs = const Value.absent(),
                 Value<bool> pendingSync = const Value.absent(),
               }) => SchedulerStateTableCompanion.insert(
@@ -3698,6 +3943,9 @@ class $$SchedulerStateTableTableTableManager
                 pausedUntil: pausedUntil,
                 pausedIndefinitely: pausedIndefinitely,
                 running: running,
+                ongoingKind: ongoingKind,
+                ongoingStartedAt: ongoingStartedAt,
+                ongoingDurationSeconds: ongoingDurationSeconds,
                 changedAtMs: changedAtMs,
                 pendingSync: pendingSync,
               ),

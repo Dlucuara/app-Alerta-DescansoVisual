@@ -24,6 +24,10 @@ Future<void> main(List<String> args) async {
       await Supabase.initialize(
         url: SyncConfig.url,
         publishableKey: SyncConfig.publishableKey,
+        // Keep hearing other devices' changes in the background (Windows
+        // tray, Android while the app is alive) instead of disconnecting
+        // as soon as the window is hidden.
+        realtimeLifecycleOptions: const RealtimeLifecycleOptions.manual(),
       );
     } catch (e) {
       debugPrint('Sync disabled: $e');

@@ -66,6 +66,11 @@ class SchedulerStateTable extends Table {
   /// "Start" once.
   BoolColumn get running => boolean().withDefault(const Constant(false))();
 
+  /// Added in schema 9: the break in progress, shared between devices.
+  TextColumn get ongoingKind => textEnum<BreakKind>().nullable()();
+  DateTimeColumn get ongoingStartedAt => dateTime().nullable()();
+  IntColumn get ongoingDurationSeconds => integer().nullable()();
+
   /// Added in schema 8 for sync (ADR 0007): when this row last changed on
   /// this device (milliseconds since epoch, 0 = never), and whether that
   /// change still has to be uploaded.
@@ -168,7 +173,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -205,6 +210,17 @@ class AppDatabase extends _$AppDatabase {
         );
         await m.createIndex(breakEventsSyncId);
         await m.createTable(syncMetaTable);
+      }
+      if (from < 9) {
+        await m.addColumn(schedulerStateTable, schedulerStateTable.ongoingKind);
+        await m.addColumn(
+          schedulerStateTable,
+          schedulerStateTable.ongoingStartedAt,
+        );
+        await m.addColumn(
+          schedulerStateTable,
+          schedulerStateTable.ongoingDurationSeconds,
+        );
       }
     },
   );

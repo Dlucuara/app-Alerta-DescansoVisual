@@ -57,13 +57,12 @@ void main() {
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     expect(find.textContaining('Te enviamos un código a $email'), findsOne);
 
+    // The code goes as soon as the sixth digit is in.
     await tester.enterText(find.byKey(const ValueKey('syncCode')), '999999');
-    await tester.tap(find.text('Entrar'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     expect(find.text('El código no es válido o ya caducó.'), findsOneWidget);
 
     await tester.enterText(find.byKey(const ValueKey('syncCode')), '123456');
-    await tester.tap(find.text('Entrar'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     expect(find.text('Entrar con tu correo'), findsNothing);
     expect(find.text('$email · al día'), findsOneWidget);
@@ -89,9 +88,8 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('syncEmail')), email);
     await tester.tap(find.text('Enviar código'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    // The sixth digit sends it; Enter and the button right after do not.
     await tester.enterText(find.byKey(const ValueKey('syncCode')), '123456');
-
-    // Enter and the button at once.
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.tap(find.text('Entrar'), warnIfMissed: false);
     await tester.pump();
@@ -102,6 +100,107 @@ void main() {
     expect(find.text('El código no es válido o ya caducó.'), findsNothing);
     expect(find.text('Entrar con tu correo'), findsNothing);
     expect(find.text('$email · al día'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('a break started on another device shows here for what is left', (
+    tester,
+  ) async {
+    final started = DateTime(2026, 12, 7, 8, 30);
+    repo.schedulerState = SchedulerState(lastActiveBreakAt: started);
+    await pumpApp(
+      tester,
+      repo: repo,
+      clock: clock,
+      sync: FakeSyncBackend(server, email: email),
+    );
+    await advance(tester, clock, const Duration(seconds: 2));
+    expect(find.text('Pausa activa'), findsNothing);
+
+    // "Start break now" on the PC, a minute ago.
+    final begun = clock.now.subtract(const Duration(minutes: 1));
+    await FakeSyncBackend(server, email: email).push(
+      SyncDoc.schedulerState,
+      schedulerStateToJson(
+        SchedulerState(
+          lastActiveBreakAt: started,
+          ongoingBreak: (
+            kind: BreakKind.active,
+            startedAt: begun,
+            duration: const Duration(minutes: 5),
+          ),
+        ),
+      ),
+      clock.now,
+      'pc',
+    );
+    await advance(tester, clock, const Duration(seconds: 3));
+    expect(find.text('Pausa activa'), findsOneWidget);
+
+    // It ends with the PC's: 4 minutes left, not 5.
+    await advance(tester, clock, const Duration(minutes: 4));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(find.text('Pausa activa'), findsNothing);
+    expect(repo.events.single.outcome, BreakOutcome.completed);
+    expect(repo.schedulerState.ongoingBreak, isNull);
+    await unmount(tester);
+  });
+
+  testWidgets('a break started here is shared with the other devices', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      repo: repo,
+      clock: clock,
+      sync: FakeSyncBackend(server, email: email),
+    );
+    await tester.tap(find.text('Empezar descanso ahora'));
+    await advance(tester, clock, const Duration(seconds: 2));
+    final shared = schedulerStateFromJson(
+      server.docs[SyncDoc.schedulerState]!.data,
+    );
+    expect(shared.ongoingBreak?.kind, BreakKind.active);
+    expect(shared.ongoingBreak?.duration, const Duration(minutes: 5));
+    await tester.tap(find.text('Saltar'));
+    await advance(tester, clock, const Duration(seconds: 2));
+    expect(
+      schedulerStateFromJson(server.docs[SyncDoc.schedulerState]!.data)
+          .ongoingBreak,
+      isNull,
+    );
+    await unmount(tester);
+  });
+
+  testWidgets('the Android overlay closes when the break ends elsewhere', (
+    tester,
+  ) async {
+    final alarms = FakeBreakAlarms()..overlay = true;
+    repo.schedulerState = SchedulerState(
+      lastActiveBreakAt: DateTime(2026, 12, 7, 8),
+    );
+    clock.now = DateTime(2026, 12, 7, 8, 59, 58);
+    await pumpApp(
+      tester,
+      repo: repo,
+      clock: clock,
+      alarms: alarms,
+      sync: FakeSyncBackend(server, email: email),
+    );
+    await advance(tester, clock, const Duration(seconds: 3));
+    expect(alarms.startedPlan, isNotNull);
+
+    final done = clock.now.add(const Duration(seconds: 5));
+    await FakeSyncBackend(server, email: email).push(
+      SyncDoc.schedulerState,
+      schedulerStateToJson(SchedulerState(lastActiveBreakAt: done)),
+      done,
+      'pc',
+    );
+    await advance(tester, clock, const Duration(seconds: 3));
+    expect(alarms.calls, contains('endBreak'));
+    expect(alarms.startedPlan, isNull);
+    expect(repo.events, isEmpty);
     await unmount(tester);
   });
 

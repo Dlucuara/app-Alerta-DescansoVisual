@@ -16,6 +16,48 @@ void main() {
   );
   const empty = SchedulerState();
 
+  group('ongoing break (shared between devices)', () {
+    const s = BreakScheduler(defaults);
+    final started = SchedulerState(lastActiveBreakAt: t(9));
+
+    test('begin marks it; the outcome clears it', () {
+      final st = s.beginBreak(started, BreakKind.active, min * 5, t(10));
+      expect(st.ongoingBreak, (
+        kind: BreakKind.active,
+        startedAt: t(10),
+        duration: min * 5,
+      ));
+      expect(st.lastActiveBreakAt, t(9));
+      expect(BreakScheduler.ongoingAt(st, t(10, 4)), isNotNull);
+      expect(BreakScheduler.ongoingAt(st, t(10, 5)), isNull);
+      expect(
+        s
+            .recordOutcome(
+              st,
+              BreakKind.active,
+              BreakOutcome.completed,
+              t(10, 5),
+            )
+            .ongoingBreak,
+        isNull,
+      );
+      expect(
+        s
+            .recordOutcome(st, BreakKind.active, BreakOutcome.snoozed, t(10, 1))
+            .ongoingBreak,
+        isNull,
+      );
+    });
+
+    test('pause, stop and start clear it; catch-up keeps it', () {
+      final st = s.beginBreak(started, BreakKind.active, min * 5, t(10));
+      expect(s.pause(st, t(10, 1), duration: min * 30).ongoingBreak, isNull);
+      expect(s.stop().ongoingBreak, isNull);
+      expect(s.start(t(10, 1)).ongoingBreak, isNull);
+      expect(s.catchUp(st, t(10, 1)).ongoingBreak, st.ongoingBreak);
+    });
+  });
+
   group('start and stop', () {
     final s = BreakScheduler(
       withMicro.copyWith(activeHours: ActiveHours.defaults),

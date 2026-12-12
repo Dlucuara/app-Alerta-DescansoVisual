@@ -76,6 +76,9 @@ Map<String, Object?> schedulerStateToJson(SchedulerState s) => {
   'pausedUntil': _time(s.pausedUntil),
   'pausedIndefinitely': s.pausedIndefinitely,
   'running': s.running,
+  'ongoingKind': s.ongoingBreak?.kind.name,
+  'ongoingStartedAt': _time(s.ongoingBreak?.startedAt),
+  'ongoingDurationSeconds': s.ongoingBreak?.duration.inSeconds,
 };
 
 SchedulerState schedulerStateFromJson(Map<String, dynamic> j) {
@@ -83,6 +86,9 @@ SchedulerState schedulerStateFromJson(Map<String, dynamic> j) {
   final kind = BreakKind.values.where((k) => k.name == kindName).firstOrNull;
   final until = _parse(j['snoozeUntil']);
   final snoozes = j['consecutiveSnoozes'];
+  final ongoingKind = BreakKind.values.asNameMap()[j['ongoingKind']];
+  final ongoingStart = _parse(j['ongoingStartedAt']);
+  final ongoingSeconds = j['ongoingDurationSeconds'];
   return SchedulerState(
     lastActiveBreakAt: _parse(j['lastActiveBreakAt']),
     lastMicroBreakAt: _parse(j['lastMicroBreakAt']),
@@ -92,6 +98,14 @@ SchedulerState schedulerStateFromJson(Map<String, dynamic> j) {
     pausedUntil: _parse(j['pausedUntil']),
     pausedIndefinitely: j['pausedIndefinitely'] == true,
     running: j['running'] != false,
+    ongoingBreak:
+        ongoingKind != null && ongoingStart != null && ongoingSeconds is int
+        ? (
+            kind: ongoingKind,
+            startedAt: ongoingStart,
+            duration: Duration(seconds: ongoingSeconds),
+          )
+        : null,
   );
 }
 

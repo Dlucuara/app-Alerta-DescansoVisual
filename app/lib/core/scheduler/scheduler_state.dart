@@ -3,6 +3,13 @@ import '../models/break_kind.dart';
 /// A snoozed break and when it is due again.
 typedef Snooze = ({BreakKind kind, DateTime until});
 
+/// A break in progress, shared so every device shows it (ADR 0007).
+typedef OngoingBreak = ({
+  BreakKind kind,
+  DateTime startedAt,
+  Duration duration,
+});
+
 /// What the scheduler remembers between breaks. Immutable; the scheduler
 /// returns a new state after each change.
 final class SchedulerState {
@@ -15,6 +22,7 @@ final class SchedulerState {
     this.pausedUntil,
     this.pausedIndefinitely = false,
     this.running = true,
+    this.ongoingBreak,
   });
 
   /// When the last active break ended (completed, skipped or interrupted).
@@ -44,6 +52,12 @@ final class SchedulerState {
   /// break.
   final bool running;
 
+  /// The break showing now, set when it starts on any device and cleared by
+  /// its outcome (and by start, stop, pause and resume). It may be past its
+  /// end if no device recorded the outcome; see
+  /// `BreakScheduler.ongoingAt`.
+  final OngoingBreak? ongoingBreak;
+
   @override
   bool operator ==(Object other) =>
       other is SchedulerState &&
@@ -54,7 +68,8 @@ final class SchedulerState {
       other.pausedAt == pausedAt &&
       other.pausedUntil == pausedUntil &&
       other.pausedIndefinitely == pausedIndefinitely &&
-      other.running == running;
+      other.running == running &&
+      other.ongoingBreak == ongoingBreak;
 
   @override
   int get hashCode => Object.hash(
@@ -66,6 +81,7 @@ final class SchedulerState {
     pausedUntil,
     pausedIndefinitely,
     running,
+    ongoingBreak,
   );
 
   @override
@@ -74,5 +90,6 @@ final class SchedulerState {
       'lastMicro: $lastMicroBreakAt, snooze: $snooze, '
       'consecutiveSnoozes: $consecutiveSnoozes, pausedAt: $pausedAt, '
       'pausedUntil: $pausedUntil, '
-      'pausedIndefinitely: $pausedIndefinitely, running: $running)';
+      'pausedIndefinitely: $pausedIndefinitely, running: $running, '
+      'ongoing: $ongoingBreak)';
 }

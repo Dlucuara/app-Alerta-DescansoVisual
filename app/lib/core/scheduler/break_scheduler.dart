@@ -103,6 +103,33 @@ final class BreakScheduler {
     );
   }
 
+  /// Marks a break of [kind] as started at [now], so the user's other devices
+  /// show it too (ADR 0007). Its outcome clears it ([recordOutcome]).
+  SchedulerState beginBreak(
+    SchedulerState state,
+    BreakKind kind,
+    Duration duration,
+    DateTime now,
+  ) => SchedulerState(
+    lastActiveBreakAt: state.lastActiveBreakAt,
+    lastMicroBreakAt: state.lastMicroBreakAt,
+    snooze: state.snooze,
+    consecutiveSnoozes: state.consecutiveSnoozes,
+    pausedAt: state.pausedAt,
+    pausedUntil: state.pausedUntil,
+    pausedIndefinitely: state.pausedIndefinitely,
+    running: state.running,
+    ongoingBreak: (kind: kind, startedAt: now, duration: duration),
+  );
+
+  /// The break in progress at [now], or `null` if there is none or it already
+  /// ended.
+  static OngoingBreak? ongoingAt(SchedulerState state, DateTime now) {
+    final b = state.ongoingBreak;
+    if (b == null) return null;
+    return now.isBefore(b.startedAt.add(b.duration)) ? b : null;
+  }
+
   /// Whether the current break can still be snoozed.
   bool canSnooze(SchedulerState state) =>
       state.consecutiveSnoozes < settings.maxConsecutiveSnoozes;
@@ -181,6 +208,7 @@ final class BreakScheduler {
       pausedUntil: state.pausedUntil,
       pausedIndefinitely: state.pausedIndefinitely,
       running: state.running,
+      ongoingBreak: state.ongoingBreak,
     );
   }
 
@@ -202,6 +230,7 @@ final class BreakScheduler {
       pausedUntil: state.pausedUntil,
       pausedIndefinitely: state.pausedIndefinitely,
       running: state.running,
+      ongoingBreak: state.ongoingBreak,
     );
   }
 

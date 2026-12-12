@@ -43,6 +43,11 @@ void main() {
       pausedAt: DateTime(2026, 12, 11, 8),
       pausedUntil: DateTime(2026, 12, 11, 8, 30),
       running: true,
+      ongoingBreak: (
+        kind: BreakKind.active,
+        startedAt: DateTime(2026, 12, 11, 10, 0, 3),
+        duration: const Duration(minutes: 5),
+      ),
     );
     final back = schedulerStateFromJson(schedulerStateToJson(s));
     expect(back, s);

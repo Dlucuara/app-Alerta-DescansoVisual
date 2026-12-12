@@ -122,6 +122,7 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
     }
     _overlayBreak = false;
     _breakOpen = false;
+    _breakState = null;
     if (!mounted) return;
     if (_inForeground) {
       await _alarms.cancel();
@@ -183,7 +184,7 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
   /// another device.
   Completer<void>? _closeBreak;
 
-  /// Scheduler state when the break screen opened.
+  /// Scheduler state when the break started here; `null` without a break.
   SchedulerState? _breakState;
 
   /// Another device changed the settings, the countdown or the history.
@@ -192,16 +193,22 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
     if (!mounted) return;
     final session = ref.read(breakControllerProvider).value;
     if (session == null) return;
-    // The open break was completed, snoozed or skipped elsewhere.
-    final close = _closeBreak;
-    if (close != null &&
-        !close.isCompleted &&
-        session.schedulerState != _breakState) {
-      final next = session.nextBreak;
-      if (next == null || next.at.isAfter(ref.read(nowProvider)())) {
-        close.complete();
+    final st = session.schedulerState;
+    // The break showing here was completed, snoozed or skipped elsewhere
+    // (or the timer was paused or stopped there): its outcome cleared the
+    // shared ongoing break.
+    if (_breakState != null && st.ongoingBreak == null && st != _breakState) {
+      final close = _closeBreak;
+      if (close != null && !close.isCompleted) close.complete();
+      if (_overlayBreak) {
+        await _alarms.endBreak();
+        _overlayBreak = false;
+        _breakOpen = false;
+        _breakState = null;
       }
     }
+    // A break started on another device shows here too.
+    await _maybeStartBreak(ref.read(nowProvider)());
     if (_alarms.isSupported && !_inForeground) await _scheduleAlarm();
   }
 
@@ -229,18 +236,29 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
     }
   }
 
+  /// Shows the break that is due, or joins the one in progress on another
+  /// device.
   Future<void> _maybeStartBreak(DateTime now) async {
     if (_breakOpen) return;
-    final due = ref.read(breakControllerProvider).value?.nextBreak;
-    if (due == null || now.isBefore(due.at)) return;
+    final session = ref.read(breakControllerProvider).value;
+    if (session == null) return;
+    final ongoing = BreakScheduler.ongoingAt(session.schedulerState, now);
+    final due = session.nextBreak;
+    if (ongoing == null && (due == null || now.isBefore(due.at))) return;
     _breakOpen = true;
     // A break Android just ended may not be recorded yet.
     if (_alarms.isSupported) await _drainResults();
     // The device may have slept: restart stale counts before showing it.
-    final session = await ref.read(breakControllerProvider.notifier).refresh();
-    final next = session.nextBreak;
-    if (mounted && next != null && !ref.read(nowProvider)().isBefore(next.at)) {
-      await _runBreak(next.kind, next.duration);
+    final fresh = await ref.read(breakControllerProvider.notifier).refresh();
+    final t = ref.read(nowProvider)();
+    final join = BreakScheduler.ongoingAt(fresh.schedulerState, t);
+    final next = fresh.nextBreak;
+    if (mounted) {
+      if (join != null) {
+        await _runBreak(join.kind, join.duration, startedAt: join.startedAt);
+      } else if (next != null && !t.isBefore(next.at)) {
+        await _runBreak(next.kind, next.duration);
+      }
     }
     if (!_overlayBreak) _breakOpen = false;
   }
@@ -249,14 +267,27 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
   /// outside the app, see [_drain]); otherwise the app's own break screen,
   /// after notifying and bringing the window to the front. When the break
   /// ends on time, tells the user so they can come back.
+  ///
+  /// A new break is shared so the user's other devices show it too; one
+  /// that started on another device at [startedAt] shows for what is left.
   Future<void> _runBreak(
     BreakKind kind,
-    Duration duration, {
+    Duration fullDuration, {
     bool notify = true,
+    DateTime? startedAt,
   }) async {
     final l10n = AppLocalizations.of(context);
+    if (startedAt == null) {
+      await ref
+          .read(breakControllerProvider.notifier)
+          .beginBreak(kind, fullDuration);
+      if (!mounted) return;
+    }
     final session = ref.read(breakControllerProvider).value;
     final start = ref.read(nowProvider)();
+    final duration = (startedAt ?? start).add(fullDuration).difference(start);
+    if (duration <= Duration.zero) return;
+    _breakState = session?.schedulerState;
     if (_alarms.isSupported && session != null) {
       final plan = _plan(session, kind, duration, start: start);
       if (await _alarms.startBreak(plan)) {
@@ -279,7 +310,6 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
     }
     if (!mounted) return;
     final close = _closeBreak = Completer<void>();
-    _breakState = ref.read(breakControllerProvider).value?.schedulerState;
     final outcome = await showBreakScreen(
       context,
       kind: kind,

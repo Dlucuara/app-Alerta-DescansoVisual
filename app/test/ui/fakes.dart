@@ -379,6 +379,12 @@ class FakeBreakAlarms implements BreakAlarms {
   set onResults(void Function()? callback) => resultsCallback = callback;
 
   @override
+  Future<void> endBreak() async {
+    startedPlan = null;
+    calls.add('endBreak');
+  }
+
+  @override
   Future<bool> canDrawOverlays() async => overlay;
 
   @override

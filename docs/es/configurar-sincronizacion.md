@@ -11,7 +11,7 @@ La sincronización (v0.2, [ADR 0007](../adr/0007-shared-countdown-with-supabase.
 
 La app pide un correo y después el código que Supabase envía a ese correo; no hay contraseña.
 
-1. **Authentication → Sign In / Providers → Email**: déjalo activado.
+1. **Authentication → Sign In / Providers → Email**: déjalo activado y pon **Email OTP Length** en **6** (la app muestra seis recuadros).
 2. **Authentication → Emails → Templates**: en **Confirm signup** (primera vez) y en **Magic link** (las siguientes), muestra el código, por ejemplo:
 
    ```html
@@ -21,7 +21,7 @@ La app pide un correo y después el código que Supabase envía a ese correo; no
 
    Sin `{{ .Token }}` el correo solo trae un enlace, que la app no usa.
 
-El plan gratuito envía pocos correos por hora con el servidor de correo de Supabase: suficiente para una persona. Para más, configura un SMTP propio.
+Para editar las plantillas hace falta un servidor de correo propio (**Authentication → Emails → SMTP Settings**). Gmail lo rechaza salvo con contraseña de aplicación, y aun así puede bloquear los servidores de Supabase. Es más sencillo un servicio de correo para apps, por ejemplo [Resend](https://resend.com) (plan gratuito): regístrate con el correo con el que vas a entrar, crea una API key y pon host `smtp.resend.com`, puerto `465`, usuario `resend`, contraseña la API key y remitente `onboarding@resend.dev`. Sin dominio verificado, Resend solo envía al correo de tu cuenta, suficiente para una persona.
 
 ## 3. Conectar la app
 
@@ -42,6 +42,6 @@ El plan gratuito envía pocos correos por hora con el servidor de correo de Supa
 
 - Gana el cambio más reciente: los ajustes y el contador cambiados en un dispositivo reemplazan los del servidor, salvo que el servidor tenga un cambio más nuevo. El historial solo se suma; un descanso que dos dispositivos mostraron a la vez cuenta una sola vez.
 - Las apps abiertas se enteran de los cambios al instante (tiempo real) y además revisan cada 5 minutos y al volver al primer plano. Sin conexión la app sigue funcionando y sube los cambios después.
-- Un descanso que otro dispositivo completa, pospone o salta cierra aquí la pantalla de descanso.
-- En Android con la app cerrada no hay mensajes push (decidido por ahora): el celular se pone al día al abrir la app. Un descanso mostrado sobre otras apps (capa) todavía no se cierra cuando otro dispositivo lo termina.
+- Un descanso que empieza en un dispositivo (al tocar o con "Empezar descanso ahora") aparece en los demás por el tiempo que le queda. Si se completa, pospone o salta en uno, se cierra en los demás, también la capa de Android.
+- Las apps siguen escuchando en segundo plano (bandeja de Windows, Android mientras la app sigue viva). En Android con la app cerrada o el celular dormido todavía no hay mensajes push (previsto con Firebase): el celular se pone al día al abrir la app.
 - Los proyectos gratuitos de Supabase se pausan tras una semana sin uso; se reactivan desde el panel.

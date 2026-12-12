@@ -37,6 +37,10 @@ class MainActivity : FlutterActivity() {
                     BreakSession.start(this, JSONObject(call.argument<Map<String, Any?>>("plan")!!)),
                 )
                 "takeResults" -> result.success(BreakSession.takeResults(this))
+                "endBreak" -> {
+                    BreakSession.finish(this, null)
+                    result.success(null)
+                }
                 "scheduleBreakEnd" -> {
                     BreakAlarms.scheduleBreakEnd(
                         this,

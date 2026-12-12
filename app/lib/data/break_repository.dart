@@ -121,6 +121,9 @@ class BreakRepository {
             pausedUntil: Value(s.pausedUntil),
             pausedIndefinitely: s.pausedIndefinitely,
             running: Value(s.running),
+            ongoingKind: Value(s.ongoingBreak?.kind),
+            ongoingStartedAt: Value(s.ongoingBreak?.startedAt),
+            ongoingDurationSeconds: Value(s.ongoingBreak?.duration.inSeconds),
             changedAtMs: Value(changedAt.millisecondsSinceEpoch),
             pendingSync: Value(pending),
           ),
@@ -416,6 +419,9 @@ class BreakRepository {
   static SchedulerState _stateFromRow(SchedulerStateRow r) {
     final kind = r.snoozeKind;
     final until = r.snoozeUntil;
+    final ongoingKind = r.ongoingKind;
+    final ongoingStart = r.ongoingStartedAt;
+    final ongoingSeconds = r.ongoingDurationSeconds;
     return SchedulerState(
       lastActiveBreakAt: r.lastActiveBreakAt,
       lastMicroBreakAt: r.lastMicroBreakAt,
@@ -425,6 +431,14 @@ class BreakRepository {
       pausedUntil: r.pausedUntil,
       pausedIndefinitely: r.pausedIndefinitely,
       running: r.running,
+      ongoingBreak:
+          ongoingKind != null && ongoingStart != null && ongoingSeconds != null
+          ? (
+              kind: ongoingKind,
+              startedAt: ongoingStart,
+              duration: Duration(seconds: ongoingSeconds),
+            )
+          : null,
     );
   }
 }

@@ -149,6 +149,10 @@ abstract interface class BreakAlarms {
   /// Breaks that ended outside the app since the last call, oldest first.
   Future<List<BreakResult>> takeResults();
 
+  /// Removes the break shown over other apps without recording anything:
+  /// it ended on another device (ADR 0007).
+  Future<void> endBreak();
+
   /// Called when a break ended outside the app while the app runs; call
   /// [takeResults] then.
   set onResults(void Function()? callback);
@@ -194,6 +198,9 @@ class NoopBreakAlarms implements BreakAlarms {
 
   @override
   Future<List<BreakResult>> takeResults() async => const [];
+
+  @override
+  Future<void> endBreak() async {}
 
   @override
   set onResults(void Function()? callback) {}

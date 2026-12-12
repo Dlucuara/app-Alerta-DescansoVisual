@@ -72,6 +72,11 @@ class BreakController extends AsyncNotifier<BreakSession> {
     state = AsyncData(_session(current.settings, next));
   }
 
+  /// Marks a break as started now, so the user's other devices show it too.
+  Future<void> beginBreak(BreakKind kind, Duration duration) => _updateState(
+    (s, st, now) => BreakScheduler(s).beginBreak(st, kind, duration, now),
+  );
+
   /// Starts the countdown from zero.
   Future<void> start() =>
       _updateState((s, st, now) => BreakScheduler(s).start(now));

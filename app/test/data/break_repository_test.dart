@@ -271,6 +271,11 @@ void main() {
         pausedUntil: DateTime(2026, 12, 7, 8),
         pausedIndefinitely: true,
         running: false,
+        ongoingBreak: (
+          kind: BreakKind.micro,
+          startedAt: DateTime(2026, 12, 7, 9, 30),
+          duration: const Duration(seconds: 20),
+        ),
       );
       await repo.saveSchedulerState(state);
       expect(await repo.loadSchedulerState(), state);
