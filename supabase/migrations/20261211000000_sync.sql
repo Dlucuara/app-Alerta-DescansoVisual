@@ -38,6 +38,12 @@ create table public.break_events (
 create index break_events_user_created_idx
   on public.break_events (user_id, created_at);
 
+-- Table privileges for signed-in users (newer projects grant none by
+-- default). Signed-out clients (anon) get nothing.
+grant select, insert, update
+  on public.sync_settings, public.sync_scheduler_state to authenticated;
+grant select, insert on public.break_events to authenticated;
+
 -- Row level security: each user sees and writes only their own rows.
 
 alter table public.sync_settings enable row level security;
