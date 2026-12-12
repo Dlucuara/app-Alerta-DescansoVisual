@@ -209,5 +209,14 @@
   "syncInvalidEmail": "Enter a valid email.",
   "syncSendFailed": "Couldn't send the code. Check your connection and try again.",
   "syncWrongCode": "The code is wrong or has expired.",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "syncRateLimited": "Too many codes were requested. Wait a few minutes and try again (the server limits emails per hour).",
+  "syncServerError": "The server said: {message}",
+  "@syncServerError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  }
 }

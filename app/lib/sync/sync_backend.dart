@@ -6,6 +6,32 @@ typedef RemoteDoc = ({Map<String, dynamic> data, DateTime changedAt});
 /// Events downloaded from the server, with the server time of the newest.
 typedef RemoteEvents = ({List<SyncedEvent> events, DateTime? cursor});
 
+/// Why signing in failed.
+enum SignInErrorKind {
+  /// No connection to the server.
+  network,
+
+  /// Too many codes asked for; the server limits emails per hour.
+  rateLimited,
+
+  /// The code is wrong or expired.
+  wrongCode,
+
+  /// Anything else; [SignInError.message] has the server's words.
+  other,
+}
+
+/// Thrown by [SyncBackend.sendCode] and [SyncBackend.verifyCode].
+class SignInError implements Exception {
+  const SignInError(this.kind, [this.message = '']);
+
+  final SignInErrorKind kind;
+  final String message;
+
+  @override
+  String toString() => 'SignInError($kind, $message)';
+}
+
 /// The two shared documents.
 enum SyncDoc { settings, schedulerState }
 
@@ -18,11 +44,11 @@ abstract interface class SyncBackend {
   /// Emits the email whenever the account changes (`null` on sign out).
   Stream<String?> get emailChanges;
 
-  /// Emails a 6-digit sign-in code to [email]. Creates the account if needed.
+  /// Emails a sign-in code to [email]. Creates the account if needed.
+  /// Throws a [SignInError].
   Future<void> sendCode(String email);
 
-  /// Signs in with the code sent to [email]. Throws if it is wrong or
-  /// expired.
+  /// Signs in with the code sent to [email]. Throws a [SignInError].
   Future<void> verifyCode(String email, String code);
 
   Future<void> signOut();

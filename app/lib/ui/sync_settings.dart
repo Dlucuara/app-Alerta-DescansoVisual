@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../sync/providers.dart';
+import '../sync/sync_backend.dart';
 import '../sync/sync_service.dart';
 
 /// Sync with the user's other devices (ADR 0007): signs in with an emailed
@@ -90,9 +91,9 @@ class _SignInDialogState extends State<SignInDialog> {
       await widget.service.sendCode(email);
       if (!mounted) return;
       setState(() => _sentTo = email);
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
-      setState(() => _error = l10n.syncSendFailed);
+      setState(() => _error = _describe(l10n, e, l10n.syncSendFailed));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -110,13 +111,25 @@ class _SignInDialogState extends State<SignInDialog> {
     try {
       await widget.service.verifyCode(email, code);
       if (mounted) Navigator.of(context).pop();
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = l10n.syncWrongCode;
+        _error = _describe(l10n, e, l10n.syncWrongCode);
       });
     }
+  }
+
+  /// The message for a failed sign-in step; [fallback] for the step's usual
+  /// failure.
+  static String _describe(AppLocalizations l10n, Object e, String fallback) {
+    if (e is! SignInError) return fallback;
+    return switch (e.kind) {
+      SignInErrorKind.network => l10n.syncSendFailed,
+      SignInErrorKind.rateLimited => l10n.syncRateLimited,
+      SignInErrorKind.wrongCode => l10n.syncWrongCode,
+      SignInErrorKind.other => l10n.syncServerError(e.message),
+    };
   }
 
   @override
@@ -147,6 +160,7 @@ class _SignInDialogState extends State<SignInDialog> {
                   labelText: l10n.syncCodeLabel,
                   counterText: '',
                   errorText: _error,
+                  errorMaxLines: 4,
                 ),
                 onSubmitted: (_) => _verify(),
               )
@@ -161,6 +175,7 @@ class _SignInDialogState extends State<SignInDialog> {
                 decoration: InputDecoration(
                   labelText: l10n.syncEmailLabel,
                   errorText: _error,
+                  errorMaxLines: 4,
                 ),
                 onSubmitted: (_) => _sendCode(),
               ),

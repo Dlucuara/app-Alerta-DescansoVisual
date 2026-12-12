@@ -105,5 +105,7 @@
   "syncInvalidEmail": "Escribe un correo válido.",
   "syncSendFailed": "No se pudo enviar el código. Revisa la conexión e inténtalo de nuevo.",
   "syncWrongCode": "El código no es válido o ya caducó.",
-  "cancel": "Cancelar"
+  "cancel": "Cancelar",
+  "syncRateLimited": "Se pidieron demasiados códigos. Espera unos minutos e inténtalo de nuevo (el servidor limita los correos por hora).",
+  "syncServerError": "El servidor respondió: {message}"
 }

@@ -31,6 +31,9 @@ class FakeSyncBackend implements SyncBackend {
 
   /// When true every call fails, like with no connection.
   bool offline = false;
+
+  /// When set, [sendCode] fails with it.
+  SignInError? sendError;
   int pushes = 0;
 
   void _check() {
@@ -46,13 +49,16 @@ class FakeSyncBackend implements SyncBackend {
   @override
   Future<void> sendCode(String email) async {
     _check();
+    if (sendError case final e?) throw e;
     server.codes[email] = '123456';
   }
 
   @override
   Future<void> verifyCode(String email, String code) async {
     _check();
-    if (server.codes[email] != code) throw StateError('wrong code');
+    if (server.codes[email] != code) {
+      throw const SignInError(SignInErrorKind.wrongCode);
+    }
     _email = email;
     _emails.add(email);
   }

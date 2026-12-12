@@ -362,4 +362,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancel => 'Cancel';
+
+  @override
+  String get syncRateLimited =>
+      'Too many codes were requested. Wait a few minutes and try again (the server limits emails per hour).';
+
+  @override
+  String syncServerError(String message) {
+    return 'The server said: $message';
+  }
 }

@@ -74,6 +74,31 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('a failed code request says why', (tester) async {
+    final backend = FakeSyncBackend(server)
+      ..sendError = const SignInError(SignInErrorKind.rateLimited);
+    await pumpApp(tester, repo: repo, clock: clock, sync: backend);
+    await openSettings(tester);
+    await tester.tap(find.text('Sincronizar dispositivos'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await tester.enterText(find.byKey(const ValueKey('syncEmail')), email);
+    await tester.tap(find.text('Enviar código'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(find.textContaining('Se pidieron demasiados códigos'), findsOne);
+
+    backend.sendError = const SignInError(
+      SignInErrorKind.other,
+      'Error sending confirmation email',
+    );
+    await tester.tap(find.text('Enviar código'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(
+      find.text('El servidor respondió: Error sending confirmation email'),
+      findsOne,
+    );
+    await unmount(tester);
+  });
+
   testWidgets('a break completed on another device closes here', (
     tester,
   ) async {

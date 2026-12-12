@@ -730,6 +730,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get cancel;
+
+  /// No description provided for @syncRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many codes were requested. Wait a few minutes and try again (the server limits emails per hour).'**
+  String get syncRateLimited;
+
+  /// No description provided for @syncServerError.
+  ///
+  /// In en, this message translates to:
+  /// **'The server said: {message}'**
+  String syncServerError(String message);
 }
 
 class _AppLocalizationsDelegate

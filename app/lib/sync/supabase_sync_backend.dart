@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/core.dart';
@@ -32,12 +33,38 @@ class SupabaseSyncBackend implements SyncBackend {
       _client.auth.onAuthStateChange.map((s) => s.session?.user.email);
 
   @override
-  Future<void> sendCode(String email) =>
-      _client.auth.signInWithOtp(email: email, shouldCreateUser: true);
+  Future<void> sendCode(String email) => _signIn(
+    () => _client.auth.signInWithOtp(email: email, shouldCreateUser: true),
+  );
 
   @override
-  Future<void> verifyCode(String email, String code) =>
-      _client.auth.verifyOTP(email: email, token: code, type: OtpType.email);
+  Future<void> verifyCode(String email, String code) => _signIn(
+    () =>
+        _client.auth.verifyOTP(email: email, token: code, type: OtpType.email),
+  );
+
+  /// Runs a sign-in call and turns its failure into a [SignInError].
+  static Future<void> _signIn(Future<Object?> Function() call) async {
+    try {
+      await call();
+    } on AuthRetryableFetchException catch (e) {
+      debugPrint('Sync sign-in: $e');
+      throw SignInError(SignInErrorKind.network, e.message);
+    } on AuthException catch (e) {
+      debugPrint('Sync sign-in: $e');
+      final kind = switch ((e.code, e.statusCode)) {
+        ('over_email_send_rate_limit' || 'over_request_rate_limit', _) ||
+        (_, '429') => SignInErrorKind.rateLimited,
+        ('otp_expired' || 'invalid_credentials', _) ||
+        (_, '403') => SignInErrorKind.wrongCode,
+        _ => SignInErrorKind.other,
+      };
+      throw SignInError(kind, e.message);
+    } catch (e) {
+      debugPrint('Sync sign-in: $e');
+      throw SignInError(SignInErrorKind.network, '$e');
+    }
+  }
 
   @override
   Future<void> signOut() => _client.auth.signOut();
