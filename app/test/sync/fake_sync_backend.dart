@@ -41,6 +41,9 @@ class FakeSyncBackend implements SyncBackend {
 
   /// When set, [verifyCode] waits for it.
   Future<void>? verifyGate;
+
+  /// When set, [fetchEvents] waits for it, like a slow connection.
+  Future<void>? eventsGate;
   int verifies = 0;
   int pushes = 0;
 
@@ -120,6 +123,7 @@ class FakeSyncBackend implements SyncBackend {
   @override
   Future<RemoteEvents> fetchEvents(DateTime? since) async {
     _check();
+    await eventsGate;
     final rows = server.events
         .where((e) => since == null || !e.createdAt.isBefore(since))
         .toList();

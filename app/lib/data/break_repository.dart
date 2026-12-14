@@ -238,9 +238,24 @@ class BreakRepository {
     );
   }
 
-  /// Stores settings that came from another device.
-  Future<void> applyRemoteSettings(BreakSettings s, DateTime changedAt) =>
-      _writeSettings(s, changedAt, pending: false);
+  /// Stores settings that came from another device, unless the stored ones
+  /// changed at or after [changedAt] (or, with [unlessPending], are waiting
+  /// to upload). Returns whether they were stored. The check and the write
+  /// are one step, so a newer value stored meanwhile is never overwritten.
+  Future<bool> applyRemoteSettings(
+    BreakSettings s,
+    DateTime changedAt, {
+    bool unlessPending = false,
+  }) => _db.transaction(() async {
+    final row = await _settingsQuery().getSingleOrNull();
+    if (row != null &&
+        (row.changedAtMs >= changedAt.millisecondsSinceEpoch ||
+            (unlessPending && row.pendingSync))) {
+      return false;
+    }
+    await _writeSettings(s, changedAt, pending: false);
+    return true;
+  });
 
   /// Marks the settings as uploaded, unless they changed again since
   /// [changedAt].
@@ -265,11 +280,24 @@ class BreakRepository {
     );
   }
 
-  /// Stores scheduler state that came from another device.
-  Future<void> applyRemoteSchedulerState(
+  /// Stores scheduler state that came from another device, on the same
+  /// terms as [applyRemoteSettings].
+  Future<bool> applyRemoteSchedulerState(
     SchedulerState s,
-    DateTime changedAt,
-  ) => _writeSchedulerState(s, changedAt, pending: false);
+    DateTime changedAt, {
+    bool unlessPending = false,
+  }) => _db.transaction(() async {
+    final row = await (_db.select(
+      _db.schedulerStateTable,
+    )..where((t) => t.id.equals(_rowId))).getSingleOrNull();
+    if (row != null &&
+        (row.changedAtMs >= changedAt.millisecondsSinceEpoch ||
+            (unlessPending && row.pendingSync))) {
+      return false;
+    }
+    await _writeSchedulerState(s, changedAt, pending: false);
+    return true;
+  });
 
   /// Marks the scheduler state as uploaded, unless it changed again since
   /// [changedAt].

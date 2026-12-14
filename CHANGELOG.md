@@ -36,6 +36,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Light status bar icons on the dark break screen (Android).
 - Pausing and resuming no longer restarts the countdown; it continues where it stopped. Database schema 4 stores when the pause started.
 - A break started with the Home "Start break now" button now also keeps the window on top and disables the close button (no notification, since the user started it).
+- Sync delay between devices: a change heard by realtime is stored at once instead of waiting behind a sync in progress, settings and countdown no longer wait for the history download, and a change from another device only downloads the history afterwards (no full sync on both devices).
 
 ### Changed
 - The app is now called **Off Screen** ("blink & rest"): app title, window, tray, notifications, Android label and Windows file info. Internal ids are unchanged (Android package id, `.exe` name, data folder `%APPDATA%\DescansoVisual`, notification and autostart id), so settings and history carry over.

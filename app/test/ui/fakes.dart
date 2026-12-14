@@ -126,12 +126,22 @@ class FakeBreakRepository implements BreakRepository {
       : null;
 
   @override
-  Future<void> applyRemoteSettings(BreakSettings s, DateTime changedAt) async {
+  Future<bool> applyRemoteSettings(
+    BreakSettings s,
+    DateTime changedAt, {
+    bool unlessPending = false,
+  }) async {
+    if (settingsSaved &&
+        (!changedAt.isAfter(settingsChangedAt) ||
+            (unlessPending && settingsPending))) {
+      return false;
+    }
     settings = s;
     settingsSaved = true;
     settingsChangedAt = changedAt;
     settingsPending = false;
     _changes.add(null);
+    return true;
   }
 
   @override
@@ -149,14 +159,21 @@ class FakeBreakRepository implements BreakRepository {
       : null;
 
   @override
-  Future<void> applyRemoteSchedulerState(
+  Future<bool> applyRemoteSchedulerState(
     SchedulerState s,
-    DateTime changedAt,
-  ) async {
+    DateTime changedAt, {
+    bool unlessPending = false,
+  }) async {
+    if (stateSaved &&
+        (!changedAt.isAfter(stateChangedAt) ||
+            (unlessPending && statePending))) {
+      return false;
+    }
     schedulerState = s;
     stateSaved = true;
     stateChangedAt = changedAt;
     statePending = false;
+    return true;
   }
 
   @override

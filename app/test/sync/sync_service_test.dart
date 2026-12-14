@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:descansovisual/core/core.dart';
 import 'package:descansovisual/data/break_repository.dart';
 import 'package:descansovisual/data/database.dart';
@@ -232,6 +234,7 @@ void main() {
       SchedulerState(lastActiveBreakAt: DateTime(2026, 12, 11, 9)),
     );
     await pc.sync.sync();
+    await pc.sync.whenIdle();
     expect(server.pushes, hasLength(1));
     final (to, payload) = server.pushes.single;
     expect(to, await phone.repo.deviceId());
@@ -239,6 +242,7 @@ void main() {
 
     // Downloading a change does not push it again.
     await pushing.sync();
+    await pushing.whenIdle();
     expect(server.pushes, hasLength(1));
   });
 
@@ -255,6 +259,62 @@ void main() {
     expect(
       (await phone.repo.loadSchedulerState()).lastActiveBreakAt,
       DateTime(2026, 12, 11, 9, 30),
+    );
+  });
+
+  test('a slow history download holds back no change', () async {
+    phone.sync.start();
+    await phone.sync.whenIdle();
+    final gate = Completer<void>();
+    pc.backend.eventsGate = gate.future;
+    phone.backend.eventsGate = gate.future;
+    addTearDown(() {
+      if (!gate.isCompleted) gate.complete();
+    });
+    final syncing = phone.sync.sync();
+
+    // The PC's upload and the phone's realtime row both go through while
+    // the phone's history download (and the PC's) is still waiting.
+    final changes = expectLater(phone.sync.remoteChanges, emits(null));
+    await pc.repo.saveSchedulerState(
+      SchedulerState(pausedAt: DateTime(2026, 12, 11, 9)),
+    );
+    unawaited(pc.sync.sync());
+    await changes;
+    expect(
+      (await phone.repo.loadSchedulerState()).pausedAt,
+      DateTime(2026, 12, 11, 9),
+    );
+    gate.complete();
+    await syncing;
+  });
+
+  test('an older server value never replaces a newer one here', () async {
+    final newer = DateTime(2026, 12, 11, 10);
+    expect(await pc.repo.applyRemoteSettings(withInterval(80), newer), isTrue);
+    expect(
+      await pc.repo.applyRemoteSettings(
+        withInterval(40),
+        newer.subtract(const Duration(seconds: 1)),
+      ),
+      isFalse,
+    );
+    expect(
+      (await pc.repo.loadSettings()).activeBreak.interval,
+      const Duration(minutes: 80),
+    );
+
+    // A change waiting to upload is kept from realtime rows, even newer ones;
+    // the sync settles it.
+    pc.clock = newer.add(const Duration(minutes: 1));
+    await pc.repo.saveSettings(withInterval(90));
+    expect(
+      await pc.repo.applyRemoteSettings(
+        withInterval(30),
+        newer.add(const Duration(minutes: 2)),
+        unlessPending: true,
+      ),
+      isFalse,
     );
   });
 

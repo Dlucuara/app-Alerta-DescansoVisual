@@ -38,6 +38,10 @@ final class SyncStatus {
 /// added, never replaced. Syncs after every local change, when another device
 /// changes something (realtime), every few minutes and when [sync] is called
 /// (for example when the app comes to the foreground).
+///
+/// Settings and countdown, and history, sync in separate lanes, so a slow
+/// history download never holds back a change; a settings or countdown row
+/// heard by realtime is stored at once, outside both.
 class SyncService {
   SyncService({
     required this._repo,
@@ -62,8 +66,8 @@ class SyncService {
   /// Wait after a change before uploading, to group quick changes.
   final Duration debounce;
 
-  /// Wait after another device's change before the full sync that brings
-  /// the history; the settings and state it changed apply at once.
+  /// Wait after a change heard by realtime before downloading the history,
+  /// to group the rows of one upload; settings and state apply at once.
   final Duration pullDelay;
   final Duration refreshEvery;
   final Duration retryAfter;
@@ -82,11 +86,18 @@ class SyncService {
   void Function()? _stopListening;
   Timer? _debounceTimer;
   Timer? _pullTimer;
-  Future<void> _queue = Future.value();
   Timer? _refreshTimer;
   Timer? _retryTimer;
-  Future<void>? _running;
-  bool _again = false;
+  late final _docs = _Lane(() => _guard(_syncDocs));
+  late final _events = _Lane(() => _guard(_syncHistory));
+
+  /// The call waking the other devices, while it runs; not awaited by
+  /// [sync], so the next change does not wait for it.
+  Future<void>? _notifying;
+
+  /// Lanes running, and whether one failed since all were last idle.
+  int _active = 0;
+  bool _roundFailed = false;
 
   /// Emits after data from another device was stored here; the app then
   /// reloads its state.
@@ -117,10 +128,11 @@ class SyncService {
     _onAccount(_backend.email);
   }
 
-  /// Completes when no sync is running or queued.
+  /// Completes when no sync is running or queued, and the other devices
+  /// were told about the last upload.
   Future<void> whenIdle() async {
-    for (var r = _running; r != null; r = _running) {
-      await r;
+    while (_docs.busy || _events.busy || _notifying != null) {
+      await Future.wait([_docs.idle(), _events.idle(), ?_notifying]);
     }
   }
 
@@ -152,14 +164,19 @@ class SyncService {
     _debounceTimer = Timer(debounce, sync);
   }
 
-  /// The server changed (realtime). A new settings or state row applies at
-  /// once; the history follows in a full sync shortly after.
+  /// The server changed (realtime). A settings or state row is stored at
+  /// once, without waiting for any sync; a new history entry is downloaded
+  /// shortly after.
   void _onServerChange(SyncDoc? doc, RemoteDoc? row) {
-    if (doc != null && row != null) {
-      _serial(() => _applyIncoming(doc, row));
+    if (doc == null) {
+      _pullTimer?.cancel();
+      _pullTimer = Timer(pullDelay, _events.run);
+    } else if (row == null) {
+      // The row did not come with the change: download it.
+      _docs.run();
+    } else {
+      unawaited(_applyIncoming(doc, row));
     }
-    _pullTimer?.cancel();
-    _pullTimer = Timer(pullDelay, sync);
   }
 
   /// Stores [row] unless this device has a change that is pending or not
@@ -167,17 +184,18 @@ class SyncService {
   Future<void> _applyIncoming(SyncDoc doc, RemoteDoc row) async {
     try {
       final applied = switch (doc) {
-        SyncDoc.settings => await _applyRow(
-          row,
-          load: _repo.settingsForSync,
-          apply: _repo.applyRemoteSettings,
-          decode: settingsFromJson,
-        ),
-        SyncDoc.schedulerState => await _applyRow(
-          row,
-          load: _repo.schedulerStateForSync,
-          apply: _repo.applyRemoteSchedulerState,
-          decode: schedulerStateFromJson,
+        SyncDoc.settings => switch (settingsFromJson(row.data)) {
+          final s? => await _repo.applyRemoteSettings(
+            s,
+            row.changedAt,
+            unlessPending: true,
+          ),
+          null => false,
+        },
+        SyncDoc.schedulerState => await _repo.applyRemoteSchedulerState(
+          schedulerStateFromJson(row.data),
+          row.changedAt,
+          unlessPending: true,
         ),
       };
       if (applied) {
@@ -189,54 +207,20 @@ class SyncService {
     }
   }
 
-  Future<bool> _applyRow<T>(
-    RemoteDoc row, {
-    required Future<Stamped<T>?> Function() load,
-    required Future<void> Function(T, DateTime) apply,
-    required T? Function(Map<String, dynamic>) decode,
-  }) async {
-    final local = await load();
-    if (local != null &&
-        (local.pending || !row.changedAt.isAfter(local.changedAt))) {
-      return false;
-    }
-    final value = decode(row.data);
-    if (value == null) return false;
-    await apply(value, row.changedAt);
-    return true;
-  }
-
-  /// Runs [step] after the previous ones, so syncs and realtime changes do
-  /// not interleave.
-  Future<T> _serial<T>(Future<T> Function() step) {
-    final result = _queue.then((_) => step());
-    _queue = result.then<void>((_) {}, onError: (_) {});
-    return result;
-  }
-
   static void _log(String message) => debugPrint('Sync: $message');
 
   /// Uploads local changes and downloads the other devices' ones. Calls made
-  /// during a sync lead to one more sync after it.
-  Future<void> sync() {
-    final running = _running;
-    if (running != null) {
-      _again = true;
-      return running;
-    }
-    return _running = _serial(_sync).whenComplete(() {
-      _running = null;
-      if (_again) {
-        _again = false;
-        sync();
-      }
-    });
-  }
+  /// during a sync lead to one more sync after it; the returned future
+  /// completes once that one is done too.
+  Future<void> sync() => Future.wait([_docs.run(), _events.run()]);
 
-  Future<void> _sync() async {
+  /// Runs one lane's [step] with the sync status around it; on failure
+  /// everything is retried later.
+  Future<void> _guard(Future<void> Function(String device) step) async {
     final email = _backend.email;
     if (email == null) return;
     _retryTimer?.cancel();
+    _active++;
     _setStatus(
       SyncStatus(
         SyncPhase.syncing,
@@ -245,52 +229,16 @@ class SyncService {
       ),
     );
     try {
-      final started = DateTime.now();
-      final device = await _repo.deviceId();
-      // The countdown first: it is what other devices wait for.
-      final state = await _syncDoc(
-        SyncDoc.schedulerState,
-        device: device,
-        load: _repo.schedulerStateForSync,
-        touch: _repo.saveSchedulerState,
-        apply: _repo.applyRemoteSchedulerState,
-        markSynced: _repo.markSchedulerStateSynced,
-        encode: schedulerStateToJson,
-        decode: schedulerStateFromJson,
-      );
-      final settings = await _syncDoc(
-        SyncDoc.settings,
-        device: device,
-        load: _repo.settingsForSync,
-        touch: _repo.saveSettings,
-        apply: _repo.applyRemoteSettings,
-        markSynced: _repo.markSettingsSynced,
-        encode: settingsToJson,
-        decode: settingsFromJson,
-      );
-      if (settings.stored || state.stored) _remoteChanges.add(null);
-      if (settings.uploaded || state.uploaded) {
-        _log(
-          'uploaded${state.uploaded ? ' state' : ''}'
-          '${settings.uploaded ? ' settings' : ''} in '
-          '${DateTime.now().difference(started).inMilliseconds} ms',
-        );
-        unawaited(_notify(device));
-      }
-      if (settings.stored || state.stored) {
-        _log(
-          'downloaded${state.stored ? ' state' : ''}'
-          '${settings.stored ? ' settings' : ''}',
-        );
-      }
-      final eventsChanged = await _syncEvents();
-      _setStatus(
-        SyncStatus(SyncPhase.synced, email: email, lastSyncedAt: _now()),
-      );
-      if (eventsChanged) _remoteChanges.add(null);
-      await _savePushToken(device);
+      await step(await _repo.deviceId());
     } catch (e) {
       _log('failed: $e');
+      _roundFailed = true;
+    } finally {
+      _active--;
+    }
+    if (_active > 0) return;
+    if (_roundFailed) {
+      _roundFailed = false;
       _setStatus(
         SyncStatus(
           SyncPhase.failed,
@@ -299,7 +247,63 @@ class SyncService {
         ),
       );
       _retryTimer = Timer(retryAfter, sync);
+    } else {
+      _setStatus(
+        SyncStatus(SyncPhase.synced, email: email, lastSyncedAt: _now()),
+      );
     }
+  }
+
+  /// The settings and the countdown.
+  Future<void> _syncDocs(String device) async {
+    final started = DateTime.now();
+    // The countdown first: it is what other devices wait for.
+    final state = await _syncDoc(
+      SyncDoc.schedulerState,
+      device: device,
+      load: _repo.schedulerStateForSync,
+      touch: _repo.saveSchedulerState,
+      apply: _repo.applyRemoteSchedulerState,
+      markSynced: _repo.markSchedulerStateSynced,
+      encode: schedulerStateToJson,
+      decode: schedulerStateFromJson,
+    );
+    final settings = await _syncDoc(
+      SyncDoc.settings,
+      device: device,
+      load: _repo.settingsForSync,
+      touch: _repo.saveSettings,
+      apply: _repo.applyRemoteSettings,
+      markSynced: _repo.markSettingsSynced,
+      encode: settingsToJson,
+      decode: settingsFromJson,
+    );
+    if (settings.stored || state.stored) {
+      _log(
+        'downloaded${state.stored ? ' state' : ''}'
+        '${settings.stored ? ' settings' : ''}',
+      );
+      _remoteChanges.add(null);
+    }
+    if (settings.uploaded || state.uploaded) {
+      _log(
+        'uploaded${state.uploaded ? ' state' : ''}'
+        '${settings.uploaded ? ' settings' : ''} in '
+        '${DateTime.now().difference(started).inMilliseconds} ms',
+      );
+      final notifying = _notifying = _notify(device);
+      unawaited(
+        notifying.whenComplete(() {
+          if (identical(_notifying, notifying)) _notifying = null;
+        }),
+      );
+    }
+  }
+
+  /// The history, then this device's push token.
+  Future<void> _syncHistory(String device) async {
+    if (await _syncEvents()) _remoteChanges.add(null);
+    await _savePushToken(device);
   }
 
   /// Wakes the other devices so they follow this change with the app closed.
@@ -341,16 +345,16 @@ class SyncService {
     required String device,
     required Future<Stamped<T>?> Function() load,
     required Future<void> Function(T) touch,
-    required Future<void> Function(T, DateTime) apply,
+    required Future<bool> Function(T, DateTime) apply,
     required Future<void> Function(DateTime) markSynced,
     required Map<String, Object?> Function(T) encode,
     required T? Function(Map<String, dynamic>) decode,
   }) async {
+    // Stored only if still newer: realtime may have stored a newer one.
     Future<bool> store(RemoteDoc remote) async {
       final value = decode(remote.data);
       if (value == null) return false;
-      await apply(value, remote.changedAt);
-      return true;
+      return apply(value, remote.changedAt);
     }
 
     const nothing = (stored: false, uploaded: false);
@@ -438,4 +442,31 @@ class SyncService {
     await _remoteChanges.close();
     await _statusChanges.close();
   }
+}
+
+/// Runs a sync step one at a time. A call made while it runs leads to one
+/// more run after it, shared by all such calls, and waits for that run.
+final class _Lane {
+  _Lane(this._step);
+
+  /// Must not throw.
+  final Future<void> Function() _step;
+  Future<void>? _running;
+  Future<void>? _next;
+
+  bool get busy => _running != null;
+
+  Future<void> run() {
+    final running = _running;
+    if (running == null) {
+      return _running = _step().whenComplete(() => _running = null);
+    }
+    return _next ??= running.then((_) {
+      _next = null;
+      return run();
+    });
+  }
+
+  /// Completes when the current run, and the one queued after it, are done.
+  Future<void> idle() async => await (_next ?? _running);
 }
