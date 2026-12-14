@@ -18,6 +18,7 @@ Plataformas: Windows 10/11 y Android (celular y tablet). Sin cuenta ni conexión
 | RF-10 | Bloqueo de apps durante el descanso (Android) | En celular y tablet, una capa a pantalla completa cubre cualquier app durante toda la pausa y no se puede cerrar con el botón Atrás |
 | RF-11 | Salida de emergencia | Mantener presionado 3 s un botón termina el bloqueo y lo registra como "interrumpido"; las llamadas entrantes no se bloquean |
 | RF-12 | Apariencia | Interruptor de modo oscuro y selección de color (verde azulado, azul, índigo, morado, rosa, rojo, naranja, amarillo, verde); el texto mantiene contraste WCAG AA en todas las combinaciones. Estilo del temporizador del descanso: clásico (anillo), retro (dígitos de 7 segmentos), analógico (esfera) o minimalista, con vista previa en Ajustes |
+| RF-13 | Ausencia del computador (Windows) | El tiempo sin usar teclado ni mouse cuenta como descanso: al menos la duración de la pausa activa (5 min por defecto) cuenta como pausa activa; si no, al menos la del microdescanso (20 s, si está activo) cuenta como microdescanso. Un descanso que llega estando ausente no se muestra; al volver se registra como "ausente" y el contador empieza de nuevo (en todos los dispositivos sincronizados) |
 
 ## No funcionales
 

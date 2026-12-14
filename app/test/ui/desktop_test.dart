@@ -62,6 +62,47 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('away from the computer: no break shown, counted on return', (
+    tester,
+  ) async {
+    repo.schedulerState = SchedulerState(
+      lastActiveBreakAt: DateTime(2026, 12, 7, 8),
+    );
+    clock.now = DateTime(2026, 12, 7, 8, 59, 58);
+    // Away since 8:52: longer than the 5 min break when it comes due.
+    shell.idle = const Duration(minutes: 7, seconds: 58);
+    await pumpApp(tester, repo: repo, clock: clock, shell: shell);
+
+    for (var i = 0; i < 5; i++) {
+      shell.idle = shell.idle! + const Duration(seconds: 1);
+      await advance(tester, clock, const Duration(seconds: 1));
+    }
+    expect(shell.calls, isNot(contains('breakStarted:Pausa activa')));
+    expect(find.text('Saltar'), findsNothing);
+
+    // Back at 9:00:03: the time away counts as the break.
+    shell.idle = Duration.zero;
+    await advance(tester, clock, const Duration(seconds: 1));
+    await tester.pump();
+    expect(repo.events.single.outcome, BreakOutcome.away);
+    expect(repo.events.single.kind, BreakKind.active);
+    expect(repo.schedulerState.lastActiveBreakAt, clock.now);
+    expect(shell.calls, isNot(contains('breakStarted:Pausa activa')));
+    await unmount(tester);
+  });
+
+  testWidgets('a short time away changes nothing', (tester) async {
+    await pumpApp(tester, repo: repo, clock: clock, shell: shell);
+    final before = repo.schedulerState;
+    shell.idle = const Duration(minutes: 3);
+    await advance(tester, clock, const Duration(seconds: 1));
+    shell.idle = Duration.zero;
+    await advance(tester, clock, const Duration(seconds: 1));
+    expect(repo.events, isEmpty);
+    expect(repo.schedulerState.lastActiveBreakAt, before.lastActiveBreakAt);
+    await unmount(tester);
+  });
+
   testWidgets(
     'tray actions pause, resume, stop, start, open and start a break',
     (tester) async {

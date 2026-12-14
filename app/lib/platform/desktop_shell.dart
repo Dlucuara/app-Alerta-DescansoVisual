@@ -73,6 +73,10 @@ abstract interface class DesktopShell {
 
   Future<void> setStartWithSystem(bool enabled);
 
+  /// Time since the last keyboard or mouse input, or `null` where it is not
+  /// known (Android, tests).
+  Duration? idleTime();
+
   /// Removes the tray icon. Call before the app exits.
   Future<void> dispose();
 }
@@ -111,6 +115,9 @@ class NoopDesktopShell implements DesktopShell {
 
   @override
   Future<void> setStartWithSystem(bool enabled) async {}
+
+  @override
+  Duration? idleTime() => null;
 
   @override
   Future<void> dispose() async {}

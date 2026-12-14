@@ -37,6 +37,7 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
   DesktopShell get _shell => ref.read(desktopShellProvider);
   late final BreakAlarms _alarms = ref.read(breakAlarmsProvider);
   StreamSubscription<void>? _remoteChanges;
+  final _away = AwayDetector();
 
   @override
   void initState() {
@@ -263,6 +264,13 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
     final ongoing = BreakScheduler.ongoingAt(session.schedulerState, now);
     final due = session.nextBreak;
     if (ongoing == null && (due == null || now.isBefore(due.at))) return;
+    // Away from the computer for at least the break: it counts as the break
+    // when the user is back (see [_checkAway]); nothing to show.
+    if (ongoing == null &&
+        due != null &&
+        (_shell.idleTime() ?? Duration.zero) >= due.duration) {
+      return;
+    }
     _breakOpen = true;
     // A break Android just ended may not be recorded yet.
     if (_alarms.isSupported) await _drainResults();
@@ -347,6 +355,26 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
     }
   }
 
+  Future<void> _onTick(DateTime now) async {
+    _updateTray(now);
+    await _checkAway();
+    if (mounted) await _maybeStartBreak(ref.read(nowProvider)());
+  }
+
+  /// Windows: when the user comes back after being away from the computer
+  /// at least as long as a break, records that break so the count starts
+  /// over (the break due meanwhile was not shown, see [_maybeStartBreak]).
+  Future<void> _checkAway() async {
+    final idle = _shell.idleTime();
+    if (idle == null) return;
+    final away = _away.update(idle);
+    if (away == null || _breakOpen) return;
+    final kind = await ref
+        .read(breakControllerProvider.notifier)
+        .recordAway(away);
+    if (kind != null) debugPrint('Away for $away: counted as a $kind break');
+  }
+
   void _updateTray(DateTime now) {
     final session = ref.read(breakControllerProvider).value;
     if (session == null) return;
@@ -417,8 +445,7 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
     ref.listen(tickerProvider, (_, next) {
       final now = next.value;
       if (now == null) return;
-      _updateTray(now);
-      _maybeStartBreak(now);
+      _onTick(now);
     });
 
     final l10n = AppLocalizations.of(context);

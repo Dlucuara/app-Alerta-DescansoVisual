@@ -6,6 +6,7 @@ La sincronización (v0.2, [ADR 0007](../adr/0007-shared-countdown-with-supabase.
 
 1. Crea un proyecto gratuito en [supabase.com](https://supabase.com).
 2. En **SQL Editor**, pega el contenido de [`supabase/migrations/20261211000000_sync.sql`](../../supabase/migrations/20261211000000_sync.sql) y ejecútalo. Crea las tablas, las políticas de seguridad por fila (cada cuenta ve solo sus datos), las funciones de subida y la publicación en tiempo real.
+3. Después ejecuta, en orden, los demás archivos de [`supabase/migrations/`](../../supabase/migrations/): `20261212000000_push_tokens.sql` (push, paso 4) y `20261213000000_away_outcome.sql` (permite que el historial registre el tiempo lejos del computador; sin él, el historial deja de sincronizarse en cuanto haya una entrada así).
 
 ## 2. Entrar con un código por correo
 

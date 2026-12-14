@@ -6,6 +6,7 @@ Sync (v0.2, [ADR 0007](../adr/0007-shared-countdown-with-supabase.md)) keeps one
 
 1. Create a free project at [supabase.com](https://supabase.com).
 2. In **SQL Editor**, paste the contents of [`supabase/migrations/20261211000000_sync.sql`](../../supabase/migrations/20261211000000_sync.sql) and run it. It creates the tables, the row level security policies (each account sees only its own data), the upload functions and the realtime publication.
+3. Then run, in order, the later files in [`supabase/migrations/`](../../supabase/migrations/): `20261212000000_push_tokens.sql` (push, step 4) and `20261213000000_away_outcome.sql` (lets the history record time away from the computer; without it the history stops syncing once there is such an entry).
 
 ## 2. Sign-in by emailed code
 

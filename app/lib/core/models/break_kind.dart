@@ -20,4 +20,8 @@ enum BreakOutcome {
 
   /// Ended early with the emergency exit.
   interrupted,
+
+  /// Not shown: the user was away from the computer (no keyboard or mouse
+  /// input) for at least the break's duration, which counts as the break.
+  away,
 }

@@ -72,6 +72,18 @@ class BreakController extends AsyncNotifier<BreakSession> {
     state = AsyncData(_session(current.settings, next));
   }
 
+  /// The user was away from the computer for [away], until now. If that
+  /// counts as a break, records it (outcome [BreakOutcome.away]) so the
+  /// count starts over, and returns its kind.
+  Future<BreakKind?> recordAway(Duration away) async {
+    final current = await future;
+    final kind = BreakScheduler(current.settings)
+        .restFrom(current.schedulerState, away, _now());
+    if (kind == null) return null;
+    await recordOutcome(kind, BreakOutcome.away);
+    return kind;
+  }
+
   /// Marks a break as started now, so the user's other devices show it too.
   Future<void> beginBreak(BreakKind kind, Duration duration) => _updateState(
     (s, st, now) => BreakScheduler(s).beginBreak(st, kind, duration, now),

@@ -35,6 +35,7 @@
   "outcomeSnoozed": "Pospuesto",
   "outcomeSkipped": "Saltado",
   "outcomeInterrupted": "Interrumpido",
+  "outcomeAway": "Ausente",
   "settingsActiveBreak": "Pausa activa",
   "settingsEvery": "Cada {minutes} min",
   "settingsFor": "Durante {minutes} min",

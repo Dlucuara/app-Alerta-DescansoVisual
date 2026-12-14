@@ -125,6 +125,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get outcomeInterrupted => 'Interrumpido';
 
   @override
+  String get outcomeAway => 'Ausente';
+
+  @override
   String get settingsActiveBreak => 'Pausa activa';
 
   @override

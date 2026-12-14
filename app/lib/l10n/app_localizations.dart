@@ -305,6 +305,12 @@ abstract class AppLocalizations {
   /// **'Interrupted'**
   String get outcomeInterrupted;
 
+  /// No description provided for @outcomeAway.
+  ///
+  /// In en, this message translates to:
+  /// **'Away'**
+  String get outcomeAway;
+
   /// No description provided for @settingsActiveBreak.
   ///
   /// In en, this message translates to:

@@ -7,6 +7,7 @@ import 'package:tray_manager/tray_manager.dart' as tray;
 import 'package:window_manager/window_manager.dart' as win;
 
 import 'desktop_shell.dart';
+import 'windows_idle.dart';
 
 /// Windows integration (RF-03, RF-08): tray icon with remaining time and a
 /// menu, Windows notifications, bringing the window to the front for a break,
@@ -29,6 +30,7 @@ class WindowsShell implements DesktopShell {
   DesktopTexts? _texts;
   TimerStatus? _menuStatus;
   String? _tooltip;
+  final _idle = WindowsIdle.open();
 
   /// Native menus and items must outlive the Dart objects' scope: if they
   /// were garbage collected, Windows would be left with freed menus. Menus
@@ -53,6 +55,9 @@ class WindowsShell implements DesktopShell {
   /// single-instance check hands over to the old one).
   @override
   bool get supportsStartWithSystem => kReleaseMode;
+
+  @override
+  Duration? idleTime() => _idle?.read();
 
   @override
   Future<void> start(DesktopActions actions, DesktopTexts texts) async {

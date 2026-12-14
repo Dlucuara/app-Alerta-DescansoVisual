@@ -164,6 +164,30 @@ final class BreakScheduler {
     );
   }
 
+  /// The break that [away] (time without keyboard or mouse input, ending
+  /// at [now]) counts as: the active break if it lasted at least that
+  /// break's duration, otherwise the micro break if it lasted at least that
+  /// one's; `null` if neither, or if the countdown is stopped or paused, a
+  /// break is in progress, or a break of that kind already ended while away
+  /// (the break screen ran on its own, for example).
+  BreakKind? restFrom(SchedulerState state, Duration away, DateTime now) {
+    if (!state.running || isPaused(state, now)) return null;
+    if (ongoingAt(state, now) != null) return null;
+    final since = now.subtract(away);
+    bool endedSince(DateTime? last) => last != null && last.isAfter(since);
+    final active = settings.activeBreak;
+    if (active.enabled && away >= active.duration) {
+      return endedSince(state.lastActiveBreakAt) ? null : BreakKind.active;
+    }
+    final micro = settings.microBreak;
+    if (micro.enabled &&
+        away >= micro.duration &&
+        !endedSince(state.lastMicroBreakAt)) {
+      return BreakKind.micro;
+    }
+    return null;
+  }
+
   /// Whether the current break can still be snoozed.
   bool canSnooze(SchedulerState state) =>
       state.consecutiveSnoozes < settings.maxConsecutiveSnoozes;

@@ -7,5 +7,6 @@ export 'models/break_event.dart';
 export 'models/break_kind.dart';
 export 'models/break_rule.dart';
 export 'models/break_settings.dart';
+export 'scheduler/away_detector.dart';
 export 'scheduler/break_scheduler.dart';
 export 'scheduler/scheduler_state.dart';

@@ -258,6 +258,12 @@ class FakeDesktopShell implements DesktopShell {
   bool? startWithSystem;
   final calls = <String>[];
 
+  /// Time without input the app reads; `null` like on Android.
+  Duration? idle;
+
+  @override
+  Duration? idleTime() => idle;
+
   @override
   Future<void> start(DesktopActions actions, DesktopTexts texts) async {
     this.actions = actions;

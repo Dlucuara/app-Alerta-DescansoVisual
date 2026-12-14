@@ -18,6 +18,7 @@ Platforms: Windows 10/11 and Android (phone and tablet). No account or internet 
 | FR-10 | Block apps during the break (Android) | On phone and tablet, a full-screen layer covers any app for the whole break and cannot be closed with Back |
 | FR-11 | Emergency exit | Holding a button for 3 s ends the block and logs the break as "interrupted"; incoming calls are not blocked |
 | FR-12 | Appearance | Dark mode switch and a choice of accent colors (teal, blue, indigo, purple, pink, red, orange, yellow, green); text keeps WCAG AA contrast in every combination. Break timer style: classic ring, retro (7-segment digits), analog dial or minimal, with a preview in Settings |
+| FR-13 | Away from the computer (Windows) | Time without keyboard or mouse input counts as a break: at least the active break's duration (default 5 min) as the active break, otherwise at least the micro break's (20 s, if on) as the micro break. A break that comes due while away is not shown; on return the break is logged as "away" and the count starts over (on every synced device) |
 
 ## Non-functional
 

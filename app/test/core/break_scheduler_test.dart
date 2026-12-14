@@ -58,6 +58,74 @@ void main() {
     });
   });
 
+  group('away from the computer counts as a break', () {
+    const s = BreakScheduler(defaults);
+    final micro = BreakScheduler(withMicro);
+    final running = SchedulerState(
+      lastActiveBreakAt: t(9),
+      lastMicroBreakAt: t(9),
+    );
+
+    test('as long as the active break: the active break', () {
+      expect(s.restFrom(running, min * 5, t(9, 30)), BreakKind.active);
+      expect(s.restFrom(running, min * 4, t(9, 30)), isNull);
+      expect(micro.restFrom(running, min * 30, t(9, 40)), BreakKind.active);
+    });
+
+    test('shorter, with the 20-20-20 on: the micro break', () {
+      const sec = Duration(seconds: 1);
+      expect(micro.restFrom(running, sec * 20, t(9, 10)), BreakKind.micro);
+      expect(micro.restFrom(running, sec * 19, t(9, 10)), isNull);
+      expect(micro.restFrom(running, min * 4, t(9, 10)), BreakKind.micro);
+    });
+
+    test('not while stopped, paused or in a break', () {
+      expect(s.restFrom(s.stop(), min * 10, t(10)), isNull);
+      final paused = s.pause(running, t(9, 50), duration: min * 30);
+      expect(s.restFrom(paused, min * 10, t(10)), isNull);
+      final inBreak = s.beginBreak(
+        running,
+        BreakKind.active,
+        min * 5,
+        t(9, 58),
+      );
+      expect(s.restFrom(inBreak, min * 10, t(10)), isNull);
+    });
+
+    test('not twice: a break that ended while away already counts', () {
+      // The break screen ran on its own at 10:00 while away since 9:50.
+      final done = s.recordOutcome(
+        running,
+        BreakKind.active,
+        BreakOutcome.completed,
+        t(10, 5),
+      );
+      expect(s.restFrom(done, min * 20, t(10, 10)), isNull);
+      expect(s.restFrom(done, min * 20, t(10, 30)), BreakKind.active);
+    });
+
+    test('recording it restarts the count from the return', () {
+      final after = s.recordOutcome(
+        running,
+        BreakKind.active,
+        BreakOutcome.away,
+        t(9, 30),
+      );
+      expect(s.nextBreak(after, t(9, 30))!.at, t(10, 30));
+    });
+  });
+
+  group('away detector', () {
+    test('reports the time away when input comes back', () {
+      final d = AwayDetector();
+      expect(d.update(Duration.zero), isNull);
+      expect(d.update(min), isNull);
+      expect(d.update(min * 6), isNull);
+      expect(d.update(Duration.zero), min * 6);
+      expect(d.update(const Duration(seconds: 1)), isNull);
+    });
+  });
+
   group('start and stop', () {
     final s = BreakScheduler(
       withMicro.copyWith(activeHours: ActiveHours.defaults),

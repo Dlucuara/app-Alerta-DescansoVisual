@@ -11,6 +11,7 @@ IconData outcomeIcon(BreakOutcome o) => switch (o) {
   BreakOutcome.snoozed => Icons.snooze,
   BreakOutcome.skipped => Icons.cancel_outlined,
   BreakOutcome.interrupted => Icons.front_hand_outlined,
+  BreakOutcome.away => Icons.directions_walk,
 };
 
 String outcomeLabel(AppLocalizations l10n, BreakOutcome o) => switch (o) {
@@ -18,6 +19,7 @@ String outcomeLabel(AppLocalizations l10n, BreakOutcome o) => switch (o) {
   BreakOutcome.snoozed => l10n.outcomeSnoozed,
   BreakOutcome.skipped => l10n.outcomeSkipped,
   BreakOutcome.interrupted => l10n.outcomeInterrupted,
+  BreakOutcome.away => l10n.outcomeAway,
 };
 
 /// Counts per outcome for one day (RF-09).

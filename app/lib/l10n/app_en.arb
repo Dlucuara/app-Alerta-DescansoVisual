@@ -76,6 +76,7 @@
   "outcomeSnoozed": "Snoozed",
   "outcomeSkipped": "Skipped",
   "outcomeInterrupted": "Interrupted",
+  "outcomeAway": "Away",
   "settingsActiveBreak": "Active break",
   "settingsEvery": "Every {minutes} min",
   "@settingsEvery": {
