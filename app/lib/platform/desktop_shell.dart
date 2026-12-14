@@ -77,6 +77,13 @@ abstract interface class DesktopShell {
   /// known (Android, tests).
   Duration? idleTime();
 
+  /// Whether [isBusy] can tell anything here.
+  bool get detectsBusy;
+
+  /// Whether the user should not be interrupted now: an app in full screen,
+  /// or one using the microphone or the camera.
+  bool isBusy();
+
   /// Removes the tray icon. Call before the app exits.
   Future<void> dispose();
 }
@@ -118,6 +125,12 @@ class NoopDesktopShell implements DesktopShell {
 
   @override
   Duration? idleTime() => null;
+
+  @override
+  bool get detectsBusy => false;
+
+  @override
+  bool isBusy() => false;
 
   @override
   Future<void> dispose() async {}

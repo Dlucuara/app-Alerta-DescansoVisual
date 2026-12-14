@@ -48,6 +48,10 @@ class AndroidBreakAlarms implements BreakAlarms {
       await _channel.invokeMethod<bool>('isBreakShowing') ?? false;
 
   @override
+  Future<bool> isBusy() async =>
+      await _channel.invokeMethod<bool>('isBusy') ?? false;
+
+  @override
   Future<String?> pushToken() async {
     try {
       return await _channel.invokeMethod<String>('pushToken');

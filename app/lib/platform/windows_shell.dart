@@ -7,6 +7,7 @@ import 'package:tray_manager/tray_manager.dart' as tray;
 import 'package:window_manager/window_manager.dart' as win;
 
 import 'desktop_shell.dart';
+import 'windows_busy.dart';
 import 'windows_idle.dart';
 
 /// Windows integration (RF-03, RF-08): tray icon with remaining time and a
@@ -31,6 +32,7 @@ class WindowsShell implements DesktopShell {
   TimerStatus? _menuStatus;
   String? _tooltip;
   final _idle = WindowsIdle.open();
+  final _busy = WindowsBusy.open();
 
   /// Native menus and items must outlive the Dart objects' scope: if they
   /// were garbage collected, Windows would be left with freed menus. Menus
@@ -58,6 +60,12 @@ class WindowsShell implements DesktopShell {
 
   @override
   Duration? idleTime() => _idle?.read();
+
+  @override
+  bool get detectsBusy => _busy != null;
+
+  @override
+  bool isBusy() => _busy?.read() ?? false;
 
   @override
   Future<void> start(DesktopActions actions, DesktopTexts texts) async {

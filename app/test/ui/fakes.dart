@@ -96,6 +96,22 @@ class FakeBreakRepository implements BreakRepository {
     _changes.add(null);
   }
 
+  bool waitWhileBusy = true;
+
+  @override
+  Stream<bool> watchWaitWhileBusy() async* {
+    yield waitWhileBusy;
+    await for (final _ in _changes.stream) {
+      yield waitWhileBusy;
+    }
+  }
+
+  @override
+  Future<void> saveWaitWhileBusy(bool value) async {
+    waitWhileBusy = value;
+    _changes.add(null);
+  }
+
   @override
   Future<SchedulerState> loadSchedulerState() async => schedulerState;
 
@@ -265,6 +281,13 @@ class FakeDesktopShell implements DesktopShell {
   Duration? idleTime() => idle;
 
   @override
+  bool detectsBusy = true;
+  bool busy = false;
+
+  @override
+  bool isBusy() => busy;
+
+  @override
   Future<void> start(DesktopActions actions, DesktopTexts texts) async {
     this.actions = actions;
     this.texts = texts;
@@ -408,6 +431,11 @@ class FakeBreakAlarms implements BreakAlarms {
 
   @override
   Future<bool> isBreakShowing() async => startedPlan != null;
+
+  bool busy = false;
+
+  @override
+  Future<bool> isBusy() async => busy;
 
   @override
   Future<void> endBreak() async {

@@ -43,6 +43,11 @@ object BreakAlarms {
     const val ID_COUNTDOWN = 3
     const val ID_ONGOING = 4
 
+    /** While the user is busy, how often to look again, and how long they
+     * must have been free before the break shows. */
+    private const val BUSY_CHECK_MS = 15_000L
+    private const val BUSY_GRACE_MS = 30_000L
+
     private const val REQUEST_ALARM = 1
     private const val REQUEST_OPEN = 2
     private const val REQUEST_END = 3
@@ -85,15 +90,46 @@ object BreakAlarms {
 
     /**
      * The next-break alarm fired: cover other apps when allowed, otherwise
-     * remind with a notification that opens the app.
+     * remind with a notification that opens the app. While the user is busy
+     * the break waits.
      */
     fun fire(context: Context) {
         val prefs = prefs(context)
         val plan = prefs.getString("plan", null)?.let(::JSONObject) ?: return
+        val now = System.currentTimeMillis()
+        // A break in progress on another device shows for what is left.
+        val endsAt = plan.optLong("endsAt", 0L)
+        if (endsAt in 1..now) {
+            prefs.edit().clear().commit()
+            BreakSession.scheduleFollowUp(context, plan, endsAt)
+            return
+        }
+        if (waitWhileBusy(context, plan, now)) return
+        if (endsAt > 0L) {
+            plan.put("durationMs", endsAt - now)
+            plan.remove("endsAt")
+        }
         prefs.edit().clear().commit()
         NotificationManagerCompat.from(context).cancel(ID_COUNTDOWN)
         if (BreakSession.start(context, plan)) return
         notifyBreak(context, plan)
+    }
+
+    /**
+     * Whether the due break of [plan] waits because the user is busy or was
+     * until just now; it then looks again soon. The plan stays stored, so it
+     * also survives a reboot. The alarm does not wake a sleeping device:
+     * there is nobody to show the break to.
+     */
+    private fun waitWhileBusy(context: Context, plan: JSONObject, now: Long): Boolean {
+        if (!plan.optBoolean("waitWhileBusy", true)) return false
+        val prefs = prefs(context)
+        val busy = Busy.isBusy(context)
+        if (busy) prefs.edit().putLong("busyAt", now).commit()
+        if (!busy && now - prefs.getLong("busyAt", 0L) !in 0 until BUSY_GRACE_MS) return false
+        NotificationManagerCompat.from(context).cancel(ID_COUNTDOWN)
+        setAlarm(context, now + BUSY_CHECK_MS, alarmIntent(context), wakeUp = false)
+        return true
     }
 
     /** Reminds of a break with a notification that opens the app. */
@@ -220,13 +256,14 @@ object BreakAlarms {
         }
     }
 
-    fun setAlarm(context: Context, atMillis: Long, intent: PendingIntent) {
+    fun setAlarm(context: Context, atMillis: Long, intent: PendingIntent, wakeUp: Boolean = true) {
         val manager = alarmManager(context)
+        val type = if (wakeUp) AlarmManager.RTC_WAKEUP else AlarmManager.RTC
         if (canScheduleExact(context)) {
-            manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, intent)
+            manager.setExactAndAllowWhileIdle(type, atMillis, intent)
         } else {
             // May arrive late while the device saves battery.
-            manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, intent)
+            manager.setAndAllowWhileIdle(type, atMillis, intent)
         }
     }
 

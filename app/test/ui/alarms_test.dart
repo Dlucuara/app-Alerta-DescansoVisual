@@ -63,6 +63,25 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('with the app open, a break waits for a call to end', (
+    tester,
+  ) async {
+    repo.schedulerState = SchedulerState(
+      lastActiveBreakAt: DateTime(2026, 12, 8, 7, 30),
+    );
+    alarms
+      ..overlay = true
+      ..busy = true;
+    await pumpApp(tester, repo: repo, clock: clock, alarms: alarms);
+    await advance(tester, clock, const Duration(seconds: 5));
+    expect(alarms.calls, isNot(contains('startBreak')));
+    alarms.busy = false;
+    await advance(tester, clock, const Duration(seconds: 32));
+    expect(alarms.calls, contains('startBreak'));
+    expect(alarms.startedPlan!.waitWhileBusy, isTrue);
+    await unmount(tester);
+  });
+
   testWidgets('stopped: no alarm in the background', (tester) async {
     repo.schedulerState = const SchedulerState(running: false);
     await pumpApp(tester, repo: repo, clock: clock, alarms: alarms);

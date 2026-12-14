@@ -186,6 +186,23 @@ class BreakRepository {
         );
   }
 
+  /// Whether breaks wait on this device while the user is busy. Defaults to
+  /// true when nothing was saved.
+  Stream<bool> watchWaitWhileBusy() =>
+      _desktopQuery().watchSingleOrNull().map((r) => r?.waitWhileBusy ?? true);
+
+  Future<void> saveWaitWhileBusy(bool value) => _db.transaction(() async {
+    await _db
+        .into(_db.desktopSettingsTable)
+        .insertOnConflictUpdate(
+          DesktopSettingsTableCompanion.insert(
+            id: const Value(_rowId),
+            startWithSystem: await loadStartWithSystem(),
+            waitWhileBusy: Value(value),
+          ),
+        );
+  });
+
   SimpleSelectStatement<$DesktopSettingsTableTable, DesktopSettingsRow>
   _desktopQuery() =>
       _db.select(_db.desktopSettingsTable)..where((t) => t.id.equals(_rowId));

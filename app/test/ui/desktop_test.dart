@@ -91,6 +91,68 @@ void main() {
     await unmount(tester);
   });
 
+  group('busy (full screen, microphone or camera)', () {
+    setUp(() {
+      repo.schedulerState = SchedulerState(
+        lastActiveBreakAt: DateTime(2026, 12, 7, 8),
+      );
+      clock.now = DateTime(2026, 12, 7, 8, 59, 58);
+      shell.busy = true;
+    });
+
+    testWidgets('the break waits, and shows 30 s after', (tester) async {
+      await pumpApp(tester, repo: repo, clock: clock, shell: shell);
+      await advance(tester, clock, const Duration(minutes: 2));
+      expect(shell.calls, isNot(contains('breakStarted:Pausa activa')));
+      expect(find.text('En espera hasta que termines'), findsOneWidget);
+      expect(
+        shell.tooltip,
+        'Off Screen · descanso en espera hasta que termines',
+      );
+
+      shell.busy = false;
+      await advance(tester, clock, const Duration(seconds: 28));
+      expect(shell.calls, isNot(contains('breakStarted:Pausa activa')));
+      await advance(tester, clock, const Duration(seconds: 3));
+      expect(shell.calls, contains('breakStarted:Pausa activa'));
+      await unmount(tester);
+    });
+
+    testWidgets('watching without input is not being away', (tester) async {
+      shell.idle = const Duration(minutes: 20);
+      await pumpApp(tester, repo: repo, clock: clock, shell: shell);
+      await advance(tester, clock, const Duration(seconds: 5));
+      shell.idle = Duration.zero;
+      await advance(tester, clock, const Duration(seconds: 2));
+      expect(repo.events, isEmpty);
+      await unmount(tester);
+    });
+
+    testWidgets('turned off in Settings, the break shows', (tester) async {
+      await pumpApp(tester, repo: repo, clock: clock, shell: shell);
+      await tester.tap(find.text('Ajustes'));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.scrollUntilVisible(
+        find.text('No interrumpir si estoy ocupado'),
+        100,
+      );
+      await tester.tap(find.text('No interrumpir si estoy ocupado'));
+      await tester.pump();
+      expect(repo.waitWhileBusy, isFalse);
+      await advance(tester, clock, const Duration(seconds: 3));
+      expect(shell.calls, contains('breakStarted:Pausa activa'));
+      await unmount(tester);
+    });
+
+    testWidgets('"start now" ignores it', (tester) async {
+      await pumpApp(tester, repo: repo, clock: clock, shell: shell);
+      shell.actions!.startBreakNow();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(shell.calls, contains('breakStarted:Pausa activa:silent'));
+      await unmount(tester);
+    });
+  });
+
   testWidgets('a short time away changes nothing', (tester) async {
     await pumpApp(tester, repo: repo, clock: clock, shell: shell);
     final before = repo.schedulerState;

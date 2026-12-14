@@ -3,7 +3,6 @@ package com.dlucuara.descansovisual
 import android.content.Context
 import android.content.Intent
 import android.graphics.PixelFormat
-import android.media.AudioManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -168,11 +167,12 @@ object BreakSession {
      * Schedules the break after this one, so breaks keep coming with the app
      * closed. The app replaces it with its own schedule when it runs.
      */
-    private fun scheduleFollowUp(context: Context, plan: JSONObject, endedAt: Long) {
+    fun scheduleFollowUp(context: Context, plan: JSONObject, endedAt: Long) {
         val followUp = plan.optJSONObject("followUp") ?: return
         val next = JSONObject(plan.toString())
             .put("kind", followUp.getString("kind"))
             .put("durationMs", followUp.getLong("durationMs"))
+        next.remove("endsAt")
         if (!followUp.getBoolean("repeat")) next.remove("followUp")
         BreakAlarms.schedule(context, endedAt + followUp.getLong("delayMs"), next)
     }
@@ -259,17 +259,9 @@ object BreakSession {
     /** Steps aside while the phone rings or a call is on. */
     private fun startCallCheck(context: Context) {
         stopCallCheck()
-        val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         val check = object : Runnable {
             override fun run() {
-                val inCall = when (audio.mode) {
-                    AudioManager.MODE_RINGTONE,
-                    AudioManager.MODE_IN_CALL,
-                    AudioManager.MODE_IN_COMMUNICATION,
-                    -> true
-                    else -> false
-                }
-                if (inCall) hide() else add()
+                if (Busy.inCall(context)) hide() else add()
                 handler.postDelayed(this, CALL_CHECK_MS)
             }
         }

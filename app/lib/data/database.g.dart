@@ -2649,8 +2649,23 @@ class $DesktopSettingsTableTable extends DesktopSettingsTable
       'CHECK ("start_with_system" IN (0, 1))',
     ),
   );
+  static const VerificationMeta _waitWhileBusyMeta = const VerificationMeta(
+    'waitWhileBusy',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, startWithSystem];
+  late final GeneratedColumn<bool> waitWhileBusy = GeneratedColumn<bool>(
+    'wait_while_busy',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("wait_while_busy" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, startWithSystem, waitWhileBusy];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -2677,6 +2692,15 @@ class $DesktopSettingsTableTable extends DesktopSettingsTable
     } else if (isInserting) {
       context.missing(_startWithSystemMeta);
     }
+    if (data.containsKey('wait_while_busy')) {
+      context.handle(
+        _waitWhileBusyMeta,
+        waitWhileBusy.isAcceptableOrUnknown(
+          data['wait_while_busy']!,
+          _waitWhileBusyMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2694,6 +2718,10 @@ class $DesktopSettingsTableTable extends DesktopSettingsTable
         DriftSqlType.bool,
         data['${effectivePrefix}start_with_system'],
       )!,
+      waitWhileBusy: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}wait_while_busy'],
+      )!,
     );
   }
 
@@ -2707,12 +2735,20 @@ class DesktopSettingsRow extends DataClass
     implements Insertable<DesktopSettingsRow> {
   final int id;
   final bool startWithSystem;
-  const DesktopSettingsRow({required this.id, required this.startWithSystem});
+
+  /// Breaks wait while the user is busy. Added in schema 10.
+  final bool waitWhileBusy;
+  const DesktopSettingsRow({
+    required this.id,
+    required this.startWithSystem,
+    required this.waitWhileBusy,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['start_with_system'] = Variable<bool>(startWithSystem);
+    map['wait_while_busy'] = Variable<bool>(waitWhileBusy);
     return map;
   }
 
@@ -2720,6 +2756,7 @@ class DesktopSettingsRow extends DataClass
     return DesktopSettingsTableCompanion(
       id: Value(id),
       startWithSystem: Value(startWithSystem),
+      waitWhileBusy: Value(waitWhileBusy),
     );
   }
 
@@ -2731,6 +2768,7 @@ class DesktopSettingsRow extends DataClass
     return DesktopSettingsRow(
       id: serializer.fromJson<int>(json['id']),
       startWithSystem: serializer.fromJson<bool>(json['startWithSystem']),
+      waitWhileBusy: serializer.fromJson<bool>(json['waitWhileBusy']),
     );
   }
   @override
@@ -2739,20 +2777,28 @@ class DesktopSettingsRow extends DataClass
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'startWithSystem': serializer.toJson<bool>(startWithSystem),
+      'waitWhileBusy': serializer.toJson<bool>(waitWhileBusy),
     };
   }
 
-  DesktopSettingsRow copyWith({int? id, bool? startWithSystem}) =>
-      DesktopSettingsRow(
-        id: id ?? this.id,
-        startWithSystem: startWithSystem ?? this.startWithSystem,
-      );
+  DesktopSettingsRow copyWith({
+    int? id,
+    bool? startWithSystem,
+    bool? waitWhileBusy,
+  }) => DesktopSettingsRow(
+    id: id ?? this.id,
+    startWithSystem: startWithSystem ?? this.startWithSystem,
+    waitWhileBusy: waitWhileBusy ?? this.waitWhileBusy,
+  );
   DesktopSettingsRow copyWithCompanion(DesktopSettingsTableCompanion data) {
     return DesktopSettingsRow(
       id: data.id.present ? data.id.value : this.id,
       startWithSystem: data.startWithSystem.present
           ? data.startWithSystem.value
           : this.startWithSystem,
+      waitWhileBusy: data.waitWhileBusy.present
+          ? data.waitWhileBusy.value
+          : this.waitWhileBusy,
     );
   }
 
@@ -2760,50 +2806,59 @@ class DesktopSettingsRow extends DataClass
   String toString() {
     return (StringBuffer('DesktopSettingsRow(')
           ..write('id: $id, ')
-          ..write('startWithSystem: $startWithSystem')
+          ..write('startWithSystem: $startWithSystem, ')
+          ..write('waitWhileBusy: $waitWhileBusy')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, startWithSystem);
+  int get hashCode => Object.hash(id, startWithSystem, waitWhileBusy);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is DesktopSettingsRow &&
           other.id == this.id &&
-          other.startWithSystem == this.startWithSystem);
+          other.startWithSystem == this.startWithSystem &&
+          other.waitWhileBusy == this.waitWhileBusy);
 }
 
 class DesktopSettingsTableCompanion
     extends UpdateCompanion<DesktopSettingsRow> {
   final Value<int> id;
   final Value<bool> startWithSystem;
+  final Value<bool> waitWhileBusy;
   const DesktopSettingsTableCompanion({
     this.id = const Value.absent(),
     this.startWithSystem = const Value.absent(),
+    this.waitWhileBusy = const Value.absent(),
   });
   DesktopSettingsTableCompanion.insert({
     this.id = const Value.absent(),
     required bool startWithSystem,
+    this.waitWhileBusy = const Value.absent(),
   }) : startWithSystem = Value(startWithSystem);
   static Insertable<DesktopSettingsRow> custom({
     Expression<int>? id,
     Expression<bool>? startWithSystem,
+    Expression<bool>? waitWhileBusy,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (startWithSystem != null) 'start_with_system': startWithSystem,
+      if (waitWhileBusy != null) 'wait_while_busy': waitWhileBusy,
     });
   }
 
   DesktopSettingsTableCompanion copyWith({
     Value<int>? id,
     Value<bool>? startWithSystem,
+    Value<bool>? waitWhileBusy,
   }) {
     return DesktopSettingsTableCompanion(
       id: id ?? this.id,
       startWithSystem: startWithSystem ?? this.startWithSystem,
+      waitWhileBusy: waitWhileBusy ?? this.waitWhileBusy,
     );
   }
 
@@ -2816,6 +2871,9 @@ class DesktopSettingsTableCompanion
     if (startWithSystem.present) {
       map['start_with_system'] = Variable<bool>(startWithSystem.value);
     }
+    if (waitWhileBusy.present) {
+      map['wait_while_busy'] = Variable<bool>(waitWhileBusy.value);
+    }
     return map;
   }
 
@@ -2823,7 +2881,8 @@ class DesktopSettingsTableCompanion
   String toString() {
     return (StringBuffer('DesktopSettingsTableCompanion(')
           ..write('id: $id, ')
-          ..write('startWithSystem: $startWithSystem')
+          ..write('startWithSystem: $startWithSystem, ')
+          ..write('waitWhileBusy: $waitWhileBusy')
           ..write(')'))
         .toString();
   }
@@ -4408,11 +4467,13 @@ typedef $$DesktopSettingsTableTableCreateCompanionBuilder =
     DesktopSettingsTableCompanion Function({
       Value<int> id,
       required bool startWithSystem,
+      Value<bool> waitWhileBusy,
     });
 typedef $$DesktopSettingsTableTableUpdateCompanionBuilder =
     DesktopSettingsTableCompanion Function({
       Value<int> id,
       Value<bool> startWithSystem,
+      Value<bool> waitWhileBusy,
     });
 
 class $$DesktopSettingsTableTableFilterComposer
@@ -4431,6 +4492,11 @@ class $$DesktopSettingsTableTableFilterComposer
 
   ColumnFilters<bool> get startWithSystem => $composableBuilder(
     column: $table.startWithSystem,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get waitWhileBusy => $composableBuilder(
+    column: $table.waitWhileBusy,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -4453,6 +4519,11 @@ class $$DesktopSettingsTableTableOrderingComposer
     column: $table.startWithSystem,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get waitWhileBusy => $composableBuilder(
+    column: $table.waitWhileBusy,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$DesktopSettingsTableTableAnnotationComposer
@@ -4469,6 +4540,11 @@ class $$DesktopSettingsTableTableAnnotationComposer
 
   GeneratedColumn<bool> get startWithSystem => $composableBuilder(
     column: $table.startWithSystem,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get waitWhileBusy => $composableBuilder(
+    column: $table.waitWhileBusy,
     builder: (column) => column,
   );
 }
@@ -4518,17 +4594,21 @@ class $$DesktopSettingsTableTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<bool> startWithSystem = const Value.absent(),
+                Value<bool> waitWhileBusy = const Value.absent(),
               }) => DesktopSettingsTableCompanion(
                 id: id,
                 startWithSystem: startWithSystem,
+                waitWhileBusy: waitWhileBusy,
               ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
                 required bool startWithSystem,
+                Value<bool> waitWhileBusy = const Value.absent(),
               }) => DesktopSettingsTableCompanion.insert(
                 id: id,
                 startWithSystem: startWithSystem,
+                waitWhileBusy: waitWhileBusy,
               ),
           withReferenceMapper: (p0) => p0
               .map(

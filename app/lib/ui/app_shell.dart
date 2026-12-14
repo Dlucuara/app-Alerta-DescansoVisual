@@ -38,6 +38,7 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
   late final BreakAlarms _alarms = ref.read(breakAlarmsProvider);
   StreamSubscription<void>? _remoteChanges;
   final _away = AwayDetector();
+  final _busy = BusyGate();
 
   @override
   void initState() {
@@ -165,6 +166,7 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
       timerStyle: look.timerStyle,
       accent: look.accent,
       texts: _texts(l10n),
+      waitWhileBusy: _waitWhileBusy,
       followUp: followUpOf(session, kind, start.add(duration)),
     );
   }
@@ -263,12 +265,23 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
     if (session == null) return;
     final ongoing = BreakScheduler.ongoingAt(session.schedulerState, now);
     final due = session.nextBreak;
-    if (ongoing == null && (due == null || now.isBefore(due.at))) return;
+    final waiting = ref.read(breakWaitingProvider.notifier);
+    if (ongoing == null && (due == null || now.isBefore(due.at))) {
+      waiting.set(false);
+      return;
+    }
+    // Busy: the break waits here; the user's other devices decide on their
+    // own whether to show it.
+    final busy = await _checkBusy(now);
+    // Another call may have started it meanwhile.
+    if (!mounted || _breakOpen) return;
+    waiting.set(busy);
+    if (busy) return;
     // Away from the computer for at least the break: it counts as the break
     // when the user is back (see [_checkAway]); nothing to show.
     if (ongoing == null &&
         due != null &&
-        (_shell.idleTime() ?? Duration.zero) >= due.duration) {
+        (_idleTime(now) ?? Duration.zero) >= due.duration) {
       return;
     }
     _breakOpen = true;
@@ -357,15 +370,34 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
 
   Future<void> _onTick(DateTime now) async {
     _updateTray(now);
-    await _checkAway();
+    await _checkAway(now);
     if (mounted) await _maybeStartBreak(ref.read(nowProvider)());
+  }
+
+  bool get _waitWhileBusy => ref.read(waitWhileBusyProvider).value ?? true;
+
+  /// Whether a break should wait because the user is, or just was, busy.
+  Future<bool> _checkBusy(DateTime now) async {
+    if (!_waitWhileBusy) return false;
+    final busy = _alarms.isSupported ? await _alarms.isBusy() : _shell.isBusy();
+    return _busy.update(busy: busy, now: now);
+  }
+
+  /// Time without keyboard or mouse input, not counting time the user was
+  /// busy: someone watching a full-screen video is not away.
+  Duration? _idleTime(DateTime now) {
+    final idle = _shell.idleTime();
+    final free = _waitWhileBusy ? _busy.freeFor(now) : null;
+    return idle != null && free != null && free < idle ? free : idle;
   }
 
   /// Windows: when the user comes back after being away from the computer
   /// at least as long as a break, records that break so the count starts
   /// over (the break due meanwhile was not shown, see [_maybeStartBreak]).
-  Future<void> _checkAway() async {
-    final idle = _shell.idleTime();
+  Future<void> _checkAway(DateTime now) async {
+    if (_shell.detectsBusy) await _checkBusy(now);
+    if (!mounted) return;
+    final idle = _idleTime(now);
     if (idle == null) return;
     final away = _away.update(idle);
     if (away == null || _breakOpen) return;
@@ -397,6 +429,8 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
       status = l10n.pausedUntil(formatTime(context, pausedUntil));
     } else if (next == null) {
       status = l10n.noBreaksScheduled;
+    } else if (ref.read(breakWaitingProvider)) {
+      status = l10n.trayBreakWaiting;
     } else {
       final left = next.at.difference(now);
       final minutes = (left.inSeconds / 60).ceil().clamp(1, 1 << 30);
@@ -442,6 +476,8 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
 
   @override
   Widget build(BuildContext context) {
+    // Keeps the setting loaded for [_waitWhileBusy].
+    ref.listen(waitWhileBusyProvider, (_, _) {});
     ref.listen(tickerProvider, (_, next) {
       final now = next.value;
       if (now == null) return;

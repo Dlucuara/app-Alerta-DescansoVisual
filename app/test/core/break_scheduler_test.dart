@@ -115,6 +115,24 @@ void main() {
     });
   });
 
+  group('busy gate', () {
+    test('waits while busy and for 30 s after', () {
+      final g = BusyGate();
+      final at = t(10);
+      DateTime s(int seconds) => at.add(Duration(seconds: seconds));
+      expect(g.update(busy: false, now: at), isFalse);
+      expect(g.update(busy: true, now: s(1)), isTrue);
+      expect(g.update(busy: false, now: s(30)), isTrue);
+      expect(g.update(busy: false, now: s(31)), isFalse);
+      expect(g.freeFor(s(61)), min);
+    });
+
+    test('a clock set back does not hold breaks', () {
+      final g = BusyGate()..update(busy: true, now: t(10));
+      expect(g.update(busy: false, now: t(9)), isFalse);
+    });
+  });
+
   group('away detector', () {
     test('reports the time away when input comes back', () {
       final d = AwayDetector();

@@ -204,6 +204,12 @@ void main() {
             "INSERT INTO break_events (kind, outcome, at) "
             "VALUES ('active', 'completed', 1796634000)",
           );
+          raw.execute('''
+            CREATE TABLE desktop_settings (
+              id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
+              start_with_system INTEGER NOT NULL
+            )''');
+          raw.execute('INSERT INTO desktop_settings VALUES (1, 0)');
           raw.execute('PRAGMA user_version = 5');
         },
       ),
@@ -217,6 +223,18 @@ void main() {
     final st = await BreakRepository(old).loadSchedulerState();
     expect(st.lastActiveBreakAt, isNotNull);
     expect(st.running, isFalse);
+    expect(await BreakRepository(old).loadStartWithSystem(), isFalse);
+    expect(await BreakRepository(old).watchWaitWhileBusy().first, isTrue);
+  });
+
+  test('wait while busy defaults to true and keeps the other choice', () async {
+    expect(await repo.watchWaitWhileBusy().first, isTrue);
+    await repo.saveStartWithSystem(false);
+    await repo.saveWaitWhileBusy(false);
+    expect(await repo.watchWaitWhileBusy().first, isFalse);
+    expect(await repo.loadStartWithSystem(), isFalse);
+    await repo.saveStartWithSystem(true);
+    expect(await repo.watchWaitWhileBusy().first, isFalse);
   });
 
   test('start with system defaults to true and round trips', () async {

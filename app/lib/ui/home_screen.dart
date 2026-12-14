@@ -70,7 +70,9 @@ class HomeScreen extends ConsumerWidget {
           style: theme.textTheme.displayLarge,
         ),
         Text(
-          _whenText(context, l10n, next.at, now),
+          ref.watch(breakWaitingProvider)
+              ? l10n.breakWaiting
+              : _whenText(context, l10n, next.at, now),
           style: theme.textTheme.bodyLarge,
         ),
       ];

@@ -55,6 +55,7 @@ class MainActivity : FlutterActivity() {
                 "takeResults" -> result.success(BreakSession.takeResults(this))
                 "pushToken" -> BreakPush.token(this) { result.success(it) }
                 "isBreakShowing" -> result.success(BreakSession.isRunning(this))
+                "isBusy" -> result.success(Busy.isBusy(this))
                 "endBreak" -> {
                     BreakSession.finish(this, null)
                     result.success(null)

@@ -153,6 +153,23 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsLimitHoursSubtitle => 'Solo avisar entre estas horas';
 
   @override
+  String get settingsWaitBusy => 'No interrumpir si estoy ocupado';
+
+  @override
+  String get settingsWaitBusyWindows =>
+      'App a pantalla completa, o micrófono o cámara en uso: el descanso espera a que termines';
+
+  @override
+  String get settingsWaitBusyAndroid =>
+      'No molestar o una llamada: el descanso espera a que termines';
+
+  @override
+  String get breakWaiting => 'En espera hasta que termines';
+
+  @override
+  String get trayBreakWaiting => 'descanso en espera hasta que termines';
+
+  @override
   String get settingsStartWithWindows => 'Iniciar con Windows';
 
   @override

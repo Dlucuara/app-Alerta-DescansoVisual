@@ -98,7 +98,8 @@ class AppearanceTable extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// Desktop preferences: a single row with id 1. Added in schema 5.
+/// Preferences of this device, not synced: a single row with id 1. Added in
+/// schema 5 for the desktop, hence the name.
 @DataClassName('DesktopSettingsRow')
 class DesktopSettingsTable extends Table {
   @override
@@ -106,6 +107,9 @@ class DesktopSettingsTable extends Table {
 
   IntColumn get id => integer().check(_isSingleRow)();
   BoolColumn get startWithSystem => boolean()();
+
+  /// Breaks wait while the user is busy. Added in schema 10.
+  BoolColumn get waitWhileBusy => boolean().withDefault(const Constant(true))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -173,7 +177,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -220,6 +224,13 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(
           schedulerStateTable,
           schedulerStateTable.ongoingDurationSeconds,
+        );
+      }
+      // Before schema 5 the table is created above with the new column.
+      if (from >= 5 && from < 10) {
+        await m.addColumn(
+          desktopSettingsTable,
+          desktopSettingsTable.waitWhileBusy,
         );
       }
     },

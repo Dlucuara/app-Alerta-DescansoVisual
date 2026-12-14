@@ -68,6 +68,15 @@ object BreakPush {
             if (end > now) {
                 val plan = planFrom(template, ongoing).put("durationMs", end - now)
                 BreakAlarms.cancel(context)
+                if (!BreakSession.isRunning(context) &&
+                    plan.optBoolean("waitWhileBusy", true) &&
+                    Busy.isBusy(context)
+                ) {
+                    // Busy on this device: the alarm waits and joins the
+                    // break for what is left then.
+                    BreakAlarms.schedule(context, now, plan.put("endsAt", end))
+                    return
+                }
                 if (!BreakSession.start(context, plan)) BreakAlarms.notifyBreak(context, plan)
                 return
             }
@@ -89,6 +98,7 @@ object BreakPush {
         val plan = JSONObject(template.toString())
             .put("kind", breakInfo.getString("kind"))
             .put("durationMs", breakInfo.getLong("durationMs"))
+        plan.remove("endsAt")
         val followUp = breakInfo.optJSONObject("followUp")
         if (followUp != null) plan.put("followUp", followUp) else plan.remove("followUp")
         return plan

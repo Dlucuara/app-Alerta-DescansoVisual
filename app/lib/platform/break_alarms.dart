@@ -99,6 +99,7 @@ final class BreakPlan {
     required this.timerStyle,
     required this.accent,
     required this.texts,
+    this.waitWhileBusy = true,
     this.followUp,
   });
 
@@ -107,6 +108,9 @@ final class BreakPlan {
   final TimerStyle timerStyle;
   final AccentColor accent;
   final BreakTexts texts;
+
+  /// Whether the break waits while [BreakAlarms.isBusy].
+  final bool waitWhileBusy;
   final FollowUp? followUp;
 
   Map<String, Object?> toMap() => {
@@ -115,6 +119,7 @@ final class BreakPlan {
     'timerStyle': timerStyle.name,
     'accent': accent.name,
     'texts': texts.toMap(),
+    'waitWhileBusy': waitWhileBusy,
     'followUp': followUp?.toMap(),
   };
 }
@@ -151,6 +156,10 @@ abstract interface class BreakAlarms {
 
   /// Whether the break over other apps is on screen now.
   Future<bool> isBreakShowing();
+
+  /// Whether the user should not be interrupted now: Do Not Disturb is on
+  /// or there is a call. The next-break alarm checks it by itself.
+  Future<bool> isBusy();
 
   /// This device's push token (Firebase), or `null` when push is not set
   /// up (ADR 0007).
@@ -214,6 +223,9 @@ class NoopBreakAlarms implements BreakAlarms {
 
   @override
   Future<bool> isBreakShowing() async => false;
+
+  @override
+  Future<bool> isBusy() async => false;
 
   @override
   set onResults(void Function()? callback) {}

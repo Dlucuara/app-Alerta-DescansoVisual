@@ -9,4 +9,5 @@ export 'models/break_rule.dart';
 export 'models/break_settings.dart';
 export 'scheduler/away_detector.dart';
 export 'scheduler/break_scheduler.dart';
+export 'scheduler/busy_gate.dart';
 export 'scheduler/scheduler_state.dart';

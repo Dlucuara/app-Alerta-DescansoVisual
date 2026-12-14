@@ -139,6 +139,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           trailing: Text(hours.end.toString()),
           onTap: () => _pickTime(s, start: false),
         ),
+        if (shell.detectsBusy || alarms.isSupported) ...[
+          const Divider(),
+          SwitchListTile(
+            secondary: const Icon(Icons.do_not_disturb_on_outlined),
+            title: Text(l10n.settingsWaitBusy),
+            subtitle: Text(
+              alarms.isSupported
+                  ? l10n.settingsWaitBusyAndroid
+                  : l10n.settingsWaitBusyWindows,
+            ),
+            value: ref.watch(waitWhileBusyProvider).value ?? true,
+            onChanged: ref.read(breakRepositoryProvider).saveWaitWhileBusy,
+          ),
+        ],
         if (sync != null) ...[const Divider(), SyncTile(service: sync)],
         if (alarms.isSupported) ...[
           const Divider(),

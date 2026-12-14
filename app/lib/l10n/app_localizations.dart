@@ -353,6 +353,36 @@ abstract class AppLocalizations {
   /// **'Only remind between these hours'**
   String get settingsLimitHoursSubtitle;
 
+  /// No description provided for @settingsWaitBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t interrupt when I\'m busy'**
+  String get settingsWaitBusy;
+
+  /// No description provided for @settingsWaitBusyWindows.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-screen app, or microphone or camera in use: the break waits until you finish'**
+  String get settingsWaitBusyWindows;
+
+  /// No description provided for @settingsWaitBusyAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Do Not Disturb or a call: the break waits until you finish'**
+  String get settingsWaitBusyAndroid;
+
+  /// No description provided for @breakWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting until you finish'**
+  String get breakWaiting;
+
+  /// No description provided for @trayBreakWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'break waiting until you finish'**
+  String get trayBreakWaiting;
+
   /// No description provided for @settingsStartWithWindows.
   ///
   /// In en, this message translates to:
