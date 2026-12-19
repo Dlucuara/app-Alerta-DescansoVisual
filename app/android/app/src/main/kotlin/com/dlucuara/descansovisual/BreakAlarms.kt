@@ -8,6 +8,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.PowerManager
 import android.text.format.DateFormat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -124,12 +125,44 @@ object BreakAlarms {
     private fun waitWhileBusy(context: Context, plan: JSONObject, now: Long): Boolean {
         if (!plan.optBoolean("waitWhileBusy", true)) return false
         val prefs = prefs(context)
+        if (spentAway(context, plan, now)) {
+            prefs.edit().clear().commit()
+            BreakSession.recordAway(context, plan, now)
+            return true
+        }
         val busy = Busy.isBusy(context)
         if (busy) prefs.edit().putLong("busyAt", now).commit()
         if (!busy && now - prefs.getLong("busyAt", 0L) !in 0 until BUSY_GRACE_MS) return false
         NotificationManagerCompat.from(context).cancel(ID_COUNTDOWN)
         setAlarm(context, now + BUSY_CHECK_MS, alarmIntent(context), wakeUp = false)
         return true
+    }
+
+    /**
+     * Whether the user spent the waiting break with the screen off for at
+     * least its duration (a night with Do Not Disturb, for example): then it
+     * counts as the break. Checks while the phone is awake see the screen
+     * off; a phone that slept skipped checks, so a long gap since the last
+     * one also means the screen was off. A break joined from another device
+     * ([fire]'s `endsAt`) is recorded there, not here.
+     */
+    private fun spentAway(context: Context, plan: JSONObject, now: Long): Boolean {
+        if (plan.optLong("endsAt", 0L) > 0L) return false
+        val prefs = prefs(context)
+        val lastCheck = prefs.getLong("checkAt", 0L)
+        var offSince = prefs.getLong("offSince", 0L)
+        if (offSince == 0L && lastCheck > 0L && now - lastCheck > 2 * BUSY_CHECK_MS) {
+            offSince = lastCheck
+        }
+        val power = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+        if (!power.isInteractive) {
+            if (offSince == 0L) offSince = now
+            prefs.edit().putLong("checkAt", now).putLong("offSince", offSince).commit()
+            return false
+        }
+        val away = offSince > 0L && now - offSince >= plan.getLong("durationMs")
+        prefs.edit().putLong("checkAt", now).remove("offSince").commit()
+        return away
     }
 
     /** Reminds of a break with a notification that opens the app. */

@@ -136,6 +136,17 @@ object BreakSession {
         onResults?.invoke()
     }
 
+    /**
+     * A waiting break that the user spent with the screen off: it counts as
+     * the break ("away"), and the count starts over from [at].
+     */
+    fun recordAway(context: Context, plan: JSONObject, at: Long) {
+        val app = context.applicationContext
+        addResult(app, plan.getString("kind"), "away", at)
+        scheduleFollowUp(app, plan, at)
+        onResults?.invoke()
+    }
+
     /** Breaks ended since the last call, oldest first. */
     fun takeResults(context: Context): List<Map<String, Any>> {
         val app = context.applicationContext
@@ -156,7 +167,7 @@ object BreakSession {
         }
     }
 
-    private fun addResult(context: Context, kind: String, outcome: String, at: Long) {
+    fun addResult(context: Context, kind: String, outcome: String, at: Long) {
         val prefs = context.getSharedPreferences(PREFS_RESULTS, Context.MODE_PRIVATE)
         val list = JSONArray(prefs.getString("list", "[]"))
         list.put(JSONObject().put("kind", kind).put("outcome", outcome).put("at", at))
