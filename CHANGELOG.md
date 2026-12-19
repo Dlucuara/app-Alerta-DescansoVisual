@@ -41,6 +41,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Sync delay between devices: a change heard by realtime is stored at once instead of waiting behind a sync in progress, settings and countdown no longer wait for the history download, and a change from another device only downloads the history afterwards (no full sync on both devices).
 
 ### Changed
+- Redesigned Home: the countdown sits on a sky that follows the time of day (dawn, day, dusk, night), and a sun sinks toward the horizon as the next break nears (it rises into place when Home opens, unless the system asks for less motion). Below the horizon, a dark ground holds one primary action and Pause, whose menu now also holds Stop, plus a one-line summary of today. Home has no app bar; History and Settings show their own name in it.
 - The app is now called **Off Screen** ("blink & rest"): app title, window, tray, notifications, Android label and Windows file info. Internal ids are unchanged (Android package id, `.exe` name, data folder `%APPDATA%\DescansoVisual`, notification and autostart id), so settings and history carry over.
 - Only release builds start with Windows. Development builds hide the setting and remove an entry that points to themselves, so a hidden copy no longer blocks `flutter run`.
 - Active hours (RF-07) are now an optional "Limit to a schedule" setting, off by default, so breaks happen every hour at any time. Database schema 2 adds the setting; existing databases are migrated.

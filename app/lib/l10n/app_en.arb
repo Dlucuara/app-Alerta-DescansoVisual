@@ -232,5 +232,57 @@
         "type": "String"
       }
     }
+  },
+  "stateRunning": "Running",
+  "statePaused": "Paused",
+  "stateStopped": "Stopped",
+  "todayNone": "No breaks yet today",
+  "todayLine": "Today: {items}",
+  "@todayLine": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "todayCompleted": "{count} done",
+  "@todayCompleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todaySnoozed": "{count} snoozed",
+  "@todaySnoozed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todaySkipped": "{count} skipped",
+  "@todaySkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todayInterrupted": "{count} interrupted",
+  "@todayInterrupted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todayAway": "{count} away from the screen",
+  "@todayAway": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

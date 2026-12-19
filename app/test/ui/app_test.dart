@@ -118,6 +118,9 @@ void main() {
     expect(repo.schedulerState.running, isTrue);
     expect(find.text('1:00:00'), findsOneWidget);
     expect(find.text('a las 12:00'), findsOneWidget);
+    // Stop sits in the Pause menu, below the pause lengths.
+    await tester.tap(find.text('Pausar'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
     expect(find.text('Detener'), findsOneWidget);
 
     await tester.tap(find.text('Detener'));

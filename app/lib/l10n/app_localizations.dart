@@ -784,6 +784,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong: {message}'**
   String syncUnexpectedError(String message);
+
+  /// No description provided for @stateRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get stateRunning;
+
+  /// No description provided for @statePaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get statePaused;
+
+  /// No description provided for @stateStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get stateStopped;
+
+  /// No description provided for @todayNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No breaks yet today'**
+  String get todayNone;
+
+  /// No description provided for @todayLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Today: {items}'**
+  String todayLine(String items);
+
+  /// No description provided for @todayCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} done'**
+  String todayCompleted(int count);
+
+  /// No description provided for @todaySnoozed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} snoozed'**
+  String todaySnoozed(int count);
+
+  /// No description provided for @todaySkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} skipped'**
+  String todaySkipped(int count);
+
+  /// No description provided for @todayInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} interrupted'**
+  String todayInterrupted(int count);
+
+  /// No description provided for @todayAway.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} away from the screen'**
+  String todayAway(int count);
 }
 
 class _AppLocalizationsDelegate

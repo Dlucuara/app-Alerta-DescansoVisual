@@ -114,5 +114,15 @@
   "cancel": "Cancelar",
   "syncRateLimited": "Se pidieron demasiados códigos. Espera unos minutos e inténtalo de nuevo (el servidor limita los correos por hora).",
   "syncServerError": "El servidor respondió: {message}",
-  "syncUnexpectedError": "Algo falló: {message}"
+  "syncUnexpectedError": "Algo falló: {message}",
+  "stateRunning": "En marcha",
+  "statePaused": "En pausa",
+  "stateStopped": "Detenido",
+  "todayNone": "Hoy aún no hay descansos",
+  "todayLine": "Hoy: {items}",
+  "todayCompleted": "{count, plural, =1{1 hecho} other{{count} hechos}}",
+  "todaySnoozed": "{count, plural, =1{1 pospuesto} other{{count} pospuestos}}",
+  "todaySkipped": "{count, plural, =1{1 saltado} other{{count} saltados}}",
+  "todayInterrupted": "{count, plural, =1{1 interrumpido} other{{count} interrumpidos}}",
+  "todayAway": "{count, plural, =1{1 lejos de la pantalla} other{{count} lejos de la pantalla}}"
 }

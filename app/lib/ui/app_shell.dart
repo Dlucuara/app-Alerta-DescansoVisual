@@ -17,6 +17,7 @@ import 'history_screen.dart';
 import 'home_screen.dart';
 import 'providers.dart';
 import 'settings_screen.dart';
+import 'theme.dart';
 
 /// Bottom navigation (Home, History, Settings). While the app runs, it also
 /// opens the break screen when the next break is due and keeps the desktop
@@ -485,31 +486,42 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
     });
 
     final l10n = AppLocalizations.of(context);
+    // Home draws its own sky up to the status bar; the other screens get a
+    // bar with their name.
+    final title = switch (_tab) {
+      0 => null,
+      1 => l10n.navHistory,
+      _ => l10n.navSettings,
+    };
+    final nav = NavigationBar(
+      selectedIndex: _tab,
+      onDestinationSelected: (i) => setState(() => _tab = i),
+      destinations: [
+        NavigationDestination(
+          icon: const Icon(Icons.timer_outlined),
+          label: l10n.navHome,
+        ),
+        NavigationDestination(
+          icon: const Icon(Icons.history),
+          label: l10n.navHistory,
+        ),
+        NavigationDestination(
+          icon: const Icon(Icons.settings_outlined),
+          label: l10n.navSettings,
+        ),
+      ],
+    );
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.appTitle)),
+      appBar: title == null ? null : AppBar(title: Text(title)),
       body: switch (_tab) {
         0 => HomeScreen(onStartBreak: startBreakNow),
         1 => const HistoryScreen(),
         _ => const SettingsScreen(),
       },
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.timer_outlined),
-            label: l10n.navHome,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.history),
-            label: l10n.navHistory,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.settings_outlined),
-            label: l10n.navSettings,
-          ),
-        ],
-      ),
+      // Under Home's sky the bar continues the dark land.
+      bottomNavigationBar: _tab == 0
+          ? Theme(data: groundTheme(context), child: nav)
+          : nav,
     );
   }
 }

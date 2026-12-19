@@ -36,3 +36,16 @@ ThemeData buildTheme(AccentColor accent, Brightness brightness) => ThemeData(
     brightness: brightness,
   ),
 );
+
+/// Theme for the land below Home's sky and the navigation bar under it:
+/// always dark, from the same palette as the rest of the app.
+ThemeData groundTheme(BuildContext context) {
+  final theme = Theme.of(context);
+  if (theme.brightness == Brightness.dark) return theme;
+  return ThemeData(
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: theme.colorScheme.primary,
+      brightness: Brightness.dark,
+    ),
+  );
+}

@@ -396,4 +396,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String syncUnexpectedError(String message) {
     return 'Something went wrong: $message';
   }
+
+  @override
+  String get stateRunning => 'Running';
+
+  @override
+  String get statePaused => 'Paused';
+
+  @override
+  String get stateStopped => 'Stopped';
+
+  @override
+  String get todayNone => 'No breaks yet today';
+
+  @override
+  String todayLine(String items) {
+    return 'Today: $items';
+  }
+
+  @override
+  String todayCompleted(int count) {
+    return '$count done';
+  }
+
+  @override
+  String todaySnoozed(int count) {
+    return '$count snoozed';
+  }
+
+  @override
+  String todaySkipped(int count) {
+    return '$count skipped';
+  }
+
+  @override
+  String todayInterrupted(int count) {
+    return '$count interrupted';
+  }
+
+  @override
+  String todayAway(int count) {
+    return '$count away from the screen';
+  }
 }

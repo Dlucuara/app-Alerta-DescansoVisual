@@ -396,4 +396,76 @@ class AppLocalizationsEs extends AppLocalizations {
   String syncUnexpectedError(String message) {
     return 'Algo falló: $message';
   }
+
+  @override
+  String get stateRunning => 'En marcha';
+
+  @override
+  String get statePaused => 'En pausa';
+
+  @override
+  String get stateStopped => 'Detenido';
+
+  @override
+  String get todayNone => 'Hoy aún no hay descansos';
+
+  @override
+  String todayLine(String items) {
+    return 'Hoy: $items';
+  }
+
+  @override
+  String todayCompleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hechos',
+      one: '1 hecho',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String todaySnoozed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pospuestos',
+      one: '1 pospuesto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String todaySkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count saltados',
+      one: '1 saltado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String todayInterrupted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count interrumpidos',
+      one: '1 interrumpido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String todayAway(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lejos de la pantalla',
+      one: '1 lejos de la pantalla',
+    );
+    return '$_temp0';
+  }
 }
