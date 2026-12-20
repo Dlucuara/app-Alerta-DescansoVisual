@@ -124,5 +124,9 @@
   "todaySnoozed": "{count, plural, =1{1 pospuesto} other{{count} pospuestos}}",
   "todaySkipped": "{count, plural, =1{1 saltado} other{{count} saltados}}",
   "todayInterrupted": "{count, plural, =1{1 interrumpido} other{{count} interrumpidos}}",
-  "todayAway": "{count, plural, =1{1 lejos de la pantalla} other{{count} lejos de la pantalla}}"
+  "todayAway": "{count, plural, =1{1 lejos de la pantalla} other{{count} lejos de la pantalla}}",
+  "timeLeftHours": "{hours} h {minutes} min",
+  "timeLeftMinutes": "{minutes} min",
+  "timeLeftSeconds": "{seconds} s",
+  "timeLeftHoursOnly": "{hours} h"
 }

@@ -284,5 +284,44 @@
         "type": "int"
       }
     }
+  },
+  "timeLeftHours": "{hours} h {minutes} min",
+  "@timeLeftHours": {
+    "description": "Time left until the next break on Home.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "timeLeftMinutes": "{minutes} min",
+  "@timeLeftMinutes": {
+    "description": "Time left until the next break on Home.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "timeLeftSeconds": "{seconds} s",
+  "@timeLeftSeconds": {
+    "description": "Time left until the next break on Home.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "timeLeftHoursOnly": "{hours} h",
+  "@timeLeftHoursOnly": {
+    "description": "Time left until the next break on Home, whole hours.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
   }
 }

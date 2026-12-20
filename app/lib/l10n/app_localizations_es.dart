@@ -468,4 +468,24 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String timeLeftHours(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String timeLeftMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String timeLeftSeconds(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String timeLeftHoursOnly(int hours) {
+    return '$hours h';
+  }
 }

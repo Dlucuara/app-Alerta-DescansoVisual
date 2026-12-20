@@ -844,6 +844,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} away from the screen'**
   String todayAway(int count);
+
+  /// Time left until the next break on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String timeLeftHours(int hours, int minutes);
+
+  /// Time left until the next break on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String timeLeftMinutes(int minutes);
+
+  /// Time left until the next break on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String timeLeftSeconds(int seconds);
+
+  /// Time left until the next break on Home, whole hours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String timeLeftHoursOnly(int hours);
 }
 
 class _AppLocalizationsDelegate

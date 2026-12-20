@@ -12,3 +12,9 @@ dist/
 .DS_Store
 .idea/
 .vscode/
+# Design and agent tools (local only)
+.agents/
+.claude/
+.impeccable/
+PRODUCT.md
+skills-lock.json

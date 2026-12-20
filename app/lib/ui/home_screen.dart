@@ -268,7 +268,7 @@ class _Status extends ConsumerWidget {
           fit: BoxFit.scaleDown,
           alignment: AlignmentDirectional.centerStart,
           child: Text(
-            formatCountdown(next.at.difference(now)),
+            formatTimeLeft(l10n, next.at.difference(now)),
             style: text.displayLarge?.copyWith(
               color: skyText,
               fontSize: 88,

@@ -19,7 +19,7 @@ void main() {
     // Opening the app at 8:30 with no break today counts from 8:30.
     await pumpApp(tester, repo: repo, clock: clock);
     expect(find.text('Próxima pausa activa'), findsOneWidget);
-    expect(find.text('1:00:00'), findsOneWidget);
+    expect(find.text('1 h'), findsOneWidget);
     expect(find.text('a las 9:30'), findsOneWidget);
     expect(repo.schedulerState.lastActiveBreakAt, clock.now);
     await unmount(tester);
@@ -35,7 +35,7 @@ void main() {
     repo.schedulerState = SchedulerState(lastActiveBreakAt: clock.now);
     await pumpApp(tester, repo: repo, clock: clock);
     expect(find.text('mañana a las 9:00'), findsOneWidget);
-    expect(find.text('11:30:00'), findsOneWidget);
+    expect(find.text('11 h 30 min'), findsOneWidget);
     await unmount(tester);
   });
 
@@ -116,7 +116,7 @@ void main() {
     await tester.tap(find.text('Iniciar'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     expect(repo.schedulerState.running, isTrue);
-    expect(find.text('1:00:00'), findsOneWidget);
+    expect(find.text('1 h'), findsOneWidget);
     expect(find.text('a las 12:00'), findsOneWidget);
     // Stop sits in the Pause menu, below the pause lengths.
     await tester.tap(find.text('Pausar'));
@@ -137,7 +137,7 @@ void main() {
     await pumpApp(tester, repo: repo, clock: clock);
     clock.now = DateTime(2026, 12, 7, 8, 40);
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('50:00'), findsOneWidget);
+    expect(find.text('50 min'), findsOneWidget);
     await tester.tap(find.text('Pausar'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     expect(find.text('Hasta reactivar'), findsNothing);
@@ -153,7 +153,7 @@ void main() {
     await tester.tap(find.text('Reanudar'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     expect(find.text('Próxima pausa activa'), findsOneWidget);
-    expect(find.text('50:00'), findsOneWidget);
+    expect(find.text('50 min'), findsOneWidget);
     expect(find.text('a las 9:50'), findsOneWidget);
     await unmount(tester);
   });
