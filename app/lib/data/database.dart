@@ -94,6 +94,11 @@ class AppearanceTable extends Table {
   TextColumn get timerStyle =>
       textEnum<TimerStyle>().withDefault(Constant(TimerStyle.classic.name))();
 
+  /// Added in schema 11; replaces [darkMode], which is kept in step for
+  /// older versions of the app.
+  TextColumn get themeChoice =>
+      textEnum<ThemeChoice>().withDefault(Constant(ThemeChoice.system.name))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -177,7 +182,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -231,6 +236,14 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(
           desktopSettingsTable,
           desktopSettingsTable.waitWhileBusy,
+        );
+      }
+      // Keeps the light or dark mode chosen before "follow the device".
+      if (from >= 3 && from < 11) {
+        await m.addColumn(appearanceTable, appearanceTable.themeChoice);
+        await customStatement(
+          "UPDATE appearance SET theme_choice = "
+          "CASE WHEN dark_mode THEN 'dark' ELSE 'light' END",
         );
       }
     },

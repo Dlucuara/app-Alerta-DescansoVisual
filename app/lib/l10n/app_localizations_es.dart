@@ -488,4 +488,51 @@ class AppLocalizationsEs extends AppLocalizations {
   String timeLeftHoursOnly(int hours) {
     return '$hours h';
   }
+
+  @override
+  String get colorSystem => 'Del sistema';
+
+  @override
+  String get settingsTheme => 'Tema';
+
+  @override
+  String get themeSystem => 'Sistema';
+
+  @override
+  String get themeLight => 'Claro';
+
+  @override
+  String get themeDark => 'Oscuro';
+
+  @override
+  String get settingsBreaks => 'Descansos';
+
+  @override
+  String settingsBreaksSummary(int every, int minutes) {
+    return 'Cada $every min, durante $minutes min';
+  }
+
+  @override
+  String get settingsBreaksOff => 'Pausa activa desactivada';
+
+  @override
+  String get settingsSchedule => 'Horario';
+
+  @override
+  String get settingsAllDay => 'Todo el día';
+
+  @override
+  String settingsHoursRange(String start, String end) {
+    return 'De $start a $end';
+  }
+
+  @override
+  String get settingsDevice => 'Este dispositivo';
+
+  @override
+  String get settingsDeviceSubtitle =>
+      'Cuándo esperar y cómo se muestran los descansos';
+
+  @override
+  String get settingsAppearance => 'Apariencia';
 }

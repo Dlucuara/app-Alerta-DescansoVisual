@@ -323,5 +323,39 @@
         "type": "int"
       }
     }
-  }
+  },
+  "colorSystem": "System color",
+  "settingsTheme": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "settingsBreaks": "Breaks",
+  "settingsBreaksSummary": "Every {every} min, for {minutes} min",
+  "@settingsBreaksSummary": {
+    "placeholders": {
+      "every": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsBreaksOff": "Active break off",
+  "settingsSchedule": "Schedule",
+  "settingsAllDay": "All day",
+  "settingsHoursRange": "From {start} to {end}",
+  "@settingsHoursRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDevice": "This device",
+  "settingsDeviceSubtitle": "When to wait and how breaks show",
+  "settingsAppearance": "Appearance"
 }

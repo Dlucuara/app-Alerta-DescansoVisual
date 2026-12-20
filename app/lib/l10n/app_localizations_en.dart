@@ -458,4 +458,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String timeLeftHoursOnly(int hours) {
     return '$hours h';
   }
+
+  @override
+  String get colorSystem => 'System color';
+
+  @override
+  String get settingsTheme => 'Theme';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get settingsBreaks => 'Breaks';
+
+  @override
+  String settingsBreaksSummary(int every, int minutes) {
+    return 'Every $every min, for $minutes min';
+  }
+
+  @override
+  String get settingsBreaksOff => 'Active break off';
+
+  @override
+  String get settingsSchedule => 'Schedule';
+
+  @override
+  String get settingsAllDay => 'All day';
+
+  @override
+  String settingsHoursRange(String start, String end) {
+    return 'From $start to $end';
+  }
+
+  @override
+  String get settingsDevice => 'This device';
+
+  @override
+  String get settingsDeviceSubtitle => 'When to wait and how breaks show';
+
+  @override
+  String get settingsAppearance => 'Appearance';
 }

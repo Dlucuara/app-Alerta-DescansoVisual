@@ -1,4 +1,6 @@
+import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/core.dart';
 import '../data/providers.dart';
@@ -24,6 +26,20 @@ final eventsOnDayProvider = StreamProvider.family<List<BreakEvent>, DateTime>((
 final appearanceProvider = StreamProvider<Appearance>((ref) {
   return ref.watch(breakRepositoryProvider).watchAppearance();
 });
+
+/// The device's own color, for [AccentColor.system]: the wallpaper color on
+/// Android 12+, the accent color on Windows. `null` where there is none.
+final systemColorProvider = FutureProvider<Color?>((ref) => systemColor());
+
+Future<Color?> systemColor() async {
+  try {
+    final palette = await DynamicColorPlugin.getCorePalette();
+    if (palette != null) return Color(palette.primary.get(40));
+    return await DynamicColorPlugin.getAccentColor();
+  } catch (_) {
+    return null; // Plugin missing (tests) or unsupported platform.
+  }
+}
 
 /// Whether breaks wait on this device while the user is busy.
 final waitWhileBusyProvider = StreamProvider<bool>((ref) {

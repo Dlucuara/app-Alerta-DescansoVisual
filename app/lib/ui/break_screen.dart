@@ -117,7 +117,11 @@ class _BreakScreenState extends ConsumerState<BreakScreen> {
 
     // Always dark and calm, tinted with the user's accent color.
     final look = ref.watch(appearanceProvider).value ?? const Appearance();
-    final theme = buildTheme(look.accent, Brightness.dark);
+    final theme = buildTheme(
+      look.accent,
+      Brightness.dark,
+      system: ref.watch(systemColorProvider).value,
+    );
 
     return PopScope(
       canPop: false,

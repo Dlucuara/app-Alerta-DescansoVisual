@@ -218,7 +218,8 @@ void main() {
 
     expect(
       await BreakRepository(old).loadAppearance(),
-      const Appearance(darkMode: true, accent: AccentColor.red),
+      // The old dark mode switch becomes the "dark" choice.
+      const Appearance(theme: ThemeChoice.dark, accent: AccentColor.red),
     );
     final st = await BreakRepository(old).loadSchedulerState();
     expect(st.lastActiveBreakAt, isNotNull);
@@ -250,13 +251,13 @@ void main() {
   });
 
   group('appearance', () {
-    test('defaults to light and teal', () async {
+    test('defaults to the system theme and teal', () async {
       expect(await repo.loadAppearance(), const Appearance());
     });
 
     test('round trip and watch', () async {
       const look = Appearance(
-        darkMode: true,
+        theme: ThemeChoice.light,
         accent: AccentColor.amber,
         timerStyle: TimerStyle.retro,
       );

@@ -44,12 +44,16 @@ class OverlayBreakApp extends StatelessWidget {
   const OverlayBreakApp({
     super.key,
     required this.args,
+    this.systemColor,
     this.now = DateTime.now,
     this.onEmergencyExit,
     this.onTimeUp,
   });
 
   final OverlayBreakArgs args;
+
+  /// The device's color, for [AccentColor.system] (resolved before start).
+  final Color? systemColor;
   final DateTime Function() now;
 
   /// Both default to telling Android through the overlay channel.
@@ -67,7 +71,7 @@ class OverlayBreakApp extends StatelessWidget {
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      theme: buildTheme(args.accent, Brightness.dark),
+      theme: buildTheme(args.accent, Brightness.dark, system: systemColor),
       home: OverlayBreakScreen(
         args: args,
         now: now,

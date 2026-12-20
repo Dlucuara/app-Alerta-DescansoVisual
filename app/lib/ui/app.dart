@@ -14,6 +14,7 @@ class DescansoVisualApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final look = ref.watch(appearanceProvider).value ?? const Appearance();
+    final system = ref.watch(systemColorProvider).value;
     return MaterialApp(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
@@ -23,9 +24,13 @@ class DescansoVisualApp extends ConsumerWidget {
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      theme: buildTheme(look.accent, Brightness.light),
-      darkTheme: buildTheme(look.accent, Brightness.dark),
-      themeMode: look.darkMode ? ThemeMode.dark : ThemeMode.light,
+      theme: buildTheme(look.accent, Brightness.light, system: system),
+      darkTheme: buildTheme(look.accent, Brightness.dark, system: system),
+      themeMode: switch (look.theme) {
+        ThemeChoice.system => ThemeMode.system,
+        ThemeChoice.light => ThemeMode.light,
+        ThemeChoice.dark => ThemeMode.dark,
+      },
       home: const AppShell(),
     );
   }

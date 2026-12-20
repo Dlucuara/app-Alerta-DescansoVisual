@@ -131,6 +131,8 @@ void main() {
     await pumpApp(tester, repo: repo, clock: clock, alarms: alarms);
     await tester.tap(find.text('Ajustes'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await tester.tap(find.text('Este dispositivo'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
 
     await tester.scrollUntilVisible(find.text('Avisos puntuales'), 200);
     expect(find.textContaining('pueden llegar tarde'), findsOneWidget);
@@ -163,6 +165,8 @@ void main() {
   ) async {
     await pumpApp(tester, repo: repo, clock: clock, alarms: alarms);
     await tester.tap(find.text('Ajustes'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await tester.tap(find.text('Este dispositivo'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
 
     await tester.scrollUntilVisible(

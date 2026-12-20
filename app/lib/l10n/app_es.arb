@@ -128,5 +128,19 @@
   "timeLeftHours": "{hours} h {minutes} min",
   "timeLeftMinutes": "{minutes} min",
   "timeLeftSeconds": "{seconds} s",
-  "timeLeftHoursOnly": "{hours} h"
+  "timeLeftHoursOnly": "{hours} h",
+  "colorSystem": "Del sistema",
+  "settingsTheme": "Tema",
+  "themeSystem": "Sistema",
+  "themeLight": "Claro",
+  "themeDark": "Oscuro",
+  "settingsBreaks": "Descansos",
+  "settingsBreaksSummary": "Cada {every} min, durante {minutes} min",
+  "settingsBreaksOff": "Pausa activa desactivada",
+  "settingsSchedule": "Horario",
+  "settingsAllDay": "Todo el día",
+  "settingsHoursRange": "De {start} a {end}",
+  "settingsDevice": "Este dispositivo",
+  "settingsDeviceSubtitle": "Cuándo esperar y cómo se muestran los descansos",
+  "settingsAppearance": "Apariencia"
 }

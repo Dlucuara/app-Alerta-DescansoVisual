@@ -868,6 +868,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{hours} h'**
   String timeLeftHoursOnly(int hours);
+
+  /// No description provided for @colorSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System color'**
+  String get colorSystem;
+
+  /// No description provided for @settingsTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get settingsTheme;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @settingsBreaks.
+  ///
+  /// In en, this message translates to:
+  /// **'Breaks'**
+  String get settingsBreaks;
+
+  /// No description provided for @settingsBreaksSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {every} min, for {minutes} min'**
+  String settingsBreaksSummary(int every, int minutes);
+
+  /// No description provided for @settingsBreaksOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Active break off'**
+  String get settingsBreaksOff;
+
+  /// No description provided for @settingsSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get settingsSchedule;
+
+  /// No description provided for @settingsAllDay.
+  ///
+  /// In en, this message translates to:
+  /// **'All day'**
+  String get settingsAllDay;
+
+  /// No description provided for @settingsHoursRange.
+  ///
+  /// In en, this message translates to:
+  /// **'From {start} to {end}'**
+  String settingsHoursRange(String start, String end);
+
+  /// No description provided for @settingsDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get settingsDevice;
+
+  /// No description provided for @settingsDeviceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When to wait and how breaks show'**
+  String get settingsDeviceSubtitle;
+
+  /// No description provided for @settingsAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsAppearance;
 }
 
 class _AppLocalizationsDelegate

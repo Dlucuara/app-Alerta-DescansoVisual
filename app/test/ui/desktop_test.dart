@@ -132,6 +132,9 @@ void main() {
       await pumpApp(tester, repo: repo, clock: clock, shell: shell);
       await tester.tap(find.text('Ajustes'));
       await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(find.text('Este dispositivo'));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 500));
       await tester.scrollUntilVisible(
         find.text('No interrumpir si estoy ocupado'),
         100,
@@ -221,6 +224,8 @@ void main() {
   testWidgets('"Start with Windows" switch saves and applies', (tester) async {
     await pumpApp(tester, repo: repo, clock: clock, shell: shell);
     await tester.tap(find.text('Ajustes'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await tester.tap(find.text('Este dispositivo'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
 
     await tester.scrollUntilVisible(find.text('Iniciar con Windows'), 200);

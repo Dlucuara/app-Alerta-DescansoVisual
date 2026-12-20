@@ -164,11 +164,17 @@ void main() {
     await pumpApp(tester, repo: repo, clock: clock);
     await tester.tap(find.text('Ajustes'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
-
-    await tester.scrollUntilVisible(find.text('Modo oscuro'), 200);
-    await tester.tap(find.text('Modo oscuro'));
+    await tester.tap(find.text('Apariencia'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
-    expect(repo.appearance.darkMode, isTrue);
+
+    // The theme follows the device until a choice is made.
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+      ThemeMode.system,
+    );
+    await tester.tap(find.text('Oscuro'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(repo.appearance.theme, ThemeChoice.dark);
     expect(
       tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
       ThemeMode.dark,
@@ -178,7 +184,7 @@ void main() {
     await tester.tap(find.byTooltip('Azul'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     expect(repo.appearance.accent, AccentColor.blue);
-    expect(find.text('Azul'), findsWidgets);
+    expect(find.text('Color · Azul'), findsOneWidget);
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(
       app.darkTheme!.colorScheme.primary,
@@ -199,6 +205,8 @@ void main() {
     clock.now = DateTime(2026, 12, 7, 8, 50);
     await pumpApp(tester, repo: repo, clock: clock);
     await tester.tap(find.text('Ajustes'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await tester.tap(find.text('Apariencia'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
 
     await tester.scrollUntilVisible(find.text('Retro'), 200);
@@ -254,6 +262,8 @@ void main() {
     await pumpApp(tester, repo: repo, clock: clock);
     await tester.tap(find.text('Ajustes'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await tester.tap(find.text('Descansos'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
 
     await tester.tap(find.text('Micro descanso 20-20-20'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
@@ -262,6 +272,14 @@ void main() {
     expect(repo.schedulerState.lastMicroBreakAt, clock.now);
     expect(find.text('Saltar'), findsNothing);
     expect(find.text('Cada 60 min'), findsOneWidget);
+
+    // Back on the list, the row sums it up; then the schedule page.
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(find.text('Cada 60 min, durante 5 min · 20-20-20'), findsOneWidget);
+    expect(find.text('Todo el día'), findsOneWidget);
+    await tester.tap(find.text('Horario'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
     expect(find.text('08:00'), findsOneWidget);
 
     // The schedule limit is off by default; turning it on saves it.
