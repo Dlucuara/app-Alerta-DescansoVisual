@@ -6,6 +6,7 @@ import '../core/core.dart';
 import '../l10n/app_localizations.dart';
 import 'break_controller.dart';
 import 'format.dart';
+import 'history_screen.dart';
 import 'providers.dart';
 import 'sky.dart';
 import 'theme.dart';
@@ -412,17 +413,7 @@ class _DayLine extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final events = ref.watch(eventsOnDayProvider(day)).value ?? const [];
-    final items = [
-      for (final o in BreakOutcome.values)
-        if (events.where((e) => e.outcome == o).length case final n when n > 0)
-          switch (o) {
-            BreakOutcome.completed => l10n.todayCompleted(n),
-            BreakOutcome.snoozed => l10n.todaySnoozed(n),
-            BreakOutcome.skipped => l10n.todaySkipped(n),
-            BreakOutcome.interrupted => l10n.todayInterrupted(n),
-            BreakOutcome.away => l10n.todayAway(n),
-          },
-    ];
+    final items = outcomeCounts(l10n, events);
     return Text(
       items.isEmpty ? l10n.todayNone : l10n.todayLine(items.join(' · ')),
       style: theme.textTheme.bodyMedium?.copyWith(

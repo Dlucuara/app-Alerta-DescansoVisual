@@ -241,12 +241,12 @@ void main() {
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
 
     expect(find.text('8:05'), findsOneWidget);
-    expect(find.text('Hecho: 1'), findsOneWidget);
+    expect(find.text('1 hecho'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Día anterior'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     expect(find.text('Descanso 20-20-20'), findsOneWidget);
-    expect(find.text('Saltado: 1'), findsOneWidget);
+    expect(find.text('1 saltado'), findsOneWidget);
     await unmount(tester);
   });
 
