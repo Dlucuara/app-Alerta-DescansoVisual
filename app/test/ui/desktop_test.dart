@@ -130,7 +130,12 @@ void main() {
 
     testWidgets('turned off in Settings, the break shows', (tester) async {
       await pumpApp(tester, repo: repo, clock: clock, shell: shell);
-      await tester.tap(find.text('Ajustes'));
+      await tester.tap(find.byTooltip('Ajustes'));
+      // Settings opens as a page: let its transition run.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(find.text('Este dispositivo'));
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       await tester.scrollUntilVisible(
         find.text('No interrumpir si estoy ocupado'),
@@ -220,7 +225,9 @@ void main() {
 
   testWidgets('"Start with Windows" switch saves and applies', (tester) async {
     await pumpApp(tester, repo: repo, clock: clock, shell: shell);
-    await tester.tap(find.text('Ajustes'));
+    await tester.tap(find.byTooltip('Ajustes'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await tester.tap(find.text('Este dispositivo'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
 
     await tester.scrollUntilVisible(find.text('Iniciar con Windows'), 200);
@@ -235,7 +242,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, repo: repo, clock: clock);
-    await tester.tap(find.text('Ajustes'));
+    await tester.tap(find.byTooltip('Ajustes'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     expect(find.text('Iniciar con Windows'), findsNothing);
     await unmount(tester);

@@ -232,5 +232,130 @@
         "type": "String"
       }
     }
-  }
+  },
+  "stateRunning": "Running",
+  "statePaused": "Paused",
+  "stateStopped": "Stopped",
+  "todayNone": "No breaks yet today",
+  "todayLine": "Today: {items}",
+  "@todayLine": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "todayCompleted": "{count} done",
+  "@todayCompleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todaySnoozed": "{count} snoozed",
+  "@todaySnoozed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todaySkipped": "{count} skipped",
+  "@todaySkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todayInterrupted": "{count} interrupted",
+  "@todayInterrupted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todayAway": "{count} away from the screen",
+  "@todayAway": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeLeftHours": "{hours} h {minutes} min",
+  "@timeLeftHours": {
+    "description": "Time left until the next break on Home.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "timeLeftMinutes": "{minutes} min",
+  "@timeLeftMinutes": {
+    "description": "Time left until the next break on Home.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "timeLeftSeconds": "{seconds} s",
+  "@timeLeftSeconds": {
+    "description": "Time left until the next break on Home.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "timeLeftHoursOnly": "{hours} h",
+  "@timeLeftHoursOnly": {
+    "description": "Time left until the next break on Home, whole hours.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "colorSystem": "System color",
+  "settingsTheme": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "settingsBreaks": "Breaks",
+  "settingsBreaksSummary": "Every {every} min, for {minutes} min",
+  "@settingsBreaksSummary": {
+    "placeholders": {
+      "every": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsBreaksOff": "Active break off",
+  "settingsSchedule": "Schedule",
+  "settingsAllDay": "All day",
+  "settingsHoursRange": "From {start} to {end}",
+  "@settingsHoursRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDevice": "This device",
+  "settingsDeviceSubtitle": "When to wait and how breaks show",
+  "settingsAppearance": "Appearance"
 }

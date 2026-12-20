@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,8 +8,13 @@ import 'break_controller.dart';
 import 'format.dart';
 import 'history_screen.dart';
 import 'providers.dart';
+import 'settings_screen.dart';
+import 'sky.dart';
+import 'theme.dart';
 
-/// Countdown to the next break, quick actions and today's summary.
+/// Countdown to the next break over a sky that follows the time of day: the
+/// sun sinks toward the horizon as the break nears. Below the horizon, the
+/// quick actions and today's summary.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key, required this.onStartBreak});
 
@@ -18,136 +24,471 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final session = ref.watch(breakControllerProvider).value;
     if (session == null) {
       return const Center(child: CircularProgressIndicator());
     }
     final now = ref.watch(tickerProvider).value ?? ref.read(nowProvider)();
-    final controller = ref.read(breakControllerProvider.notifier);
     final st = session.schedulerState;
     final pausedUntil = st.pausedUntil;
     final isPaused =
         st.running &&
         (st.pausedIndefinitely ||
             (pausedUntil != null && pausedUntil.isAfter(now)));
-    final next = session.nextBreak;
+    final waiting = ref.watch(breakWaitingProvider);
+    final state = !st.running
+        ? _State.stopped
+        : isPaused
+        ? _State.paused
+        : _State.running;
 
-    final List<Widget> status;
-    if (!st.running) {
-      status = [
-        Text(l10n.timerStopped, style: theme.textTheme.titleLarge),
+    final next = session.nextBreak;
+    final double progress;
+    if (state == _State.stopped || next == null && state == _State.running) {
+      progress = 1.25; // set
+    } else if (waiting || next == null) {
+      progress = waiting ? 1 : 0.5;
+    } else {
+      progress = _progress(session, next, now);
+    }
+
+    final sky = skyAt(now);
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Theme(
+        data: groundTheme(context),
+        child: Builder(
+          builder: (context) => ColoredBox(
+            color: Theme.of(context).colorScheme.surfaceContainer,
+            child: CustomScrollView(
+              slivers: [
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _SkyView(
+                          sky: sky,
+                          progress: progress,
+                          dim: state == _State.paused,
+                          header: _Header(state: state, sky: sky),
+                          status: _Status(
+                            session: session,
+                            state: state,
+                            waiting: waiting,
+                            now: now,
+                            sky: sky,
+                          ),
+                        ),
+                      ),
+                      _Ground(
+                        state: state,
+                        onStartBreak: onStartBreak,
+                        day: DateTime(now.year, now.month, now.day),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+enum _State { running, paused, stopped }
+
+/// How far the countdown has gone, 0 to 1, over the interval that leads to
+/// [next] (the snooze length after a snooze).
+double _progress(BreakSession session, ScheduledBreak next, DateTime now) {
+  final s = session.settings;
+  final span = session.schedulerState.snooze != null
+      ? s.snoozeDuration
+      : (next.kind == BreakKind.active ? s.activeBreak : s.microBreak).interval;
+  if (span <= Duration.zero) return 1;
+  final left = next.at.difference(now).inMilliseconds / span.inMilliseconds;
+  return (1 - left).clamp(0.0, 1.0);
+}
+
+/// The sky: text on the upper part, the sun moving in the lower part, which
+/// ends at the horizon.
+class _SkyView extends StatelessWidget {
+  const _SkyView({
+    required this.sky,
+    required this.progress,
+    required this.dim,
+    required this.header,
+    required this.status,
+  });
+
+  final Sky sky;
+  final double progress;
+  final bool dim;
+  final Widget header;
+  final Widget status;
+
+  @override
+  Widget build(BuildContext context) {
+    final still = MediaQuery.disableAnimationsOf(context);
+    // The middle color under both halves hides the sub-pixel seam between
+    // them.
+    return ColoredBox(
+      color: sky.middle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [sky.top, sky.middle],
+              ),
+            ),
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [header, const SizedBox(height: 48), status],
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 140),
+              child: TweenAnimationBuilder<double>(
+                // The sun rises into place when Home opens.
+                tween: Tween(begin: still ? progress : 1.25, end: progress),
+                duration: still ? Duration.zero : const Duration(seconds: 1),
+                curve: Curves.easeOutCubic,
+                builder: (context, p, _) => CustomPaint(
+                  painter: SunPainter(sky: sky, progress: p, dim: dim),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.state, required this.sky});
+
+  final _State state;
+  final Sky sky;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final sub = skySubtext(sky);
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            l10n.appTitle,
+            style: text.titleMedium?.copyWith(
+              color: skyText,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: ShapeDecoration(
+            color: skyText.withValues(alpha: 0.12),
+            shape: StadiumBorder(
+              side: BorderSide(color: skyText.withValues(alpha: 0.25)),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Green while counting, amber when paused, dim when stopped.
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: switch (state) {
+                    _State.running => const Color(0xFF6FD39A),
+                    _State.paused => const Color(0xFFF2C46D),
+                    _State.stopped => sub.withValues(alpha: 0.6),
+                  },
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(switch (state) {
+                _State.running => l10n.stateRunning,
+                _State.paused => l10n.statePaused,
+                _State.stopped => l10n.stateStopped,
+              }, style: text.labelLarge?.copyWith(color: skyText)),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        SettingsButton(
+          color: skyText,
+          background: skyText.withValues(alpha: 0.12),
+        ),
+      ],
+    );
+  }
+}
+
+class _Status extends ConsumerWidget {
+  const _Status({
+    required this.session,
+    required this.state,
+    required this.waiting,
+    required this.now,
+    required this.sky,
+  });
+
+  final BreakSession session;
+  final _State state;
+  final bool waiting;
+  final DateTime now;
+  final Sky sky;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final sub = skySubtext(sky);
+    final title = text.headlineSmall?.copyWith(color: skyText);
+    final body = text.bodyLarge?.copyWith(color: sub);
+    final next = session.nextBreak;
+    final pausedUntil = session.schedulerState.pausedUntil;
+
+    final List<Widget> lines;
+    if (state == _State.stopped) {
+      lines = [
+        Text(l10n.timerStopped, style: title),
         const SizedBox(height: 8),
-        Text(
-          l10n.timerStoppedHint,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodyLarge,
-        ),
+        Text(l10n.timerStoppedHint, style: body),
       ];
-    } else if (isPaused && pausedUntil != null) {
-      status = [
-        Text(
-          l10n.pausedUntil(formatTime(context, pausedUntil)),
-          style: theme.textTheme.titleLarge,
-        ),
+    } else if (state == _State.paused && pausedUntil != null) {
+      lines = [
+        Text(l10n.pausedUntil(formatTime(context, pausedUntil)), style: title),
       ];
     } else if (next == null) {
-      status = [
-        Text(l10n.noBreaksScheduled, style: theme.textTheme.titleLarge),
-      ];
+      lines = [Text(l10n.noBreaksScheduled, style: title)];
     } else {
-      status = [
+      lines = [
         Text(
           next.kind == BreakKind.active
               ? l10n.nextActiveBreak
               : l10n.nextMicroBreak,
-          style: theme.textTheme.titleMedium,
+          style: text.titleMedium?.copyWith(color: sub),
         ),
-        const SizedBox(height: 8),
-        Text(
-          formatCountdown(next.at.difference(now)),
-          style: theme.textTheme.displayLarge,
+        const SizedBox(height: 4),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            formatTimeLeft(l10n, next.at.difference(now)),
+            style: text.displayLarge?.copyWith(
+              color: skyText,
+              fontSize: 88,
+              height: 1.05,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -2,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
         ),
+        const SizedBox(height: 4),
         Text(
-          ref.watch(breakWaitingProvider)
-              ? l10n.breakWaiting
-              : _whenText(context, l10n, next.at, now),
-          style: theme.textTheme.bodyLarge,
+          waiting ? l10n.breakWaiting : _whenText(context, l10n, next.at, now),
+          style: body,
         ),
       ];
     }
-
-    final stopButton = OutlinedButton.icon(
-      icon: const Icon(Icons.stop),
-      label: Text(l10n.stop),
-      onPressed: controller.stop,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [...lines, const SizedBox(height: 24)],
     );
-    final List<Widget> buttons;
-    if (!st.running) {
-      buttons = [
-        FilledButton.icon(
-          icon: const Icon(Icons.play_arrow),
-          label: Text(l10n.start),
-          onPressed: controller.start,
+  }
+}
+
+/// Below the horizon: one primary action, a secondary one, and the day line.
+class _Ground extends ConsumerWidget {
+  const _Ground({
+    required this.state,
+    required this.onStartBreak,
+    required this.day,
+  });
+
+  final _State state;
+  final VoidCallback onStartBreak;
+  final DateTime day;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final controller = ref.read(breakControllerProvider.notifier);
+    final scheme = Theme.of(context).colorScheme;
+    final secondaryStyle = FilledButton.styleFrom(
+      minimumSize: const Size(64, 56),
+      backgroundColor: scheme.surfaceContainerHigh,
+      foregroundColor: scheme.onSurface,
+      side: BorderSide(color: scheme.outline),
+    );
+
+    final List<Widget> actions = switch (state) {
+      _State.stopped => [
+        Expanded(
+          child: _GlowButton(
+            icon: Icons.play_arrow,
+            label: l10n.start,
+            onPressed: controller.start,
+          ),
         ),
-      ];
-    } else if (isPaused) {
-      buttons = [
-        FilledButton.icon(
-          icon: const Icon(Icons.play_arrow),
-          label: Text(l10n.resume),
-          onPressed: controller.resume,
+      ],
+      _State.paused => [
+        Expanded(
+          child: _GlowButton(
+            icon: Icons.play_arrow,
+            label: l10n.resume,
+            onPressed: controller.resume,
+          ),
         ),
-        stopButton,
-      ];
-    } else {
-      buttons = [
-        FilledButton.icon(
-          icon: const Icon(Icons.self_improvement),
-          label: Text(l10n.startNow),
-          onPressed: onStartBreak,
+        const SizedBox(width: 12),
+        FilledButton.tonalIcon(
+          style: secondaryStyle,
+          icon: const Icon(Icons.stop),
+          label: Text(l10n.stop),
+          onPressed: controller.stop,
         ),
+      ],
+      _State.running => [
+        Expanded(
+          child: _GlowButton(
+            icon: Icons.self_improvement,
+            label: l10n.startNow,
+            onPressed: onStartBreak,
+          ),
+        ),
+        const SizedBox(width: 12),
         MenuAnchor(
           menuChildren: [
             MenuItemButton(
+              leadingIcon: const Icon(Icons.pause),
               onPressed: () =>
                   controller.pause(duration: const Duration(minutes: 30)),
               child: Text(l10n.pause30min),
             ),
             MenuItemButton(
+              leadingIcon: const Icon(Icons.pause),
               onPressed: () =>
                   controller.pause(duration: const Duration(hours: 1)),
               child: Text(l10n.pause1h),
             ),
+            const Divider(),
+            MenuItemButton(
+              leadingIcon: const Icon(Icons.stop),
+              onPressed: controller.stop,
+              child: Text(l10n.stop),
+            ),
           ],
-          builder: (context, menu, _) => OutlinedButton.icon(
+          builder: (context, menu, _) => FilledButton.tonalIcon(
+            style: secondaryStyle,
             icon: const Icon(Icons.pause),
             label: Text(l10n.pause),
             onPressed: () => menu.isOpen ? menu.close() : menu.open(),
           ),
         ),
-        stopButton,
-      ];
-    }
-
-    return ListView(
-      padding: const EdgeInsets.all(24),
-      children: [
-        const SizedBox(height: 24),
-        ...status.map((w) => Center(child: w)),
-        const SizedBox(height: 32),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 12,
-          runSpacing: 12,
-          children: buttons,
-        ),
-        const SizedBox(height: 40),
-        Text(l10n.todaySummary, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 8),
-        DaySummary(day: DateTime(now.year, now.month, now.day)),
       ],
+    };
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 20, 24, 16),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(children: actions),
+              const SizedBox(height: 16),
+              _DayLine(day: day),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The primary action: a filled pill whose color brightens along its length,
+/// like light at the horizon.
+class _GlowButton extends StatelessWidget {
+  const _GlowButton({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final start = scheme.primary;
+    final hsl = HSLColor.fromColor(start);
+    final end = hsl
+        .withSaturation((hsl.saturation + 0.15).clamp(0.0, 1.0))
+        .withLightness((hsl.lightness - 0.16).clamp(0.0, 1.0))
+        .toColor();
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        shape: const StadiumBorder(),
+        gradient: LinearGradient(colors: [start, end]),
+      ),
+      child: FilledButton.icon(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(64, 56),
+          backgroundColor: Colors.transparent,
+          foregroundColor: scheme.onPrimary,
+          shadowColor: Colors.transparent,
+        ),
+        icon: Icon(icon),
+        label: Text(label),
+        onPressed: onPressed,
+      ),
+    );
+  }
+}
+
+/// "Today: 2 done · 1 away from the screen", listing only what happened.
+class _DayLine extends ConsumerWidget {
+  const _DayLine({required this.day});
+
+  final DateTime day;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final events = ref.watch(eventsOnDayProvider(day)).value ?? const [];
+    final items = outcomeCounts(l10n, events);
+    return Text(
+      items.isEmpty ? l10n.todayNone : l10n.todayLine(items.join(' · ')),
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
     );
   }
 }

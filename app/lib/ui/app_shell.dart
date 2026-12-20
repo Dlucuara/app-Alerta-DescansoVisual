@@ -17,6 +17,7 @@ import 'history_screen.dart';
 import 'home_screen.dart';
 import 'providers.dart';
 import 'settings_screen.dart';
+import 'theme.dart';
 
 /// Bottom navigation (Home, History, Settings). While the app runs, it also
 /// opens the break screen when the next break is due and keeps the desktop
@@ -485,30 +486,92 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
     });
 
     final l10n = AppLocalizations.of(context);
+    final home = _tab == 0;
+    // Home draws its own sky up to the status bar, with a Settings button;
+    // History gets a bar with its name and the same button.
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.appTitle)),
-      body: switch (_tab) {
-        0 => HomeScreen(onStartBreak: startBreakNow),
-        1 => const HistoryScreen(),
-        _ => const SettingsScreen(),
-      },
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.timer_outlined),
-            label: l10n.navHome,
+      appBar: home
+          ? null
+          : AppBar(
+              title: Text(l10n.navHistory),
+              actions: const [SettingsButton(), SizedBox(width: 8)],
+            ),
+      body: home
+          ? HomeScreen(onStartBreak: startBreakNow)
+          : const HistoryScreen(),
+      // Under Home's sky the bar floats on the dark land.
+      bottomNavigationBar: home
+          ? Theme(
+              data: groundTheme(context),
+              child: _FloatingNav(tab: _tab, onTab: _selectTab),
+            )
+          : _FloatingNav(tab: _tab, onTab: _selectTab),
+    );
+  }
+
+  void _selectTab(int i) => setState(() => _tab = i);
+}
+
+/// Home and History in a pill that floats above the bottom edge.
+class _FloatingNav extends StatelessWidget {
+  const _FloatingNav({required this.tab, required this.onTab});
+
+  final int tab;
+  final ValueChanged<int> onTab;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final ground = Theme.of(context).brightness == Brightness.dark
+        ? scheme.surfaceContainer
+        : scheme.surface;
+    return ColoredBox(
+      color: ground,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 4, 24, 12),
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 540),
+              child: Material(
+                color: scheme.surfaceContainerHigh,
+                shape: StadiumBorder(
+                  side: BorderSide(color: scheme.outlineVariant),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: NavigationBar(
+                  height: 72,
+                  backgroundColor: Colors.transparent,
+                  indicatorColor: scheme.primary,
+                  elevation: 0,
+                  selectedIndex: tab,
+                  onDestinationSelected: onTab,
+                  destinations: [
+                    NavigationDestination(
+                      icon: const Icon(Icons.timer_outlined),
+                      selectedIcon: Icon(
+                        Icons.timer_outlined,
+                        color: scheme.onPrimary,
+                      ),
+                      label: l10n.navHome,
+                    ),
+                    NavigationDestination(
+                      icon: const Icon(Icons.history),
+                      selectedIcon: Icon(
+                        Icons.history,
+                        color: scheme.onPrimary,
+                      ),
+                      label: l10n.navHistory,
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.history),
-            label: l10n.navHistory,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.settings_outlined),
-            label: l10n.navSettings,
-          ),
-        ],
+        ),
       ),
     );
   }

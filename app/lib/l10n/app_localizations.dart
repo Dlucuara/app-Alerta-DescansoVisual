@@ -784,6 +784,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong: {message}'**
   String syncUnexpectedError(String message);
+
+  /// No description provided for @stateRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get stateRunning;
+
+  /// No description provided for @statePaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get statePaused;
+
+  /// No description provided for @stateStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get stateStopped;
+
+  /// No description provided for @todayNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No breaks yet today'**
+  String get todayNone;
+
+  /// No description provided for @todayLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Today: {items}'**
+  String todayLine(String items);
+
+  /// No description provided for @todayCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} done'**
+  String todayCompleted(int count);
+
+  /// No description provided for @todaySnoozed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} snoozed'**
+  String todaySnoozed(int count);
+
+  /// No description provided for @todaySkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} skipped'**
+  String todaySkipped(int count);
+
+  /// No description provided for @todayInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} interrupted'**
+  String todayInterrupted(int count);
+
+  /// No description provided for @todayAway.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} away from the screen'**
+  String todayAway(int count);
+
+  /// Time left until the next break on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String timeLeftHours(int hours, int minutes);
+
+  /// Time left until the next break on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String timeLeftMinutes(int minutes);
+
+  /// Time left until the next break on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String timeLeftSeconds(int seconds);
+
+  /// Time left until the next break on Home, whole hours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String timeLeftHoursOnly(int hours);
+
+  /// No description provided for @colorSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System color'**
+  String get colorSystem;
+
+  /// No description provided for @settingsTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get settingsTheme;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @settingsBreaks.
+  ///
+  /// In en, this message translates to:
+  /// **'Breaks'**
+  String get settingsBreaks;
+
+  /// No description provided for @settingsBreaksSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {every} min, for {minutes} min'**
+  String settingsBreaksSummary(int every, int minutes);
+
+  /// No description provided for @settingsBreaksOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Active break off'**
+  String get settingsBreaksOff;
+
+  /// No description provided for @settingsSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get settingsSchedule;
+
+  /// No description provided for @settingsAllDay.
+  ///
+  /// In en, this message translates to:
+  /// **'All day'**
+  String get settingsAllDay;
+
+  /// No description provided for @settingsHoursRange.
+  ///
+  /// In en, this message translates to:
+  /// **'From {start} to {end}'**
+  String settingsHoursRange(String start, String end);
+
+  /// No description provided for @settingsDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get settingsDevice;
+
+  /// No description provided for @settingsDeviceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When to wait and how breaks show'**
+  String get settingsDeviceSubtitle;
+
+  /// No description provided for @settingsAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsAppearance;
 }
 
 class _AppLocalizationsDelegate

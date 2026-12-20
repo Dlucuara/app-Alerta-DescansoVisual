@@ -145,9 +145,10 @@ class BreakRepository {
         .insertOnConflictUpdate(
           AppearanceTableCompanion.insert(
             id: const Value(_rowId),
-            darkMode: a.darkMode,
+            darkMode: a.theme == ThemeChoice.dark,
             accent: a.accent,
             timerStyle: Value(a.timerStyle),
+            themeChoice: Value(a.theme),
           ),
         );
   }
@@ -159,7 +160,7 @@ class BreakRepository {
   static Appearance _appearanceFromRow(AppearanceRow? r) => r == null
       ? const Appearance()
       : Appearance(
-          darkMode: r.darkMode,
+          theme: r.themeChoice,
           accent: r.accent,
           timerStyle: r.timerStyle,
         );

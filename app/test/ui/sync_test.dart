@@ -24,7 +24,7 @@ void main() {
   });
 
   Future<void> openSettings(WidgetTester tester) async {
-    await tester.tap(find.text('Ajustes'));
+    await tester.tap(find.byTooltip('Ajustes'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
   }
 

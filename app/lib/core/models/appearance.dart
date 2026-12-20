@@ -1,6 +1,22 @@
 /// Accent colors the user can pick. The UI maps each one to a Material 3
 /// seed color, which keeps text and backgrounds at accessible contrast.
-enum AccentColor { teal, blue, indigo, purple, pink, red, orange, amber, green }
+/// [system] takes the device's color: the wallpaper on Android 12+, the
+/// accent color on Windows.
+enum AccentColor {
+  system,
+  teal,
+  blue,
+  indigo,
+  purple,
+  pink,
+  red,
+  orange,
+  amber,
+  green,
+}
+
+/// Light or dark: following the device, or always one of them.
+enum ThemeChoice { system, light, dark }
 
 /// How the break countdown is drawn.
 enum TimerStyle {
@@ -20,21 +36,21 @@ enum TimerStyle {
 /// Look of the app: light or dark, the accent color and the timer style.
 final class Appearance {
   const Appearance({
-    this.darkMode = false,
+    this.theme = ThemeChoice.system,
     this.accent = AccentColor.teal,
     this.timerStyle = TimerStyle.classic,
   });
 
-  final bool darkMode;
+  final ThemeChoice theme;
   final AccentColor accent;
   final TimerStyle timerStyle;
 
   Appearance copyWith({
-    bool? darkMode,
+    ThemeChoice? theme,
     AccentColor? accent,
     TimerStyle? timerStyle,
   }) => Appearance(
-    darkMode: darkMode ?? this.darkMode,
+    theme: theme ?? this.theme,
     accent: accent ?? this.accent,
     timerStyle: timerStyle ?? this.timerStyle,
   );
@@ -42,15 +58,15 @@ final class Appearance {
   @override
   bool operator ==(Object other) =>
       other is Appearance &&
-      other.darkMode == darkMode &&
+      other.theme == theme &&
       other.accent == accent &&
       other.timerStyle == timerStyle;
 
   @override
-  int get hashCode => Object.hash(darkMode, accent, timerStyle);
+  int get hashCode => Object.hash(theme, accent, timerStyle);
 
   @override
   String toString() =>
-      'Appearance(darkMode: $darkMode, accent: $accent, '
+      'Appearance(theme: $theme, accent: $accent, '
       'timerStyle: $timerStyle)';
 }

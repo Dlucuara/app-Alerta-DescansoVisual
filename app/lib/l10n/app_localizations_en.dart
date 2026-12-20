@@ -396,4 +396,112 @@ class AppLocalizationsEn extends AppLocalizations {
   String syncUnexpectedError(String message) {
     return 'Something went wrong: $message';
   }
+
+  @override
+  String get stateRunning => 'Running';
+
+  @override
+  String get statePaused => 'Paused';
+
+  @override
+  String get stateStopped => 'Stopped';
+
+  @override
+  String get todayNone => 'No breaks yet today';
+
+  @override
+  String todayLine(String items) {
+    return 'Today: $items';
+  }
+
+  @override
+  String todayCompleted(int count) {
+    return '$count done';
+  }
+
+  @override
+  String todaySnoozed(int count) {
+    return '$count snoozed';
+  }
+
+  @override
+  String todaySkipped(int count) {
+    return '$count skipped';
+  }
+
+  @override
+  String todayInterrupted(int count) {
+    return '$count interrupted';
+  }
+
+  @override
+  String todayAway(int count) {
+    return '$count away from the screen';
+  }
+
+  @override
+  String timeLeftHours(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String timeLeftMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String timeLeftSeconds(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String timeLeftHoursOnly(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String get colorSystem => 'System color';
+
+  @override
+  String get settingsTheme => 'Theme';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get settingsBreaks => 'Breaks';
+
+  @override
+  String settingsBreaksSummary(int every, int minutes) {
+    return 'Every $every min, for $minutes min';
+  }
+
+  @override
+  String get settingsBreaksOff => 'Active break off';
+
+  @override
+  String get settingsSchedule => 'Schedule';
+
+  @override
+  String get settingsAllDay => 'All day';
+
+  @override
+  String settingsHoursRange(String start, String end) {
+    return 'From $start to $end';
+  }
+
+  @override
+  String get settingsDevice => 'This device';
+
+  @override
+  String get settingsDeviceSubtitle => 'When to wait and how breaks show';
+
+  @override
+  String get settingsAppearance => 'Appearance';
 }

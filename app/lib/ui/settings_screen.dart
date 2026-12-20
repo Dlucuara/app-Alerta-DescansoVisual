@@ -13,57 +13,180 @@ import 'break_timer.dart';
 import 'sync_settings.dart';
 import 'theme.dart';
 
-/// Break settings (RF-01, RF-02, RF-07). Changes are saved immediately.
-class SettingsScreen extends ConsumerStatefulWidget {
+/// Settings by category (RF-01, RF-02, RF-07): each row shows what is set
+/// and opens its own page. Changes are saved immediately.
+class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
-  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final s = ref.watch(breakControllerProvider).value?.settings;
+    if (s == null) return const Center(child: CircularProgressIndicator());
+    final look = ref.watch(appearanceProvider).value ?? const Appearance();
+    final sync = ref.watch(syncServiceProvider);
+    final active = s.activeBreak;
+    final hours = s.activeHours;
+
+    final breaks = active.enabled
+        ? l10n.settingsBreaksSummary(
+            active.interval.inMinutes,
+            active.duration.inMinutes,
+          )
+        : l10n.settingsBreaksOff;
+    final appearance = [
+      themeChoiceName(l10n, look.theme),
+      accentName(l10n, look.accent),
+      timerStyleName(l10n, look.timerStyle),
+    ].join(' · ');
+
+    return ListView(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      children: [
+        _CategoryTile(
+          icon: Icons.timer_outlined,
+          title: l10n.settingsBreaks,
+          subtitle: s.microBreak.enabled ? '$breaks · 20-20-20' : breaks,
+          page: const _BreaksPage(),
+        ),
+        _CategoryTile(
+          icon: Icons.schedule,
+          title: l10n.settingsSchedule,
+          subtitle: hours.enabled
+              ? l10n.settingsHoursRange(
+                  hours.start.toString(),
+                  hours.end.toString(),
+                )
+              : l10n.settingsAllDay,
+          page: const _SchedulePage(),
+        ),
+        if (_DevicePage.hasContent(ref))
+          _CategoryTile(
+            icon: Icons.devices_other_outlined,
+            title: l10n.settingsDevice,
+            subtitle: l10n.settingsDeviceSubtitle,
+            page: const _DevicePage(),
+          ),
+        if (sync != null) SyncTile(service: sync),
+        _CategoryTile(
+          icon: Icons.palette_outlined,
+          title: l10n.settingsAppearance,
+          subtitle: appearance,
+          page: const _AppearancePage(),
+        ),
+      ],
+    );
+  }
 }
 
-class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+/// Opens Settings as its own page, above Home or History.
+void openSettings(BuildContext context) => Navigator.of(context).push(
+  MaterialPageRoute<void>(
+    builder: (context) => Scaffold(
+      appBar: AppBar(title: Text(AppLocalizations.of(context).navSettings)),
+      body: const SettingsScreen(),
+    ),
+  ),
+);
+
+/// The gear that opens Settings.
+class SettingsButton extends StatelessWidget {
+  const SettingsButton({super.key, this.color, this.background});
+
+  final Color? color;
+  final Color? background;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: AppLocalizations.of(context).navSettings,
+    color: color,
+    style: background == null
+        ? null
+        : IconButton.styleFrom(backgroundColor: background),
+    icon: const Icon(Icons.settings_outlined),
+    onPressed: () => openSettings(context),
+  );
+}
+
+String themeChoiceName(AppLocalizations l10n, ThemeChoice t) => switch (t) {
+  ThemeChoice.system => l10n.themeSystem,
+  ThemeChoice.light => l10n.themeLight,
+  ThemeChoice.dark => l10n.themeDark,
+};
+
+/// A row of the Settings list that opens a category page.
+class _CategoryTile extends StatelessWidget {
+  const _CategoryTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.page,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Widget page;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    leading: Icon(icon),
+    title: Text(title),
+    subtitle: Text(subtitle),
+    trailing: const Icon(Icons.chevron_right),
+    onTap: () =>
+        Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => page)),
+  );
+}
+
+/// A category page: its name in the app bar, its settings below.
+class _Page extends StatelessWidget {
+  const _Page({required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(title)),
+    body: ListView(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      children: children,
+    ),
+  );
+}
+
+void _saveSettings(WidgetRef ref, BreakSettings s) =>
+    ref.read(breakControllerProvider.notifier).updateSettings(s);
+
+/// Active break interval and length, and the optional 20-20-20 break.
+class _BreaksPage extends ConsumerStatefulWidget {
+  const _BreaksPage();
+
+  @override
+  ConsumerState<_BreaksPage> createState() => _BreaksPageState();
+}
+
+class _BreaksPageState extends ConsumerState<_BreaksPage> {
   /// Slider values while dragging; saved on release.
   BreakSettings? _draft;
 
   void _save(BreakSettings s) {
     setState(() => _draft = null);
-    ref.read(breakControllerProvider.notifier).updateSettings(s);
-  }
-
-  Future<void> _pickTime(BreakSettings s, {required bool start}) async {
-    final current = start ? s.activeHours.start : s.activeHours.end;
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(hour: current.hour, minute: current.minute),
-    );
-    if (picked == null) return;
-    final time = DayTime(picked.hour, picked.minute);
-    _save(
-      s.copyWith(
-        activeHours: start
-            ? s.activeHours.copyWith(start: time)
-            : s.activeHours.copyWith(end: time),
-      ),
-    );
+    _saveSettings(ref, s);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final saved = ref.watch(breakControllerProvider).value?.settings;
-    if (saved == null) return const Center(child: CircularProgressIndicator());
+    if (saved == null) return const SizedBox.shrink();
     final s = _draft ?? saved;
     final active = s.activeBreak;
-    final hours = s.activeHours;
-    final look = ref.watch(appearanceProvider).value ?? const Appearance();
-    final shell = ref.watch(desktopShellProvider);
-    final alarms = ref.watch(breakAlarmsProvider);
-    final sync = ref.watch(syncServiceProvider);
-    void saveLook(Appearance a) =>
-        ref.read(breakRepositoryProvider).saveAppearance(a);
 
-    return ListView(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+    return _Page(
+      title: l10n.settingsBreaks,
       children: [
         SwitchListTile(
           title: Text(l10n.settingsActiveBreak),
@@ -119,28 +242,95 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           onChanged: (v) =>
               _save(s.copyWith(microBreak: s.microBreak.copyWith(enabled: v))),
         ),
-        const Divider(),
+      ],
+    );
+  }
+}
+
+/// Optional limit of breaks to a time window (RF-07).
+class _SchedulePage extends ConsumerWidget {
+  const _SchedulePage();
+
+  Future<void> _pickTime(
+    BuildContext context,
+    WidgetRef ref,
+    BreakSettings s, {
+    required bool start,
+  }) async {
+    final current = start ? s.activeHours.start : s.activeHours.end;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: current.hour, minute: current.minute),
+    );
+    if (picked == null) return;
+    final time = DayTime(picked.hour, picked.minute);
+    _saveSettings(
+      ref,
+      s.copyWith(
+        activeHours: start
+            ? s.activeHours.copyWith(start: time)
+            : s.activeHours.copyWith(end: time),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final s = ref.watch(breakControllerProvider).value?.settings;
+    if (s == null) return const SizedBox.shrink();
+    final hours = s.activeHours;
+    return _Page(
+      title: l10n.settingsSchedule,
+      children: [
         SwitchListTile(
           title: Text(l10n.settingsLimitHours),
           subtitle: Text(l10n.settingsLimitHoursSubtitle),
           value: hours.enabled,
-          onChanged: (v) =>
-              _save(s.copyWith(activeHours: hours.copyWith(enabled: v))),
+          onChanged: (v) => _saveSettings(
+            ref,
+            s.copyWith(activeHours: hours.copyWith(enabled: v)),
+          ),
         ),
         ListTile(
           enabled: hours.enabled,
           title: Text(l10n.settingsStart),
           trailing: Text(hours.start.toString()),
-          onTap: () => _pickTime(s, start: true),
+          onTap: () => _pickTime(context, ref, s, start: true),
         ),
         ListTile(
           enabled: hours.enabled,
           title: Text(l10n.settingsEnd),
           trailing: Text(hours.end.toString()),
-          onTap: () => _pickTime(s, start: false),
+          onTap: () => _pickTime(context, ref, s, start: false),
         ),
-        if (shell.detectsBusy || alarms.isSupported) ...[
-          const Divider(),
+      ],
+    );
+  }
+}
+
+/// What only applies to this device: waiting while busy, blocking apps and
+/// on-time alarms (Android), starting with Windows.
+class _DevicePage extends ConsumerWidget {
+  const _DevicePage();
+
+  static bool hasContent(WidgetRef ref) {
+    final shell = ref.watch(desktopShellProvider);
+    final alarms = ref.watch(breakAlarmsProvider);
+    return shell.detectsBusy ||
+        alarms.isSupported ||
+        shell.supportsStartWithSystem;
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final shell = ref.watch(desktopShellProvider);
+    final alarms = ref.watch(breakAlarmsProvider);
+    return _Page(
+      title: l10n.settingsDevice,
+      children: [
+        if (shell.detectsBusy || alarms.isSupported)
           SwitchListTile(
             secondary: const Icon(Icons.do_not_disturb_on_outlined),
             title: Text(l10n.settingsWaitBusy),
@@ -152,15 +342,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             value: ref.watch(waitWhileBusyProvider).value ?? true,
             onChanged: ref.read(breakRepositoryProvider).saveWaitWhileBusy,
           ),
-        ],
-        if (sync != null) ...[const Divider(), SyncTile(service: sync)],
         if (alarms.isSupported) ...[
-          const Divider(),
           _OverlayTile(alarms: alarms),
           _ExactAlarmsTile(alarms: alarms),
         ],
-        if (shell.supportsStartWithSystem) ...[
-          const Divider(),
+        if (shell.supportsStartWithSystem)
           SwitchListTile(
             secondary: const Icon(Icons.power_settings_new),
             title: Text(l10n.settingsStartWithWindows),
@@ -171,43 +357,92 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               await shell.setStartWithSystem(v);
             },
           ),
-        ],
-        const Divider(),
-        SwitchListTile(
-          secondary: const Icon(Icons.dark_mode_outlined),
-          title: Text(l10n.settingsDarkMode),
-          value: look.darkMode,
-          onChanged: (v) => saveLook(look.copyWith(darkMode: v)),
-        ),
-        ListTile(
-          leading: const Icon(Icons.palette_outlined),
-          title: Text(l10n.settingsColor),
-          subtitle: Text(accentName(l10n, look.accent)),
+      ],
+    );
+  }
+}
+
+/// Light or dark, the color and the break timer's style.
+class _AppearancePage extends ConsumerWidget {
+  const _AppearancePage();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final look = ref.watch(appearanceProvider).value ?? const Appearance();
+    final system = ref.watch(systemColorProvider).value;
+    void saveLook(Appearance a) =>
+        ref.read(breakRepositoryProvider).saveAppearance(a);
+    // The device color shows only where the device offers one.
+    final accents = [
+      for (final a in AccentColor.values)
+        if (a != AccentColor.system || system != null) a,
+    ];
+    const pad = EdgeInsets.symmetric(horizontal: 16);
+
+    return _Page(
+      title: l10n.settingsAppearance,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          child: Text(l10n.settingsTheme, style: text.titleSmall),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          padding: pad,
+          child: SegmentedButton<ThemeChoice>(
+            showSelectedIcon: false,
+            segments: [
+              for (final (t, icon) in [
+                (ThemeChoice.system, Icons.brightness_auto_outlined),
+                (ThemeChoice.light, Icons.light_mode_outlined),
+                (ThemeChoice.dark, Icons.dark_mode_outlined),
+              ])
+                ButtonSegment(
+                  value: t,
+                  icon: Icon(icon),
+                  label: Text(themeChoiceName(l10n, t)),
+                ),
+            ],
+            selected: {look.theme},
+            onSelectionChanged: (v) => saveLook(look.copyWith(theme: v.first)),
+          ),
+        ),
+        const SizedBox(height: 24),
+        Padding(
+          padding: pad,
+          child: Text(
+            '${l10n.settingsColor} · ${accentName(l10n, look.accent)}',
+            style: text.titleSmall,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           child: Wrap(
             spacing: 12,
             runSpacing: 12,
             children: [
-              for (final accent in AccentColor.values)
+              for (final accent in accents)
                 _ColorSwatch(
                   accent: accent,
+                  system: system,
                   label: accentName(l10n, accent),
                   selected: accent == look.accent,
-                  dark: look.darkMode,
                   onTap: () => saveLook(look.copyWith(accent: accent)),
                 ),
             ],
           ),
         ),
-        ListTile(
-          leading: const Icon(Icons.timer_outlined),
-          title: Text(l10n.settingsTimerStyle),
-          subtitle: Text(timerStyleName(l10n, look.timerStyle)),
+        Padding(
+          padding: pad,
+          child: Text(
+            '${l10n.settingsTimerStyle} · '
+            '${timerStyleName(l10n, look.timerStyle)}',
+            style: text.titleSmall,
+          ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           child: Wrap(
             spacing: 12,
             runSpacing: 12,
@@ -216,6 +451,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 _TimerStyleChoice(
                   style: style,
                   accent: look.accent,
+                  system: system,
                   label: timerStyleName(l10n, style),
                   selected: style == look.timerStyle,
                   onTap: () => saveLook(look.copyWith(timerStyle: style)),
@@ -242,6 +478,7 @@ class _TimerStyleChoice extends StatelessWidget {
   const _TimerStyleChoice({
     required this.style,
     required this.accent,
+    required this.system,
     required this.label,
     required this.selected,
     required this.onTap,
@@ -249,6 +486,7 @@ class _TimerStyleChoice extends StatelessWidget {
 
   final TimerStyle style;
   final AccentColor accent;
+  final Color? system;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -256,7 +494,7 @@ class _TimerStyleChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final outer = Theme.of(context);
-    final dark = buildTheme(accent, Brightness.dark);
+    final dark = buildTheme(accent, Brightness.dark, system: system);
     final radius = BorderRadius.circular(16);
     return Semantics(
       label: label,
@@ -312,23 +550,25 @@ class _TimerStyleChoice extends StatelessWidget {
 class _ColorSwatch extends StatelessWidget {
   const _ColorSwatch({
     required this.accent,
+    required this.system,
     required this.label,
     required this.selected,
-    required this.dark,
     required this.onTap,
   });
 
   final AccentColor accent;
+  final Color? system;
   final String label;
   final bool selected;
-  final bool dark;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final outer = Theme.of(context);
     final scheme = buildTheme(
       accent,
-      dark ? Brightness.dark : Brightness.light,
+      outer.brightness,
+      system: system,
     ).colorScheme;
     return Semantics(
       label: label,
@@ -340,19 +580,25 @@ class _ColorSwatch extends StatelessWidget {
           customBorder: const CircleBorder(),
           onTap: onTap,
           child: Container(
-            width: 44,
-            height: 44,
+            width: 48,
+            height: 48,
             decoration: BoxDecoration(
               color: scheme.primary,
               shape: BoxShape.circle,
               border: Border.all(
                 color: selected
-                    ? Theme.of(context).colorScheme.onSurface
+                    ? outer.colorScheme.onSurface
                     : Colors.transparent,
                 width: 3,
               ),
             ),
-            child: selected ? Icon(Icons.check, color: scheme.onPrimary) : null,
+            child: selected
+                ? Icon(Icons.check, color: scheme.onPrimary)
+                // The device color is marked, so it reads as "follows the
+                // device" and not as one more fixed color.
+                : accent == AccentColor.system
+                ? Icon(Icons.wallpaper, color: scheme.onPrimary, size: 20)
+                : null,
           ),
         ),
       ),

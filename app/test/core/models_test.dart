@@ -37,10 +37,13 @@ void main() {
 
   test('appearance defaults, copyWith and equality', () {
     const a = Appearance();
-    expect(a.darkMode, isFalse);
+    expect(a.theme, ThemeChoice.system);
     expect(a.accent, AccentColor.teal);
-    final b = a.copyWith(darkMode: true, accent: AccentColor.red);
-    expect(b, const Appearance(darkMode: true, accent: AccentColor.red));
+    final b = a.copyWith(theme: ThemeChoice.dark, accent: AccentColor.red);
+    expect(
+      b,
+      const Appearance(theme: ThemeChoice.dark, accent: AccentColor.red),
+    );
     expect(b.hashCode, b.copyWith().hashCode);
     expect(b.toString(), contains('red'));
   });

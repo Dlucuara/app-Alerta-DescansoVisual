@@ -396,4 +396,143 @@ class AppLocalizationsEs extends AppLocalizations {
   String syncUnexpectedError(String message) {
     return 'Algo falló: $message';
   }
+
+  @override
+  String get stateRunning => 'En marcha';
+
+  @override
+  String get statePaused => 'En pausa';
+
+  @override
+  String get stateStopped => 'Detenido';
+
+  @override
+  String get todayNone => 'Hoy aún no hay descansos';
+
+  @override
+  String todayLine(String items) {
+    return 'Hoy: $items';
+  }
+
+  @override
+  String todayCompleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hechos',
+      one: '1 hecho',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String todaySnoozed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pospuestos',
+      one: '1 pospuesto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String todaySkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count saltados',
+      one: '1 saltado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String todayInterrupted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count interrumpidos',
+      one: '1 interrumpido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String todayAway(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lejos de la pantalla',
+      one: '1 lejos de la pantalla',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeLeftHours(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String timeLeftMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String timeLeftSeconds(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String timeLeftHoursOnly(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String get colorSystem => 'Del sistema';
+
+  @override
+  String get settingsTheme => 'Tema';
+
+  @override
+  String get themeSystem => 'Sistema';
+
+  @override
+  String get themeLight => 'Claro';
+
+  @override
+  String get themeDark => 'Oscuro';
+
+  @override
+  String get settingsBreaks => 'Descansos';
+
+  @override
+  String settingsBreaksSummary(int every, int minutes) {
+    return 'Cada $every min, durante $minutes min';
+  }
+
+  @override
+  String get settingsBreaksOff => 'Pausa activa desactivada';
+
+  @override
+  String get settingsSchedule => 'Horario';
+
+  @override
+  String get settingsAllDay => 'Todo el día';
+
+  @override
+  String settingsHoursRange(String start, String end) {
+    return 'De $start a $end';
+  }
+
+  @override
+  String get settingsDevice => 'Este dispositivo';
+
+  @override
+  String get settingsDeviceSubtitle =>
+      'Cuándo esperar y cómo se muestran los descansos';
+
+  @override
+  String get settingsAppearance => 'Apariencia';
 }
