@@ -129,7 +129,7 @@ void main() {
   ) async {
     alarms.exact = false;
     await pumpApp(tester, repo: repo, clock: clock, alarms: alarms);
-    await tester.tap(find.text('Ajustes'));
+    await tester.tap(find.byTooltip('Ajustes'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     await tester.tap(find.text('Este dispositivo'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
@@ -154,7 +154,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, repo: repo, clock: clock);
-    await tester.tap(find.text('Ajustes'));
+    await tester.tap(find.byTooltip('Ajustes'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     expect(find.text('Avisos puntuales'), findsNothing);
     await unmount(tester);
@@ -164,7 +164,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, repo: repo, clock: clock, alarms: alarms);
-    await tester.tap(find.text('Ajustes'));
+    await tester.tap(find.byTooltip('Ajustes'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     await tester.tap(find.text('Este dispositivo'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));

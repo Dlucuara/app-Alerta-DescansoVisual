@@ -79,6 +79,35 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
+/// Opens Settings as its own page, above Home or History.
+void openSettings(BuildContext context) => Navigator.of(context).push(
+  MaterialPageRoute<void>(
+    builder: (context) => Scaffold(
+      appBar: AppBar(title: Text(AppLocalizations.of(context).navSettings)),
+      body: const SettingsScreen(),
+    ),
+  ),
+);
+
+/// The gear that opens Settings.
+class SettingsButton extends StatelessWidget {
+  const SettingsButton({super.key, this.color, this.background});
+
+  final Color? color;
+  final Color? background;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: AppLocalizations.of(context).navSettings,
+    color: color,
+    style: background == null
+        ? null
+        : IconButton.styleFrom(backgroundColor: background),
+    icon: const Icon(Icons.settings_outlined),
+    onPressed: () => openSettings(context),
+  );
+}
+
 String themeChoiceName(AppLocalizations l10n, ThemeChoice t) => switch (t) {
   ThemeChoice.system => l10n.themeSystem,
   ThemeChoice.light => l10n.themeLight,

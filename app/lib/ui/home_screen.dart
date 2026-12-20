@@ -8,6 +8,7 @@ import 'break_controller.dart';
 import 'format.dart';
 import 'history_screen.dart';
 import 'providers.dart';
+import 'settings_screen.dart';
 import 'sky.dart';
 import 'theme.dart';
 
@@ -201,17 +202,42 @@ class _Header extends StatelessWidget {
           ),
         ),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: ShapeDecoration(
+            color: skyText.withValues(alpha: 0.12),
             shape: StadiumBorder(
-              side: BorderSide(color: sub.withValues(alpha: 0.6)),
+              side: BorderSide(color: skyText.withValues(alpha: 0.25)),
             ),
           ),
-          child: Text(switch (state) {
-            _State.running => l10n.stateRunning,
-            _State.paused => l10n.statePaused,
-            _State.stopped => l10n.stateStopped,
-          }, style: text.labelLarge?.copyWith(color: sub)),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Green while counting, amber when paused, dim when stopped.
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: switch (state) {
+                    _State.running => const Color(0xFF6FD39A),
+                    _State.paused => const Color(0xFFF2C46D),
+                    _State.stopped => sub.withValues(alpha: 0.6),
+                  },
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(switch (state) {
+                _State.running => l10n.stateRunning,
+                _State.paused => l10n.statePaused,
+                _State.stopped => l10n.stateStopped,
+              }, style: text.labelLarge?.copyWith(color: skyText)),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        SettingsButton(
+          color: skyText,
+          background: skyText.withValues(alpha: 0.12),
         ),
       ],
     );
@@ -310,32 +336,35 @@ class _Ground extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final controller = ref.read(breakControllerProvider.notifier);
-    const tall = Size(64, 56);
-    final primaryStyle = FilledButton.styleFrom(minimumSize: tall);
+    final scheme = Theme.of(context).colorScheme;
+    final secondaryStyle = FilledButton.styleFrom(
+      minimumSize: const Size(64, 56),
+      backgroundColor: scheme.surfaceContainerHigh,
+      foregroundColor: scheme.onSurface,
+      side: BorderSide(color: scheme.outline),
+    );
 
     final List<Widget> actions = switch (state) {
       _State.stopped => [
         Expanded(
-          child: FilledButton.icon(
-            style: primaryStyle,
-            icon: const Icon(Icons.play_arrow),
-            label: Text(l10n.start),
+          child: _GlowButton(
+            icon: Icons.play_arrow,
+            label: l10n.start,
             onPressed: controller.start,
           ),
         ),
       ],
       _State.paused => [
         Expanded(
-          child: FilledButton.icon(
-            style: primaryStyle,
-            icon: const Icon(Icons.play_arrow),
-            label: Text(l10n.resume),
+          child: _GlowButton(
+            icon: Icons.play_arrow,
+            label: l10n.resume,
             onPressed: controller.resume,
           ),
         ),
         const SizedBox(width: 12),
         FilledButton.tonalIcon(
-          style: primaryStyle,
+          style: secondaryStyle,
           icon: const Icon(Icons.stop),
           label: Text(l10n.stop),
           onPressed: controller.stop,
@@ -343,10 +372,9 @@ class _Ground extends ConsumerWidget {
       ],
       _State.running => [
         Expanded(
-          child: FilledButton.icon(
-            style: primaryStyle,
-            icon: const Icon(Icons.self_improvement),
-            label: Text(l10n.startNow),
+          child: _GlowButton(
+            icon: Icons.self_improvement,
+            label: l10n.startNow,
             onPressed: onStartBreak,
           ),
         ),
@@ -373,7 +401,7 @@ class _Ground extends ConsumerWidget {
             ),
           ],
           builder: (context, menu, _) => FilledButton.tonalIcon(
-            style: primaryStyle,
+            style: secondaryStyle,
             icon: const Icon(Icons.pause),
             label: Text(l10n.pause),
             onPressed: () => menu.isOpen ? menu.close() : menu.open(),
@@ -397,6 +425,48 @@ class _Ground extends ConsumerWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The primary action: a filled pill whose color brightens along its length,
+/// like light at the horizon.
+class _GlowButton extends StatelessWidget {
+  const _GlowButton({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final start = scheme.primary;
+    final hsl = HSLColor.fromColor(start);
+    final end = hsl
+        .withSaturation((hsl.saturation + 0.15).clamp(0.0, 1.0))
+        .withLightness((hsl.lightness - 0.16).clamp(0.0, 1.0))
+        .toColor();
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        shape: const StadiumBorder(),
+        gradient: LinearGradient(colors: [start, end]),
+      ),
+      child: FilledButton.icon(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(64, 56),
+          backgroundColor: Colors.transparent,
+          foregroundColor: scheme.onPrimary,
+          shadowColor: Colors.transparent,
+        ),
+        icon: Icon(icon),
+        label: Text(label),
+        onPressed: onPressed,
       ),
     );
   }

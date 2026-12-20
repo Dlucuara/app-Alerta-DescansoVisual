@@ -42,7 +42,7 @@ void main() {
   testWidgets('texts switch to English', (tester) async {
     await pumpApp(tester, repo: repo, clock: clock, locale: const Locale('en'));
     expect(find.text('Next active break'), findsOneWidget);
-    expect(find.text('Settings'), findsOneWidget);
+    expect(find.byTooltip('Settings'), findsOneWidget);
     await unmount(tester);
   });
 
@@ -162,7 +162,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, repo: repo, clock: clock);
-    await tester.tap(find.text('Ajustes'));
+    await tester.tap(find.byTooltip('Ajustes'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     await tester.tap(find.text('Apariencia'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
@@ -204,7 +204,7 @@ void main() {
     );
     clock.now = DateTime(2026, 12, 7, 8, 50);
     await pumpApp(tester, repo: repo, clock: clock);
-    await tester.tap(find.text('Ajustes'));
+    await tester.tap(find.byTooltip('Ajustes'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     await tester.tap(find.text('Apariencia'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
@@ -260,7 +260,7 @@ void main() {
 
   testWidgets('settings save the micro break toggle', (tester) async {
     await pumpApp(tester, repo: repo, clock: clock);
-    await tester.tap(find.text('Ajustes'));
+    await tester.tap(find.byTooltip('Ajustes'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     await tester.tap(find.text('Descansos'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
