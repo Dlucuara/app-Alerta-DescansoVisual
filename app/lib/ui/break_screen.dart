@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/core.dart';
 import '../l10n/app_localizations.dart';
 import 'break_controller.dart';
+import 'break_scene.dart';
 import 'break_timer.dart';
 import 'providers.dart';
 import 'theme.dart';
@@ -43,7 +44,8 @@ Future<BreakOutcome?> showBreakScreen(
   );
 }
 
-/// Full-screen, dark break screen with a countdown and a suggestion (RF-04).
+/// Full-screen break screen with a countdown and a suggestion (RF-04), over
+/// a sky that goes from dusk to dawn while the break runs.
 class BreakScreen extends ConsumerStatefulWidget {
   const BreakScreen({
     super.key,
@@ -131,61 +133,41 @@ class _BreakScreenState extends ConsumerState<BreakScreen> {
         child: Theme(
           data: theme,
           child: Scaffold(
-            backgroundColor: theme.colorScheme.surfaceContainerLowest,
-            body: SafeArea(
-              child: Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(32),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(title, style: theme.textTheme.headlineSmall),
-                      const SizedBox(height: 32),
-                      ConstrainedBox(
-                        // Big enough to read from a step back; shrinks on
-                        // narrow phones.
-                        constraints: const BoxConstraints(
-                          maxWidth: 340,
-                          maxHeight: 300,
-                        ),
-                        child: BreakTimer(
-                          style: look.timerStyle,
-                          remaining: remaining,
-                          progress: progress.toDouble(),
-                        ),
-                      ),
-                      const SizedBox(height: 32),
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 360),
-                        child: Text(
-                          breakTips(l10n)[_tipIndex],
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                      ),
-                      const SizedBox(height: 40),
-                      Wrap(
-                        spacing: 12,
-                        runSpacing: 12,
-                        alignment: WrapAlignment.center,
-                        children: [
-                          OutlinedButton(
-                            onPressed: canSnooze && !_finished
-                                ? () => _finish(BreakOutcome.snoozed)
-                                : null,
-                            child: Text(l10n.snooze(snoozeMinutes)),
-                          ),
-                          TextButton(
-                            onPressed: _finished
-                                ? null
-                                : () => _finish(BreakOutcome.skipped),
-                            child: Text(l10n.skip),
-                          ),
-                        ],
-                      ),
-                    ],
+            body: BreakScene(
+              title: title,
+              progress: progress.toDouble(),
+              tip: breakTips(l10n)[_tipIndex],
+              timer: BreakTimer(
+                style: look.timerStyle,
+                remaining: remaining,
+                progress: progress.toDouble(),
+              ),
+              actions: Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(64, 56),
+                      backgroundColor: theme.colorScheme.surfaceContainerHigh,
+                    ),
+                    onPressed: canSnooze && !_finished
+                        ? () => _finish(BreakOutcome.snoozed)
+                        : null,
+                    child: Text(l10n.snooze(snoozeMinutes)),
                   ),
-                ),
+                  TextButton(
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(64, 56),
+                    ),
+                    onPressed: _finished
+                        ? null
+                        : () => _finish(BreakOutcome.skipped),
+                    child: Text(l10n.skip),
+                  ),
+                ],
               ),
             ),
           ),

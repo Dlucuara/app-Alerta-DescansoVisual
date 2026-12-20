@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:descansovisual/ui/break_scene.dart';
 import 'package:descansovisual/ui/sky.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,5 +36,19 @@ void main() {
       skyAt(DateTime(2026, 12, 19, 23, 59, 59)),
       skyAt(DateTime(2026, 12, 19)),
     );
+  });
+
+  test('the break sky keeps text readable from dusk to dawn', () {
+    for (var i = 0; i <= 20; i++) {
+      final sky = breakSky(i / 20);
+      for (final bg in [sky.top, sky.middle]) {
+        expect(contrast(bg, skyText), greaterThanOrEqualTo(4.5), reason: '$i');
+        expect(
+          contrast(bg, skySubtext(sky)),
+          greaterThanOrEqualTo(4.5),
+          reason: '$i',
+        );
+      }
+    }
   });
 }

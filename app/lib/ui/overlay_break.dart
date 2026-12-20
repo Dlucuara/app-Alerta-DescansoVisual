@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/core.dart';
 import '../l10n/app_localizations.dart';
+import 'break_scene.dart';
 import 'break_screen.dart';
 import 'break_timer.dart';
 import 'theme.dart';
@@ -133,7 +134,6 @@ class _OverlayBreakScreenState extends State<OverlayBreakScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final args = widget.args;
     final left = args.endsAt.difference(widget.now());
     final remaining = left.isNegative ? Duration.zero : left;
@@ -147,50 +147,21 @@ class _OverlayBreakScreenState extends State<OverlayBreakScreen> {
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.light,
         child: Scaffold(
-          backgroundColor: theme.colorScheme.surfaceContainerLowest,
-          body: SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(32),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      args.kind == BreakKind.active
-                          ? l10n.breakActiveTitle
-                          : l10n.breakMicroTitle,
-                      style: theme.textTheme.headlineSmall,
-                    ),
-                    const SizedBox(height: 32),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: 340,
-                        maxHeight: 300,
-                      ),
-                      child: BreakTimer(
-                        style: args.timerStyle,
-                        remaining: remaining,
-                        progress: progress,
-                      ),
-                    ),
-                    const SizedBox(height: 32),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 360),
-                      child: Text(
-                        breakTips(l10n)[_tipIndex],
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.titleMedium,
-                      ),
-                    ),
-                    const SizedBox(height: 48),
-                    HoldToExitButton(
-                      label: l10n.emergencyExit,
-                      hint: l10n.emergencyExitHint,
-                      onExit: widget.onEmergencyExit,
-                    ),
-                  ],
-                ),
-              ),
+          body: BreakScene(
+            title: args.kind == BreakKind.active
+                ? l10n.breakActiveTitle
+                : l10n.breakMicroTitle,
+            progress: progress,
+            tip: breakTips(l10n)[_tipIndex],
+            timer: BreakTimer(
+              style: args.timerStyle,
+              remaining: remaining,
+              progress: progress,
+            ),
+            actions: HoldToExitButton(
+              label: l10n.emergencyExit,
+              hint: l10n.emergencyExitHint,
+              onExit: widget.onEmergencyExit,
             ),
           ),
         ),
