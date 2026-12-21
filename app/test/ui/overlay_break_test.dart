@@ -21,6 +21,30 @@ void main() {
     expect(args.accent, AccentColor.blue);
   });
 
+  test('rejects arguments the app never passes', () {
+    final end = '${start.millisecondsSinceEpoch}';
+    expect(
+      OverlayBreakArgs.tryParse(['nap', end, '20000', 'retro', 'blue']),
+      isNull,
+    );
+    // Past the range of DateTime.
+    expect(
+      OverlayBreakArgs.tryParse([
+        'micro',
+        '9000000000000000',
+        '20000',
+        'retro',
+        'blue',
+      ]),
+      isNull,
+    );
+    expect(OverlayBreakArgs.tryParse(['micro', end]), isNull);
+    expect(
+      OverlayBreakArgs.tryParse(['micro', end, '20000', 'retro', 'blue'])?.kind,
+      BreakKind.micro,
+    );
+  });
+
   Future<({List<String> calls, void Function(Duration) tick})> pumpOverlay(
     WidgetTester tester,
   ) async {

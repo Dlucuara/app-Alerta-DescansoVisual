@@ -42,7 +42,14 @@ Future<void> main(List<String> args) async {
 /// apps on Android (`BreakSession.kt`, ADR 0009).
 @pragma('vm:entry-point')
 Future<void> overlayMain(List<String> args) async {
-  final parsed = OverlayBreakArgs.parse(args);
+  final parsed = OverlayBreakArgs.tryParse(args);
+  if (parsed == null) {
+    // Nothing to show: close the overlay window at once rather than leave
+    // it over the screen without the emergency exit.
+    WidgetsFlutterBinding.ensureInitialized();
+    await OverlayBreakApp.channel.invokeMethod('emergencyExit');
+    return;
+  }
   Color? system;
   if (parsed.accent == AccentColor.system) {
     WidgetsFlutterBinding.ensureInitialized();

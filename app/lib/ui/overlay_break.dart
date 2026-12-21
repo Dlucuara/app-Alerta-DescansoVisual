@@ -31,6 +31,16 @@ final class OverlayBreakArgs {
     accent: AccentColor.values.byName(args[4]),
   );
 
+  /// [OverlayBreakArgs.parse], or `null` when [args] are not ones the app
+  /// passes (an unknown kind or a time out of range from a crafted push).
+  static OverlayBreakArgs? tryParse(List<String> args) {
+    try {
+      return OverlayBreakArgs.parse(args);
+    } on Object {
+      return null;
+    }
+  }
+
   final BreakKind kind;
   final DateTime endsAt;
   final Duration duration;
@@ -61,7 +71,8 @@ class OverlayBreakApp extends StatelessWidget {
   final VoidCallback? onEmergencyExit;
   final VoidCallback? onTimeUp;
 
-  static const _channel = MethodChannel('descansovisual/overlay');
+  /// Tells Android about the break; see `BreakSession.kt`.
+  static const channel = MethodChannel('descansovisual/overlay');
 
   @override
   Widget build(BuildContext context) {
@@ -77,8 +88,8 @@ class OverlayBreakApp extends StatelessWidget {
         args: args,
         now: now,
         onEmergencyExit:
-            onEmergencyExit ?? () => _channel.invokeMethod('emergencyExit'),
-        onTimeUp: onTimeUp ?? () => _channel.invokeMethod('timeUp'),
+            onEmergencyExit ?? () => channel.invokeMethod('emergencyExit'),
+        onTimeUp: onTimeUp ?? () => channel.invokeMethod('timeUp'),
       ),
     );
   }
@@ -258,9 +269,8 @@ class _HoldToExitButtonState extends State<HoldToExitButton>
           Text(widget.label, style: Theme.of(context).textTheme.labelLarge),
           Text(
             widget.hint,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: scheme.onSurfaceVariant,
-            ),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: scheme.onSurfaceVariant),
           ),
         ],
       ),
