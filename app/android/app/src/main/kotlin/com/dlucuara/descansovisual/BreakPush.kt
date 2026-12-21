@@ -28,6 +28,21 @@ object BreakPush {
             .apply()
     }
 
+    /**
+     * The account signed in on this device, or `null` when signed out. Only
+     * pushes that [userId] sent are followed, so a signed-out device, or an
+     * account that stored this device's token as its own, cannot drive it.
+     */
+    fun setAccount(context: Context, userId: String?) {
+        val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (prefs.getString("account", null) == userId) return
+        prefs.edit()
+            .putString("account", userId)
+            // Change times of another account do not hold back this one's.
+            .remove("changedAt")
+            .apply()
+    }
+
     /** This device's push token, or `null` without Firebase. */
     fun token(context: Context, callback: (String?) -> Unit) {
         if (FirebaseApp.getApps(context).isEmpty()) {
@@ -39,12 +54,15 @@ object BreakPush {
         }
     }
 
-    /** Handles a push; called on a background thread, waits for the work. */
-    fun handle(context: Context, payload: JSONObject) {
+    /**
+     * Handles a push from the account [sender] (set by the server from the
+     * sender's session); called on a background thread, waits for the work.
+     */
+    fun handle(context: Context, payload: JSONObject, sender: String?) {
         val done = CountDownLatch(1)
         Handler(Looper.getMainLooper()).post {
             try {
-                apply(context.applicationContext, payload)
+                apply(context.applicationContext, payload, sender)
             } catch (e: JSONException) {
                 // Not a payload the app sends: ignore it.
             } finally {
@@ -54,13 +72,16 @@ object BreakPush {
         done.await(10, TimeUnit.SECONDS)
     }
 
-    private fun apply(context: Context, payload: JSONObject) {
+    private fun apply(context: Context, payload: JSONObject, sender: String?) {
         // The open app follows changes itself (realtime).
         if (MainActivity.inForeground) return
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        // Only the account signed in here; none when signed out.
+        val account = prefs.getString("account", null) ?: return
+        if (sender != account) return
         val now = System.currentTimeMillis()
         // The app never sends values outside the limits: drop the whole push.
         if (!isValid(payload, now)) return
-        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val template = prefs.getString("template", null)?.let(::JSONObject) ?: return
         // Pushes may arrive out of order: keep only the newest change.
         val changedAt = payload.optLong("changedAt", 0L)

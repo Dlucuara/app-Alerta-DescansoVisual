@@ -31,6 +31,9 @@ class SupabaseSyncBackend implements SyncBackend {
   String? get email => _client.auth.currentUser?.email;
 
   @override
+  String? get userId => _client.auth.currentUser?.id;
+
+  @override
   Stream<String?> get emailChanges =>
       _client.auth.onAuthStateChange.map((s) => s.session?.user.email);
 
@@ -189,6 +192,12 @@ class SupabaseSyncBackend implements SyncBackend {
       'platform': 'android',
       'updated_at': DateTime.now().toUtc().toIso8601String(),
     }, onConflict: 'user_id,device_id');
+  }
+
+  @override
+  Future<void> deletePushToken(String device) async {
+    // Row level security limits the delete to this account's rows.
+    await _client.from('push_tokens').delete().eq('device_id', device);
   }
 
   @override

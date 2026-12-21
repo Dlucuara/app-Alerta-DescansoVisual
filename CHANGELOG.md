@@ -35,6 +35,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Sync push (Firebase Cloud Messaging): a change made on one device reaches an Android phone with the app closed or asleep at once; it shows or ends the break and schedules the next one. Needs `google-services.json` (not in git), the `push_tokens` migration and the `notify-devices` Edge Function; without them sync works as before.
 
 ### Fixed
+- Sync security: a phone follows only pushes sent by the account signed in on it. The `notify-devices` function adds the sender's account from its session (deploy it again with this version), and signing out removes the device's push token and stops following pushes, also offline. Signing in to another account saves the token again.
 - Android security: a break push is ignored unless every value is one the app sends (known break kind, at most 15 min long, a repeating follow-up at least 30 min later, a change time not over 24 h ahead), and a stored follow-up is checked the same way. A crafted push can no longer keep the overlay coming back after the emergency exit, or leave it without one. The overlay also closes itself if its arguments cannot be read.
 - Light status bar icons on the dark break screen (Android).
 - Pausing and resuming no longer restarts the countdown; it continues where it stopped. Database schema 4 stores when the pause started.

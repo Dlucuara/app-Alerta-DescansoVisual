@@ -55,6 +55,9 @@ class FakeSyncBackend implements SyncBackend {
   String? get email => _email;
 
   @override
+  String? get userId => _email == null ? null : 'id-$_email';
+
+  @override
   Stream<String?> get emailChanges => _emails.stream;
 
   @override
@@ -137,6 +140,12 @@ class FakeSyncBackend implements SyncBackend {
   Future<void> savePushToken(String device, String token) async {
     _check();
     server.tokens[device] = token;
+  }
+
+  @override
+  Future<void> deletePushToken(String device) async {
+    _check();
+    server.tokens.remove(device);
   }
 
   @override

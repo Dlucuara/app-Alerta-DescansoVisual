@@ -29,6 +29,7 @@ final syncServiceProvider = Provider<SyncService?>((ref) {
     repo: ref.watch(breakRepositoryProvider),
     backend: backend,
     pushToken: alarms.isSupported ? alarms.pushToken : null,
+    pushAccount: alarms.isSupported ? alarms.setPushAccount : null,
   );
   ref.onDispose(service.dispose);
   return service;

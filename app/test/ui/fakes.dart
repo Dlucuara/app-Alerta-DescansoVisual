@@ -429,6 +429,12 @@ class FakeBreakAlarms implements BreakAlarms {
   @override
   Future<String?> pushToken() async => token;
 
+  /// The account given by [setPushAccount].
+  String? pushAccount;
+
+  @override
+  Future<void> setPushAccount(String? userId) async => pushAccount = userId;
+
   @override
   Future<bool> isBreakShowing() async => startedPlan != null;
 

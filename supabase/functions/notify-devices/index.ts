@@ -91,7 +91,9 @@ Deno.serve(async (req) => {
   if (!tokens?.length) return json({ sent: 0 });
 
   const bearer = await accessToken(sa);
-  const data = { plan: JSON.stringify(plan) };
+  // The sender's account, from the verified session: a device follows only
+  // pushes of the account signed in there (BreakPush.kt).
+  const data = { plan: JSON.stringify(plan), sender: userData.user.id };
   let sent = 0;
   for (const { device_id, token } of tokens) {
     const res = await fetch(

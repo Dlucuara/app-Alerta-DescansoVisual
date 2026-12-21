@@ -48,6 +48,7 @@ class SyncService {
     required this._backend,
     DateTime Function()? now,
     this.pushToken,
+    this.pushAccount,
     this.debounce = const Duration(milliseconds: 100),
     this.pullDelay = const Duration(milliseconds: 1500),
     this.refreshEvery = const Duration(minutes: 5),
@@ -62,6 +63,10 @@ class SyncService {
   /// Firebase); uploaded so other devices can wake it.
   final Future<String?> Function()? pushToken;
   String? _savedToken;
+
+  /// Tells the device which account it follows pushes from (`null`: none),
+  /// so a signed-out device, or another account, cannot drive it.
+  final Future<void> Function(String? userId)? pushAccount;
 
   /// Wait after a change before uploading, to group quick changes.
   final Duration debounce;
@@ -137,6 +142,15 @@ class SyncService {
   }
 
   Future<void> signOut() async {
+    // Stop following pushes first: this works offline too.
+    await _setPushAccount(null);
+    try {
+      await _backend.deletePushToken(await _repo.deviceId());
+    } catch (e) {
+      // Offline: the token stays on the server, but this device already
+      // ignores the account's pushes.
+      _log('could not remove the push token: $e');
+    }
     await _backend.signOut();
     await _repo.setEventsCursor(null);
     _onAccount(null);
@@ -145,6 +159,9 @@ class SyncService {
   void _onAccount(String? email, {bool force = false}) {
     if (!force && email == _email) return;
     _email = email;
+    // A new account needs this device's token saved again.
+    _savedToken = null;
+    unawaited(_setPushAccount(email == null ? null : _backend.userId));
     _stopListening?.call();
     _stopListening = null;
     _refreshTimer?.cancel();
@@ -320,6 +337,16 @@ class SyncService {
     } catch (e) {
       // Push not set up, or no connection: realtime and refresh still work.
       _log('push failed: $e');
+    }
+  }
+
+  Future<void> _setPushAccount(String? userId) async {
+    final set = pushAccount;
+    if (set == null) return;
+    try {
+      await set(userId);
+    } catch (e) {
+      _log('could not set the push account: $e');
     }
   }
 
