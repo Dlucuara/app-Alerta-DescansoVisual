@@ -5,6 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import com.google.firebase.FirebaseApp
 import com.google.firebase.messaging.FirebaseMessaging
+import org.json.JSONException
 import org.json.JSONObject
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -44,6 +45,8 @@ object BreakPush {
         Handler(Looper.getMainLooper()).post {
             try {
                 apply(context.applicationContext, payload)
+            } catch (e: JSONException) {
+                // Not a payload the app sends: ignore it.
             } finally {
                 done.countDown()
             }
@@ -54,6 +57,9 @@ object BreakPush {
     private fun apply(context: Context, payload: JSONObject) {
         // The open app follows changes itself (realtime).
         if (MainActivity.inForeground) return
+        val now = System.currentTimeMillis()
+        // The app never sends values outside the limits: drop the whole push.
+        if (!isValid(payload, now)) return
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val template = prefs.getString("template", null)?.let(::JSONObject) ?: return
         // Pushes may arrive out of order: keep only the newest change.
@@ -61,12 +67,15 @@ object BreakPush {
         if (changedAt < prefs.getLong("changedAt", 0L)) return
         prefs.edit().putLong("changedAt", changedAt).apply()
 
-        val now = System.currentTimeMillis()
         val ongoing = payload.optJSONObject("ongoing")
         if (ongoing != null) {
-            val end = ongoing.getLong("startedAt") + ongoing.getLong("durationMs")
+            val durationMs = ongoing.getLong("durationMs")
+            val end = ongoing.getLong("startedAt") + durationMs
             if (end > now) {
-                val plan = planFrom(template, ongoing).put("durationMs", end - now)
+                // A break never has more left than its length, also when the
+                // sender's clock is ahead of this one.
+                val left = minOf(end - now, durationMs)
+                val plan = planFrom(template, ongoing).put("durationMs", left)
                 BreakAlarms.cancel(context)
                 if (!BreakSession.isRunning(context) &&
                     plan.optBoolean("waitWhileBusy", true) &&
@@ -91,6 +100,26 @@ object BreakPush {
         } else {
             BreakAlarms.schedule(context, next.getLong("at"), planFrom(template, next))
         }
+    }
+
+    /**
+     * Whether [payload] holds only what the app sends (`push_payload.dart`):
+     * known kinds, durations a break can last, follow-ups that do not come
+     * back at once, and a change time that is not far in the future (one
+     * would make this device drop every later push).
+     */
+    internal fun isValid(payload: JSONObject, now: Long): Boolean {
+        if (!payload.has("changedAt")) return false
+        if (payload.optLong("changedAt", Long.MAX_VALUE) > now + BreakLimits.MAX_CLOCK_AHEAD_MS) return false
+        if (!payload.isNull("ongoing")) {
+            val ongoing = payload.optJSONObject("ongoing") ?: return false
+            if (!ongoing.has("startedAt") || !BreakLimits.isBreakWithFollowUp(ongoing)) return false
+        }
+        if (!payload.isNull("next")) {
+            val next = payload.optJSONObject("next") ?: return false
+            if (!next.has("at") || !BreakLimits.isBreakWithFollowUp(next)) return false
+        }
+        return true
     }
 
     /** [template] with the kind, duration and follow-up of [breakInfo]. */

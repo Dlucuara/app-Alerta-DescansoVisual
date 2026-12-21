@@ -180,6 +180,9 @@ object BreakSession {
      */
     fun scheduleFollowUp(context: Context, plan: JSONObject, endedAt: Long) {
         val followUp = plan.optJSONObject("followUp") ?: return
+        // A plan can come from a push: never a follow-up the app would not
+        // schedule, such as one that repeats right after the break.
+        if (!BreakLimits.isFollowUp(followUp)) return
         val next = JSONObject(plan.toString())
             .put("kind", followUp.getString("kind"))
             .put("durationMs", followUp.getLong("durationMs"))
