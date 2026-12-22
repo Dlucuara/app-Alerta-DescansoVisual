@@ -4,6 +4,7 @@ import 'package:descansovisual/core/core.dart';
 import 'package:descansovisual/data/break_repository.dart';
 import 'package:descansovisual/data/database.dart';
 import 'package:descansovisual/sync/sync_backend.dart';
+import 'package:descansovisual/sync/sync_codec.dart';
 import 'package:descansovisual/sync/sync_service.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -310,6 +311,39 @@ void main() {
       (await phone.repo.loadSchedulerState()).lastActiveBreakAt,
       DateTime(2026, 12, 11, 9, 30),
     );
+  });
+
+  test(
+    'a change missed while realtime was down arrives on reconnect',
+    () async {
+      phone.sync.start();
+      await phone.sync.whenIdle();
+      // Stored on the server while the phone was not listening: no
+      // realtime row reaches it.
+      final missed = SchedulerState(pausedAt: DateTime(2026, 12, 11, 9, 40));
+      server.docs[SyncDoc.schedulerState] = (
+        data: Map<String, dynamic>.from(schedulerStateToJson(missed)),
+        changedAt: DateTime(2026, 12, 11, 9, 40),
+      );
+      expect((await phone.repo.loadSchedulerState()).pausedAt, isNull);
+
+      phone.backend.reconnect();
+      await phone.sync.whenIdle();
+      expect(
+        (await phone.repo.loadSchedulerState()).pausedAt,
+        DateTime(2026, 12, 11, 9, 40),
+      );
+    },
+  );
+
+  test('a failed token refresh does not sign out or fail', () async {
+    phone.sync.start();
+    await phone.sync.whenIdle();
+    // Unhandled, this error would fail the test.
+    phone.backend.accountError(StateError('refresh failed: offline'));
+    await pumpEventQueue();
+    expect(phone.sync.status.phase, SyncPhase.synced);
+    expect(phone.sync.status.email, email);
   });
 
   test('a slow history download holds back no change', () async {

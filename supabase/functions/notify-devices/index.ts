@@ -78,6 +78,14 @@ Deno.serve(async (req) => {
   );
   if (!userData.user) return json({ error: "Not signed in" }, 401);
 
+  // At most 30 calls per minute and account (allow_notify in the limits
+  // migration), so one account cannot spend the project's push quota.
+  const { data: allowed, error: limitError } = await supabase.rpc(
+    "allow_notify",
+  );
+  if (limitError) return json({ error: limitError.message }, 500);
+  if (allowed !== true) return json({ error: "Too many requests" }, 429);
+
   const { device, plan } = await req.json();
   if (typeof device !== "string" || typeof plan !== "object") {
     return json({ error: "Expected { device, plan }" }, 400);
@@ -86,7 +94,9 @@ Deno.serve(async (req) => {
   const { data: tokens, error } = await supabase
     .from("push_tokens")
     .select("device_id, token")
-    .neq("device_id", device);
+    .neq("device_id", device)
+    // An account has at most 10 (limit_push_tokens).
+    .limit(10);
   if (error) return json({ error: error.message }, 500);
   if (!tokens?.length) return json({ sent: 0 });
 

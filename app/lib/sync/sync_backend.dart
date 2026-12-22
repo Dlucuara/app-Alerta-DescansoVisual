@@ -88,5 +88,12 @@ abstract interface class SyncBackend {
   /// returned function is called. For the settings and the scheduler state
   /// it passes the new row, so it can be applied without downloading it;
   /// for anything else both are `null`.
-  void Function() listen(void Function(SyncDoc? doc, RemoteDoc? row) onChange);
+  ///
+  /// Changes made while the connection was down are not sent again:
+  /// [onReconnect] is called each time listening resumes after a drop
+  /// (not the first time), so the caller can download them.
+  void Function() listen(
+    void Function(SyncDoc? doc, RemoteDoc? row) onChange, {
+    void Function()? onReconnect,
+  });
 }

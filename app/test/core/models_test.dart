@@ -35,6 +35,46 @@ void main() {
     expect(withActive(duration: const Duration(minutes: 16)).isValid, isFalse);
   });
 
+  test('isValid bounds the micro break, snooze and margin', () {
+    const s = BreakSettings();
+    BreakSettings withMicro({Duration? interval, Duration? duration}) =>
+        s.copyWith(
+          microBreak: s.microBreak.copyWith(
+            interval: interval,
+            duration: duration,
+          ),
+        );
+
+    expect(withMicro(interval: const Duration(minutes: 5)).isValid, isTrue);
+    expect(withMicro(interval: const Duration(minutes: 4)).isValid, isFalse);
+    expect(withMicro(interval: const Duration(minutes: 121)).isValid, isFalse);
+    expect(withMicro(duration: const Duration(seconds: 5)).isValid, isTrue);
+    expect(withMicro(duration: const Duration(seconds: 4)).isValid, isFalse);
+    expect(withMicro(duration: const Duration(minutes: 6)).isValid, isFalse);
+
+    expect(s.copyWith(snoozeDuration: Duration.zero).isValid, isFalse);
+    expect(
+      s.copyWith(snoozeDuration: const Duration(minutes: 30)).isValid,
+      isTrue,
+    );
+    expect(
+      s.copyWith(snoozeDuration: const Duration(minutes: 31)).isValid,
+      isFalse,
+    );
+    expect(s.copyWith(maxConsecutiveSnoozes: 10).isValid, isTrue);
+    expect(s.copyWith(maxConsecutiveSnoozes: 11).isValid, isFalse);
+    expect(s.copyWith(maxConsecutiveSnoozes: -1).isValid, isFalse);
+    expect(s.copyWith(microSkipMargin: Duration.zero).isValid, isTrue);
+    expect(
+      s.copyWith(microSkipMargin: const Duration(minutes: 31)).isValid,
+      isFalse,
+    );
+    expect(
+      s.copyWith(microSkipMargin: const Duration(minutes: -1)).isValid,
+      isFalse,
+    );
+  });
+
   test('appearance defaults, copyWith and equality', () {
     const a = Appearance();
     expect(a.theme, ThemeChoice.system);

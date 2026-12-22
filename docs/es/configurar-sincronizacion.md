@@ -6,7 +6,7 @@ La sincronización (v0.2, [ADR 0007](../adr/0007-shared-countdown-with-supabase.
 
 1. Crea un proyecto gratuito en [supabase.com](https://supabase.com).
 2. En **SQL Editor**, pega el contenido de [`supabase/migrations/20261211000000_sync.sql`](../../supabase/migrations/20261211000000_sync.sql) y ejecútalo. Crea las tablas, las políticas de seguridad por fila (cada cuenta ve solo sus datos), las funciones de subida y la publicación en tiempo real.
-3. Después ejecuta, en orden, los demás archivos de [`supabase/migrations/`](../../supabase/migrations/): `20261212000000_push_tokens.sql` (push, paso 4) y `20261213000000_away_outcome.sql` (permite que el historial registre el tiempo lejos del computador; sin él, el historial deja de sincronizarse en cuanto haya una entrada así).
+3. Después ejecuta, en orden, los demás archivos de [`supabase/migrations/`](../../supabase/migrations/): `20261212000000_push_tokens.sql` (push, paso 4), `20261213000000_away_outcome.sql` (permite que el historial registre el tiempo lejos del computador; sin él, el historial deja de sincronizarse en cuanto haya una entrada así) y `20261221000000_limits.sql` (límites por cuenta: tamaño de los datos, como máximo 10 dispositivos con push y 30 llamadas por minuto a `notify-devices`).
 
 ## 2. Entrar con un código por correo
 
@@ -50,7 +50,7 @@ Sin push, un celular con la app cerrada o dormido solo se pone al día al abrir 
 5. **Edge Functions → Deploy a new function → Via Editor**: llámala `notify-devices`, pega [`supabase/functions/notify-devices/index.ts`](../../supabase/functions/notify-devices/index.ts) y despliégala. (O con la CLI: `npx supabase functions deploy notify-devices --project-ref <project-ref>`.)
 6. Vuelve a instalar la app en el celular y ábrela una vez con la sesión iniciada, para que suba su token de push.
 
-Cuando cambie `index.ts`, vuelve a desplegar la función, a la vez que instalas la app nueva: un celular solo sigue los push que traen la cuenta que los envía, y es la función la que la añade.
+Cuando cambie `index.ts`, vuelve a desplegar la función, a la vez que instalas la app nueva: un celular solo sigue los push que traen la cuenta que los envía, y es la función la que la añade. Ejecuta `20261221000000_limits.sql` antes de desplegar la función actual: llama a `allow_notify`, que se define ahí, y falla sin ella.
 
 ## Cómo se comporta
 
