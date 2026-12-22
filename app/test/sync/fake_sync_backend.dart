@@ -160,8 +160,23 @@ class FakeSyncBackend implements SyncBackend {
   }
 
   @override
-  void Function() listen(void Function(SyncDoc?, RemoteDoc?) onChange) {
+  void Function() listen(
+    void Function(SyncDoc?, RemoteDoc?) onChange, {
+    void Function()? onReconnect,
+  }) {
     server._listeners.add(onChange);
-    return () => server._listeners.remove(onChange);
+    _onReconnect = onReconnect;
+    return () {
+      server._listeners.remove(onChange);
+      _onReconnect = null;
+    };
   }
+
+  void Function()? _onReconnect;
+
+  /// Simulates realtime coming back after a drop.
+  void reconnect() => _onReconnect?.call();
+
+  /// Simulates an error on the account stream (a failed token refresh).
+  void accountError(Object error) => _emails.addError(error);
 }

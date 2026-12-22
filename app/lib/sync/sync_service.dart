@@ -117,7 +117,12 @@ class SyncService {
     if (_started) return;
     _started = true;
     _repo.onLocalChange = requestSync;
-    _accountSub = _backend.emailChanges.listen(_onAccount);
+    _accountSub = _backend.emailChanges.listen(
+      _onAccount,
+      // A failed token refresh (offline, for example); the client retries
+      // on its own and the session stays.
+      onError: (Object e) => _log('account: $e'),
+    );
     _onAccount(_backend.email, force: true);
   }
 
@@ -170,7 +175,14 @@ class SyncService {
       _setStatus(const SyncStatus(SyncPhase.signedOut));
       return;
     }
-    _stopListening = _backend.listen(_onServerChange);
+    _stopListening = _backend.listen(
+      _onServerChange,
+      onReconnect: () {
+        // Changes made while realtime was down are not sent again.
+        _log('realtime back: catching up');
+        sync();
+      },
+    );
     _refreshTimer = Timer.periodic(refreshEvery, (_) => sync());
     sync();
   }

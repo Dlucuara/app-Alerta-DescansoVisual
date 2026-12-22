@@ -213,7 +213,10 @@ class SupabaseSyncBackend implements SyncBackend {
   }
 
   @override
-  void Function() listen(void Function(SyncDoc? doc, RemoteDoc? row) onChange) {
+  void Function() listen(
+    void Function(SyncDoc? doc, RemoteDoc? row) onChange, {
+    void Function()? onReconnect,
+  }) {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) return () {};
     final filter = PostgresChangeFilter(
@@ -237,8 +240,12 @@ class SupabaseSyncBackend implements SyncBackend {
             onChange(doc, doc == null ? null : _row(payload)),
       );
     }
+    var subscribedBefore = false;
     channel.subscribe((status, error) {
       debugPrint('Sync realtime: $status${error == null ? '' : ' $error'}');
+      if (status != RealtimeSubscribeStatus.subscribed) return;
+      if (subscribedBefore) onReconnect?.call();
+      subscribedBefore = true;
     });
     return () => _client.removeChannel(channel);
   }
