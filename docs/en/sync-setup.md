@@ -6,7 +6,7 @@ Sync (v0.2, [ADR 0007](../adr/0007-shared-countdown-with-supabase.md)) keeps one
 
 1. Create a free project at [supabase.com](https://supabase.com).
 2. In **SQL Editor**, paste the contents of [`supabase/migrations/20261211000000_sync.sql`](../../supabase/migrations/20261211000000_sync.sql) and run it. It creates the tables, the row level security policies (each account sees only its own data), the upload functions and the realtime publication.
-3. Then run, in order, the later files in [`supabase/migrations/`](../../supabase/migrations/): `20261212000000_push_tokens.sql` (push, step 4) and `20261213000000_away_outcome.sql` (lets the history record time away from the computer; without it the history stops syncing once there is such an entry).
+3. Then run, in order, the later files in [`supabase/migrations/`](../../supabase/migrations/): `20261212000000_push_tokens.sql` (push, step 4), `20261213000000_away_outcome.sql` (lets the history record time away from the computer; without it the history stops syncing once there is such an entry) and `20261221000000_limits.sql` (limits per account: data size, at most 10 devices with push, and 30 calls a minute to `notify-devices`).
 
 ## 2. Sign-in by emailed code
 
@@ -50,7 +50,7 @@ Without push, a phone with the app closed or asleep only catches up when the app
 5. **Edge Functions → Deploy a new function → Via Editor**: name it `notify-devices`, paste [`supabase/functions/notify-devices/index.ts`](../../supabase/functions/notify-devices/index.ts) and deploy. (Or with the CLI: `npx supabase functions deploy notify-devices --project-ref <project-ref>`.)
 6. Install the app on the phone again and open it once signed in, so it uploads its push token.
 
-When `index.ts` changes, deploy the function again, together with the new app: a phone follows only pushes that carry the sender's account, which the function adds.
+When `index.ts` changes, deploy the function again, together with the new app: a phone follows only pushes that carry the sender's account, which the function adds. Run `20261221000000_limits.sql` before deploying the current function: it calls `allow_notify`, defined there, and fails without it.
 
 ## How it behaves
 

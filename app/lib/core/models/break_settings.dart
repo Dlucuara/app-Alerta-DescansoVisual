@@ -20,6 +20,21 @@ final class BreakSettings {
   static const minActiveDuration = Duration(minutes: 1);
   static const maxActiveDuration = Duration(minutes: 15);
 
+  /// Allowed micro break interval and duration. Fixed in the UI (20-20-20);
+  /// the ranges leave room to make them configurable.
+  static const minMicroInterval = Duration(minutes: 5);
+  static const maxMicroInterval = Duration(minutes: 120);
+  static const minMicroDuration = Duration(seconds: 5);
+  static const maxMicroDuration = Duration(minutes: 5);
+
+  /// Allowed snooze length and snoozes in a row (RF-05).
+  static const minSnooze = Duration(minutes: 1);
+  static const maxSnooze = Duration(minutes: 30);
+  static const maxSnoozesInARow = 10;
+
+  /// Longest [microSkipMargin].
+  static const maxMicroSkipMargin = Duration(minutes: 30);
+
   final BreakRule activeBreak;
   final BreakRule microBreak;
   final ActiveHours activeHours;
@@ -33,16 +48,20 @@ final class BreakSettings {
   /// A micro break is not shown if an active break is due within this margin.
   final Duration microSkipMargin;
 
-  /// Whether the active break rule is inside the allowed ranges.
+  /// Whether every value is inside its allowed range. Settings from
+  /// another device that are not are ignored.
   bool get isValid =>
-      activeBreak.interval >= minActiveInterval &&
-      activeBreak.interval <= maxActiveInterval &&
-      activeBreak.duration >= minActiveDuration &&
-      activeBreak.duration <= maxActiveDuration &&
-      microBreak.interval > Duration.zero &&
-      microBreak.duration > Duration.zero &&
-      snoozeDuration > Duration.zero &&
-      maxConsecutiveSnoozes >= 0;
+      _within(activeBreak.interval, minActiveInterval, maxActiveInterval) &&
+      _within(activeBreak.duration, minActiveDuration, maxActiveDuration) &&
+      _within(microBreak.interval, minMicroInterval, maxMicroInterval) &&
+      _within(microBreak.duration, minMicroDuration, maxMicroDuration) &&
+      _within(snoozeDuration, minSnooze, maxSnooze) &&
+      maxConsecutiveSnoozes >= 0 &&
+      maxConsecutiveSnoozes <= maxSnoozesInARow &&
+      _within(microSkipMargin, Duration.zero, maxMicroSkipMargin);
+
+  static bool _within(Duration d, Duration min, Duration max) =>
+      d >= min && d <= max;
 
   BreakSettings copyWith({
     BreakRule? activeBreak,
