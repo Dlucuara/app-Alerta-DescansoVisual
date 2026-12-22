@@ -54,6 +54,10 @@ class MainActivity : FlutterActivity() {
                 )
                 "takeResults" -> result.success(BreakSession.takeResults(this))
                 "pushToken" -> BreakPush.token(this) { result.success(it) }
+                "setPushAccount" -> {
+                    BreakPush.setAccount(this, call.argument<String>("userId"))
+                    result.success(null)
+                }
                 "isBreakShowing" -> result.success(BreakSession.isRunning(this))
                 "isBusy" -> result.success(Busy.isBusy(this))
                 "endBreak" -> {

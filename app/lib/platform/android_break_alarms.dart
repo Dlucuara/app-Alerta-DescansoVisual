@@ -61,6 +61,10 @@ class AndroidBreakAlarms implements BreakAlarms {
   }
 
   @override
+  Future<void> setPushAccount(String? userId) =>
+      _channel.invokeMethod('setPushAccount', {'userId': userId});
+
+  @override
   Future<List<BreakResult>> takeResults() async {
     final raw = await _channel.invokeListMethod<Map>('takeResults') ?? [];
     return [

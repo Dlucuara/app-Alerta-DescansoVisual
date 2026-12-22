@@ -50,10 +50,13 @@ Without push, a phone with the app closed or asleep only catches up when the app
 5. **Edge Functions → Deploy a new function → Via Editor**: name it `notify-devices`, paste [`supabase/functions/notify-devices/index.ts`](../../supabase/functions/notify-devices/index.ts) and deploy. (Or with the CLI: `npx supabase functions deploy notify-devices --project-ref <project-ref>`.)
 6. Install the app on the phone again and open it once signed in, so it uploads its push token.
 
+When `index.ts` changes, deploy the function again, together with the new app: a phone follows only pushes that carry the sender's account, which the function adds.
+
 ## How it behaves
 
 - The newest change wins: settings and the countdown changed on a device replace the server's unless the server has a newer change. History entries are only added; a break that two devices showed at once is counted once.
 - Open apps hear about changes at once (realtime) and also check every 5 minutes and when they come to the foreground. Without a connection the app keeps working and uploads later.
 - A break that starts on one device (when due or with "Start break now") shows on the others for the time left. When it is completed, snoozed or skipped on one, it closes on the others, also the Android overlay.
 - Apps keep listening in the background (Windows tray, Android while the app is alive). With push set up (step 4), a phone with the app closed or asleep also follows each change at once: it shows or ends the break and schedules the next one. Without it, the phone catches up when the app opens.
+- A phone follows only pushes sent by the account signed in on it. After signing out, it removes its push token and ignores the account's pushes, also when signing out offline.
 - Free Supabase projects pause after a week without use; restore them from the dashboard.

@@ -41,6 +41,10 @@ abstract interface class SyncBackend {
   /// Email of the signed-in account, or `null` when signed out.
   String? get email;
 
+  /// Id of the signed-in account, or `null` when signed out. Pushes carry
+  /// the sender's id, and a device follows only its own account's.
+  String? get userId;
+
   /// Emits the email whenever the account changes (`null` on sign out).
   Stream<String?> get emailChanges;
 
@@ -73,6 +77,9 @@ abstract interface class SyncBackend {
 
   /// Stores this device's push token, so other devices can wake it.
   Future<void> savePushToken(String device, String token);
+
+  /// Removes this device's push token, so the account stops waking it.
+  Future<void> deletePushToken(String device);
 
   /// Sends [payload] by push to the account's other devices (not [device]).
   Future<void> notifyDevices(String device, Map<String, Object?> payload);

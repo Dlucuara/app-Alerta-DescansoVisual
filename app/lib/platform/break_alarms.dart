@@ -165,6 +165,10 @@ abstract interface class BreakAlarms {
   /// up (ADR 0007).
   Future<String?> pushToken();
 
+  /// The account signed in on this device (`null` when signed out). Android
+  /// follows only pushes sent by it.
+  Future<void> setPushAccount(String? userId);
+
   /// Removes the break shown over other apps without recording anything:
   /// it ended on another device (ADR 0007).
   Future<void> endBreak();
@@ -220,6 +224,9 @@ class NoopBreakAlarms implements BreakAlarms {
 
   @override
   Future<String?> pushToken() async => null;
+
+  @override
+  Future<void> setPushAccount(String? userId) async {}
 
   @override
   Future<bool> isBreakShowing() async => false;

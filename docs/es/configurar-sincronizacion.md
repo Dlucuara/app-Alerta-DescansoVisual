@@ -50,10 +50,13 @@ Sin push, un celular con la app cerrada o dormido solo se pone al día al abrir 
 5. **Edge Functions → Deploy a new function → Via Editor**: llámala `notify-devices`, pega [`supabase/functions/notify-devices/index.ts`](../../supabase/functions/notify-devices/index.ts) y despliégala. (O con la CLI: `npx supabase functions deploy notify-devices --project-ref <project-ref>`.)
 6. Vuelve a instalar la app en el celular y ábrela una vez con la sesión iniciada, para que suba su token de push.
 
+Cuando cambie `index.ts`, vuelve a desplegar la función, a la vez que instalas la app nueva: un celular solo sigue los push que traen la cuenta que los envía, y es la función la que la añade.
+
 ## Cómo se comporta
 
 - Gana el cambio más reciente: los ajustes y el contador cambiados en un dispositivo reemplazan los del servidor, salvo que el servidor tenga un cambio más nuevo. El historial solo se suma; un descanso que dos dispositivos mostraron a la vez cuenta una sola vez.
 - Las apps abiertas se enteran de los cambios al instante (tiempo real) y además revisan cada 5 minutos y al volver al primer plano. Sin conexión la app sigue funcionando y sube los cambios después.
 - Un descanso que empieza en un dispositivo (al tocar o con "Empezar descanso ahora") aparece en los demás por el tiempo que le queda. Si se completa, pospone o salta en uno, se cierra en los demás, también la capa de Android.
 - Las apps siguen escuchando en segundo plano (bandeja de Windows, Android mientras la app sigue viva). Con el push configurado (paso 4), un celular con la app cerrada o dormido también sigue cada cambio al instante: muestra o termina el descanso y programa el siguiente. Sin él, el celular se pone al día al abrir la app.
+- Un celular solo sigue los push que envía la cuenta con la que tiene la sesión iniciada. Al cerrar sesión borra su token de push e ignora los push de la cuenta, también si cierra sesión sin conexión.
 - Los proyectos gratuitos de Supabase se pausan tras una semana sin uso; se reactivan desde el panel.

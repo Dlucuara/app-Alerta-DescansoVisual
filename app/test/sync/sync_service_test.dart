@@ -246,6 +246,56 @@ void main() {
     expect(server.pushes, hasLength(1));
   });
 
+  test('signing out stops the account waking this device', () async {
+    String? account = 'unset';
+    final pushing = SyncService(
+      repo: phone.repo,
+      backend: phone.backend,
+      now: () => phone.clock,
+      pushToken: () async => 'phone-token',
+      pushAccount: (id) async => account = id,
+      debounce: const Duration(hours: 1),
+      refreshEvery: const Duration(hours: 1),
+      retryAfter: const Duration(hours: 1),
+    );
+    addTearDown(pushing.dispose);
+    pushing.start();
+    await pushing.whenIdle();
+    expect(account, phone.backend.userId);
+    expect(server.tokens, {await phone.repo.deviceId(): 'phone-token'});
+
+    await pushing.signOut();
+    expect(account, isNull);
+    expect(server.tokens, isEmpty);
+
+    // Signing in again saves the token again.
+    await pushing.sendCode(email);
+    await pushing.verifyCode(email, server.codes[email]!);
+    await pushing.whenIdle();
+    expect(account, phone.backend.userId);
+    expect(server.tokens, {await phone.repo.deviceId(): 'phone-token'});
+  });
+
+  test('signing out offline still stops following pushes', () async {
+    String? account = 'unset';
+    final pushing = SyncService(
+      repo: phone.repo,
+      backend: phone.backend,
+      now: () => phone.clock,
+      pushAccount: (id) async => account = id,
+      debounce: const Duration(hours: 1),
+      refreshEvery: const Duration(hours: 1),
+      retryAfter: const Duration(hours: 1),
+    );
+    addTearDown(pushing.dispose);
+    pushing.start();
+    await pushing.whenIdle();
+    phone.backend.offline = true;
+    await pushing.signOut();
+    expect(account, isNull);
+    expect(pushing.status.phase, SyncPhase.signedOut);
+  });
+
   test('a change heard by realtime applies without downloading', () async {
     phone.sync.start();
     await phone.sync.whenIdle();
