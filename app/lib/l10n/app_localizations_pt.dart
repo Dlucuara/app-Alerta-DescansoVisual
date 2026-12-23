@@ -651,4 +651,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get languageSystem => 'Conforme o dispositivo';
+
+  @override
+  String get timerStoppedInactive => 'O contador parou por inatividade';
+
+  @override
+  String get timerStoppedInactiveBody =>
+      'Este computador não foi usado por 2 horas.';
 }

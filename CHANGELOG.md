@@ -36,6 +36,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Windows: the break fills the screen of the monitor the app is on (FR-15), with a switch in Settings > This device, on by default. Database schema 12 adds `desktop_settings.full_screen_break`.
 - Weekly statistics (FR-16): History has a Day / Week switch. The week shows the share of active breaks rested, the change from the week before, a band of sky per day and the hours when most breaks are lost.
 - Language setting (FR-17): Spanish, English, Portuguese, French, German and Italian, or the device's. Database schema 13 adds `appearance.language`. The four new translations have not been reviewed by native speakers yet.
+- Forgotten timer (FR-18, ADR 0011): after 2 hours without using the PC the timer stops on every device, and a notification with a Start button says so on return. Database schema 14 adds `scheduler_state.stopped_by_inactivity`, which is synced.
 
 ### Fixed
 - Second security audit: synced scheduler state is checked like settings (break length, snoozes, no time more than a day ahead) and ignored otherwise, and a change dated more than a day ahead is refused by the app and the server. A new migration (`20261222000000_limits_fixes.sql`) also caps the history at 100,000 entries per account and makes the 10-device push limit hold for simultaneous requests.

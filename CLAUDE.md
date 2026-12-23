@@ -12,7 +12,7 @@
 
 - Client: Flutter (Dart) in `app/`, targets `windows` and `android` only.
 - Sync with Supabase (shared countdown; a break fires on every device at once). See ADR 0007 and `docs/en/sync-setup.md`. Project URL/key in `app/supabase.json` (git-ignored), passed with `--dart-define-from-file=supabase.json`; without it sync is off. Push to Android via Firebase: `app/android/app/google-services.json` (git-ignored) and the `notify-devices` Edge Function in `supabase/functions/`.
-- Decisions: `docs/adr/` (0001 Flutter, 0002 serverless MVP, 0003 Android break lock, 0004 Riverpod, 0005 Drift, 0006 Windows integration, 0007 shared countdown with Supabase, 0008 Android native alarms, 0009 Android break overlay, 0010 away with a phone linked).
+- Decisions: `docs/adr/` (0001 Flutter, 0002 serverless MVP, 0003 Android break lock, 0004 Riverpod, 0005 Drift, 0006 Windows integration, 0007 shared countdown with Supabase, 0008 Android native alarms, 0009 Android break overlay, 0010 away with a phone linked, 0011 stop when inactive).
 
 ## Layout
 

@@ -264,8 +264,9 @@ final class BreakScheduler {
       SchedulerState(lastActiveBreakAt: now, lastMicroBreakAt: now);
 
   /// Stops the countdown: no breaks until [start]. Clears any pause or
-  /// snooze.
-  SchedulerState stop() => const SchedulerState(running: false);
+  /// snooze. [byInactivity] when nobody asked for it (ADR 0011).
+  SchedulerState stop({bool byInactivity = false}) =>
+      SchedulerState(running: false, stoppedByInactivity: byInactivity);
 
   /// Starts counting from [now] for each break kind whose last break is
   /// missing or older than the current active window, so opening the app or
@@ -317,6 +318,7 @@ final class BreakScheduler {
       pausedUntil: state.pausedUntil,
       pausedIndefinitely: state.pausedIndefinitely,
       running: state.running,
+      stoppedByInactivity: state.stoppedByInactivity,
       ongoingBreak: state.ongoingBreak,
     );
   }

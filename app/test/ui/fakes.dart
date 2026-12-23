@@ -344,6 +344,12 @@ class FakeDesktopShell implements DesktopShell {
   }) async => calls.add('breakOver:$title');
 
   @override
+  Future<void> notifyStopped({
+    required String title,
+    required String body,
+  }) async => calls.add('stopped:$title');
+
+  @override
   Future<void> breakStarted({
     required String title,
     required String body,

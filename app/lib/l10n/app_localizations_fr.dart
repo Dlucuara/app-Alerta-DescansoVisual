@@ -654,4 +654,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get languageSystem => 'Selon l’appareil';
+
+  @override
+  String get timerStoppedInactive => 'Le compteur s’est arrêté pour inactivité';
+
+  @override
+  String get timerStoppedInactiveBody =>
+      'Cet ordinateur n’a pas été utilisé pendant 2 heures.';
 }

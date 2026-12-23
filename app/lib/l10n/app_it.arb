@@ -169,5 +169,7 @@
   "settingsDeviceSubtitle": "Quando aspettare e come appaiono le pause",
   "settingsAppearance": "Aspetto",
   "settingsLanguage": "Lingua",
-  "languageSystem": "Come sul dispositivo"
+  "languageSystem": "Come sul dispositivo",
+  "timerStoppedInactive": "Il contatore si è fermato per inattività",
+  "timerStoppedInactiveBody": "Questo computer non è stato usato per 2 ore."
 }

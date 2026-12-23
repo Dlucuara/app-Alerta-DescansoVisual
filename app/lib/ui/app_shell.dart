@@ -40,6 +40,10 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
   StreamSubscription<void>? _remoteChanges;
   final _away = AwayDetector();
   final _busy = BusyGate();
+  final _inactivity = InactivityDetector();
+
+  /// The countdown stopped by itself; the user hears about it when back.
+  bool _stoppedNotice = false;
 
   @override
   void initState() {
@@ -386,6 +390,10 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
 
   Future<void> _onTick(DateTime now) async {
     _updateTray(now);
+    if (_shell.detectsBusy) await _checkBusy(now);
+    if (!mounted) return;
+    await _checkInactive(now);
+    if (!mounted) return;
     await _checkAway(now);
     if (mounted) await _maybeStartBreak(ref.read(nowProvider)());
   }
@@ -394,9 +402,46 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
 
   /// Whether a break should wait because the user is, or just was, busy.
   Future<bool> _checkBusy(DateTime now) async {
-    if (!_waitWhileBusy) return false;
+    // On the desktop also when breaks do not wait, for [_checkInactive].
+    if (!_waitWhileBusy && !_shell.detectsBusy) return false;
     final busy = _alarms.isSupported ? await _alarms.isBusy() : _shell.isBusy();
-    return _busy.update(busy: busy, now: now);
+    return _busy.update(busy: busy, now: now) && _waitWhileBusy;
+  }
+
+  /// Windows: stops the countdown on every device when nobody used this
+  /// computer for two hours, and says so when the user is back (ADR 0011).
+  /// A video or a meeting counts as use.
+  Future<void> _checkInactive(DateTime now) async {
+    final input = _shell.idleTime();
+    final session = ref.read(breakControllerProvider).value;
+    if (input == null || session == null || _breakOpen) return;
+    final st = session.schedulerState;
+    if (_stoppedNotice && input < const Duration(minutes: 1)) {
+      _stoppedNotice = false;
+      if (st.stoppedByInactivity) await _notifyStopped();
+      return;
+    }
+    if (BreakScheduler.ongoingAt(st, now) != null) return;
+    final free = _busy.freeFor(now);
+    final inactive = _inactivity.update(
+      idle: free != null && free < input ? free : input,
+      now: now,
+      counting:
+          st.running && !BreakScheduler(session.settings).isPaused(st, now),
+      hours: session.settings.activeHours,
+    );
+    if (!inactive) return;
+    debugPrint('Nobody used this computer: the countdown stops');
+    _stoppedNotice = true;
+    await ref.read(breakControllerProvider.notifier).stop(byInactivity: true);
+  }
+
+  Future<void> _notifyStopped() {
+    final l10n = AppLocalizations.of(context);
+    return _shell.notifyStopped(
+      title: l10n.timerStoppedInactive,
+      body: l10n.timerStoppedInactiveBody,
+    );
   }
 
   /// Time without keyboard or mouse input, not counting time the user was
@@ -413,8 +458,6 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
   /// With a phone linked, only if that break came due while away: before
   /// that the user may have been on the phone.
   Future<void> _checkAway(DateTime now) async {
-    if (_shell.detectsBusy) await _checkBusy(now);
-    if (!mounted) return;
     final idle = _idleTime(now);
     if (idle == null) return;
     final away = _away.update(idle);

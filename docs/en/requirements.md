@@ -23,6 +23,7 @@ Platforms: Windows 10/11 and Android (phone and tablet). No account or internet 
 | FR-15 | Full-screen break (Windows) | Setting per device, on by default. The break fills the monitor the app window is on; other monitors stay as they are. When it ends, the window goes back to its size and place. Turned off, the break shows in the app window, on top of the others |
 | FR-16 | Weekly statistics | History has a Week view: the share of active breaks rested (done or away) out of those that ended, compared with the week before (the current week, with the same days), and a band of sky per day with a mark at each break. Skipped and interrupted breaks count as lost; snoozes and 20-20-20 breaks are shown apart. It says at what hours most breaks are lost, when there is such a pattern |
 | FR-17 | Language | Settings > Language: the device's (default) or always Spanish, English, Portuguese, French, German or Italian. Per device, not synced. It also changes the Windows tray menu, the notifications and the Android break layer. A device in any other language gets English |
+| FR-18 | Forgotten timer | Windows: after 2 h without using the computer the timer stops on every device. On return a notification says so, with a Start button; Home says it on every device. A video or a meeting (as in FR-14) is use, and time outside active hours does not count |
 
 ## Non-functional
 

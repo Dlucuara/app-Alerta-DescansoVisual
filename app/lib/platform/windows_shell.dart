@@ -24,6 +24,10 @@ class WindowsShell implements DesktopShell {
   static const _notificationGuid = '0f9c4f5e-6b0a-4f63-9a43-5f8f3c1d2e71';
   static const _breakNotificationId = 1;
   static const _breakOverNotificationId = 2;
+  static const _stoppedNotificationId = 3;
+
+  /// The "Start" button of a notification.
+  static const _startAction = 'start';
 
   final _notifications = FlutterLocalNotificationsPlugin();
   tray.TrayIcon? _trayIcon;
@@ -92,7 +96,10 @@ class WindowsShell implements DesktopShell {
           guid: _notificationGuid,
         ),
       ),
-      onDidReceiveNotificationResponse: (_) => actions.openWindow(),
+      onDidReceiveNotificationResponse: (response) =>
+          response.actionId == _startAction
+          ? actions.start()
+          : actions.openWindow(),
     );
 
     final icon = tray.TrayIcon.create();
@@ -174,7 +181,13 @@ class WindowsShell implements DesktopShell {
       _tooltip = tooltip;
       _trayIcon?.setTooltip(tooltip);
     }
-    if (status != _menuStatus) _buildMenu(status);
+    if (status == _menuStatus) return;
+    _buildMenu(status);
+    // Its "Start" button would restart a countdown already running.
+    // The icon exists once notifications are ready.
+    if (_trayIcon != null && status != TimerStatus.stopped) {
+      _notifications.cancel(id: _stoppedNotificationId);
+    }
   }
 
   @override
@@ -185,6 +198,22 @@ class WindowsShell implements DesktopShell {
         body: body,
         notificationDetails: const NotificationDetails(
           windows: WindowsNotificationDetails(),
+        ),
+      );
+
+  @override
+  Future<void> notifyStopped({required String title, required String body}) =>
+      _notifications.show(
+        id: _stoppedNotificationId,
+        title: title,
+        body: body,
+        notificationDetails: NotificationDetails(
+          windows: WindowsNotificationDetails(
+            actions: [
+              if (_texts case final texts?)
+                WindowsAction(content: texts.start, arguments: _startAction),
+            ],
+          ),
         ),
       );
 

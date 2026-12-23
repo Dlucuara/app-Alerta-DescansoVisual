@@ -23,6 +23,7 @@ final class SchedulerState {
     this.pausedUntil,
     this.pausedIndefinitely = false,
     this.running = true,
+    this.stoppedByInactivity = false,
     this.ongoingBreak,
   });
 
@@ -52,6 +53,10 @@ final class SchedulerState {
   /// running, across app restarts, until "Stop". A stopped timer has no next
   /// break.
   final bool running;
+
+  /// Whether the countdown stopped by itself because nobody used the
+  /// computer (ADR 0011), so every device can say why.
+  final bool stoppedByInactivity;
 
   /// The break showing now, set when it starts on any device and cleared by
   /// its outcome (and by start, stop, pause and resume). It may be past its
@@ -97,6 +102,7 @@ final class SchedulerState {
       other.pausedUntil == pausedUntil &&
       other.pausedIndefinitely == pausedIndefinitely &&
       other.running == running &&
+      other.stoppedByInactivity == stoppedByInactivity &&
       other.ongoingBreak == ongoingBreak;
 
   @override
@@ -109,6 +115,7 @@ final class SchedulerState {
     pausedUntil,
     pausedIndefinitely,
     running,
+    stoppedByInactivity,
     ongoingBreak,
   );
 
@@ -119,5 +126,6 @@ final class SchedulerState {
       'consecutiveSnoozes: $consecutiveSnoozes, pausedAt: $pausedAt, '
       'pausedUntil: $pausedUntil, '
       'pausedIndefinitely: $pausedIndefinitely, running: $running, '
+      'stoppedByInactivity: $stoppedByInactivity, '
       'ongoing: $ongoingBreak)';
 }

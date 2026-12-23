@@ -169,5 +169,7 @@
   "settingsDeviceSubtitle": "Cuándo esperar y cómo se muestran los descansos",
   "settingsAppearance": "Apariencia",
   "settingsLanguage": "Idioma",
-  "languageSystem": "Según el dispositivo"
+  "languageSystem": "Según el dispositivo",
+  "timerStoppedInactive": "El contador se detuvo por inactividad",
+  "timerStoppedInactiveBody": "No se usó este computador durante 2 horas."
 }

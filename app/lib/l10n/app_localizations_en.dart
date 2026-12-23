@@ -626,4 +626,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageSystem => 'Same as the device';
+
+  @override
+  String get timerStoppedInactive => 'The timer stopped due to inactivity';
+
+  @override
+  String get timerStoppedInactiveBody =>
+      'This computer was not used for 2 hours.';
 }

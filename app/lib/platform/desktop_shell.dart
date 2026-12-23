@@ -63,6 +63,10 @@ abstract interface class DesktopShell {
   /// The break ended on time: tell the user (notification with sound).
   Future<void> notifyBreakOver({required String title, required String body});
 
+  /// The countdown stopped by itself: tell the user, with a button to start
+  /// it again.
+  Future<void> notifyStopped({required String title, required String body});
+
   /// A break starts: notify and show the window in front of other windows.
   /// [notify] is false when the user started the break themselves. With
   /// [fullScreen] the window fills the monitor it is on until the break ends.
@@ -118,6 +122,12 @@ class NoopDesktopShell implements DesktopShell {
 
   @override
   Future<void> notifyBreakOver({
+    required String title,
+    required String body,
+  }) async {}
+
+  @override
+  Future<void> notifyStopped({
     required String title,
     required String body,
   }) async {}
