@@ -128,10 +128,10 @@ class BreakScene extends StatelessWidget {
                 const SizedBox(height: 32),
                 ConstrainedBox(
                   // Big enough to read from a step back; shrinks where the
-                  // title and the tip (about 180) need the room.
+                  // title and a two-line tip (200) need the room.
                   constraints: BoxConstraints(
                     maxWidth: 340,
-                    maxHeight: (box.maxHeight - 180).clamp(140.0, 300.0),
+                    maxHeight: (box.maxHeight - 200).clamp(140.0, 300.0),
                   ),
                   child: timer,
                 ),
