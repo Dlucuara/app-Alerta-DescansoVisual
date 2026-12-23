@@ -249,6 +249,12 @@ void main() {
     expect(await repo.watchFullScreenBreak().first, isFalse);
   });
 
+  test('keeps that the timer stopped by itself', () async {
+    const st = SchedulerState(running: false, stoppedByInactivity: true);
+    await repo.saveSchedulerState(st);
+    expect(await repo.loadSchedulerState(), st);
+  });
+
   test('start with system defaults to true and round trips', () async {
     expect(await repo.loadStartWithSystem(), isTrue);
     final expectation = expectLater(

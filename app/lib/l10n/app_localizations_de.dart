@@ -630,4 +630,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get languageSystem => 'Wie auf dem Gerät';
+
+  @override
+  String get timerStoppedInactive =>
+      'Der Timer wurde wegen Inaktivität gestoppt';
+
+  @override
+  String get timerStoppedInactiveBody =>
+      'Dieser Computer wurde 2 Stunden lang nicht benutzt.';
 }

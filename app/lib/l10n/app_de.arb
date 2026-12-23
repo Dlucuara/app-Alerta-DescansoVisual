@@ -169,5 +169,7 @@
   "settingsDeviceSubtitle": "Wann gewartet wird und wie Pausen erscheinen",
   "settingsAppearance": "Darstellung",
   "settingsLanguage": "Sprache",
-  "languageSystem": "Wie auf dem Gerät"
+  "languageSystem": "Wie auf dem Gerät",
+  "timerStoppedInactive": "Der Timer wurde wegen Inaktivität gestoppt",
+  "timerStoppedInactiveBody": "Dieser Computer wurde 2 Stunden lang nicht benutzt."
 }

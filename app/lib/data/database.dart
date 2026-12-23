@@ -71,6 +71,10 @@ class SchedulerStateTable extends Table {
   DateTimeColumn get ongoingStartedAt => dateTime().nullable()();
   IntColumn get ongoingDurationSeconds => integer().nullable()();
 
+  /// Added in schema 14: the timer stopped by itself (ADR 0011).
+  BoolColumn get stoppedByInactivity =>
+      boolean().withDefault(const Constant(false))();
+
   /// Added in schema 8 for sync (ADR 0007): when this row last changed on
   /// this device (milliseconds since epoch, 0 = never), and whether that
   /// change still has to be uploaded.
@@ -190,7 +194,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -262,6 +266,12 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from >= 3 && from < 13) {
         await m.addColumn(appearanceTable, appearanceTable.language);
+      }
+      if (from < 14) {
+        await m.addColumn(
+          schedulerStateTable,
+          schedulerStateTable.stoppedByInactivity,
+        );
       }
     },
   );

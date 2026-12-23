@@ -476,5 +476,7 @@
   "settingsDeviceSubtitle": "When to wait and how breaks show",
   "settingsAppearance": "Appearance",
   "settingsLanguage": "Language",
-  "languageSystem": "Same as the device"
+  "languageSystem": "Same as the device",
+  "timerStoppedInactive": "The timer stopped due to inactivity",
+  "timerStoppedInactiveBody": "This computer was not used for 2 hours."
 }

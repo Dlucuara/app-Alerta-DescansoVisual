@@ -57,6 +57,8 @@ void main() {
   test('stopped and paused scheduler state round trip', () {
     const s = SchedulerState(pausedIndefinitely: true, running: false);
     expect(schedulerStateFromJson(schedulerStateToJson(s)), s);
+    const inactive = SchedulerState(running: false, stoppedByInactivity: true);
+    expect(schedulerStateFromJson(schedulerStateToJson(inactive)), inactive);
     expect(schedulerStateFromJson({}), const SchedulerState());
   });
 }

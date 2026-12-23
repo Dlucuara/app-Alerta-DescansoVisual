@@ -212,6 +212,85 @@ void main() {
     });
   });
 
+  group('two hours without using the computer', () {
+    /// Moves the clock at once, as when the computer sleeps or time passes.
+    Future<void> jump(WidgetTester tester, Duration d) async {
+      clock.now = clock.now.add(d);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+    }
+
+    setUp(() {
+      clock.now = DateTime(2026, 12, 7, 9);
+      repo.schedulerState = SchedulerState(lastActiveBreakAt: clock.now);
+      shell.idle = Duration.zero;
+    });
+
+    testWidgets('stops the countdown and says so on return', (tester) async {
+      await pumpApp(tester, repo: repo, clock: clock, shell: shell);
+      await jump(tester, const Duration(seconds: 1));
+      shell.idle = const Duration(hours: 2);
+      await jump(tester, const Duration(hours: 2));
+      expect(repo.schedulerState.running, isFalse);
+      expect(repo.schedulerState.stoppedByInactivity, isTrue);
+      expect(shell.calls, isNot(contains(startsWith('stopped:'))));
+
+      shell.idle = Duration.zero;
+      await jump(tester, const Duration(hours: 1));
+      await jump(tester, const Duration(seconds: 1));
+      const text = 'El contador se detuvo por inactividad';
+      expect(shell.calls.where((c) => c == 'stopped:$text'), hasLength(1));
+      expect(find.text(text), findsOneWidget);
+      expect(shell.calls, isNot(contains('breakStarted:Pausa activa')));
+      expect(repo.events, isEmpty);
+
+      await tester.tap(find.text('Iniciar'));
+      await jump(tester, const Duration(seconds: 1));
+      expect(repo.schedulerState.running, isTrue);
+      expect(repo.schedulerState.stoppedByInactivity, isFalse);
+      await unmount(tester);
+    });
+
+    testWidgets('waking the computer does not start a break', (tester) async {
+      await pumpApp(tester, repo: repo, clock: clock, shell: shell);
+      await jump(tester, const Duration(seconds: 1));
+      await jump(tester, const Duration(hours: 8));
+      await jump(tester, const Duration(seconds: 1));
+      expect(repo.schedulerState.stoppedByInactivity, isTrue);
+      expect(shell.calls, contains(startsWith('stopped:')));
+      expect(shell.calls, isNot(contains('breakStarted:Pausa activa')));
+      await unmount(tester);
+    });
+
+    testWidgets('a video or a meeting is use, also when breaks do not wait', (
+      tester,
+    ) async {
+      repo.waitWhileBusy = false;
+      shell.busy = true;
+      await pumpApp(tester, repo: repo, clock: clock, shell: shell);
+      for (var i = 1; i <= 5; i++) {
+        shell.idle = Duration(minutes: 30 * i);
+        // No break in between: this test is about the countdown.
+        repo.schedulerState = SchedulerState(lastActiveBreakAt: clock.now);
+        await jump(tester, const Duration(minutes: 30));
+      }
+      expect(repo.schedulerState.running, isTrue);
+      await unmount(tester);
+    });
+
+    testWidgets('a timer the user stopped says only that', (tester) async {
+      await pumpApp(tester, repo: repo, clock: clock, shell: shell);
+      shell.actions!.stop();
+      shell.idle = const Duration(hours: 3);
+      await jump(tester, const Duration(hours: 3));
+      shell.idle = Duration.zero;
+      await jump(tester, const Duration(seconds: 1));
+      expect(find.text('Contador detenido'), findsOneWidget);
+      expect(shell.calls, isNot(contains(startsWith('stopped:'))));
+      await unmount(tester);
+    });
+  });
+
   testWidgets('a short time away changes nothing', (tester) async {
     await pumpApp(tester, repo: repo, clock: clock, shell: shell);
     final before = repo.schedulerState;

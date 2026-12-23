@@ -76,6 +76,7 @@ Map<String, Object?> schedulerStateToJson(SchedulerState s) => {
   'pausedUntil': _time(s.pausedUntil),
   'pausedIndefinitely': s.pausedIndefinitely,
   'running': s.running,
+  'stoppedByInactivity': s.stoppedByInactivity,
   'ongoingKind': s.ongoingBreak?.kind.name,
   'ongoingStartedAt': _time(s.ongoingBreak?.startedAt),
   'ongoingDurationSeconds': s.ongoingBreak?.duration.inSeconds,
@@ -98,6 +99,8 @@ SchedulerState schedulerStateFromJson(Map<String, dynamic> j) {
     pausedUntil: _parse(j['pausedUntil']),
     pausedIndefinitely: j['pausedIndefinitely'] == true,
     running: j['running'] != false,
+    // Missing when an older version of the app sent it.
+    stoppedByInactivity: j['stoppedByInactivity'] == true,
     ongoingBreak:
         ongoingKind != null && ongoingStart != null && ongoingSeconds is int
         ? (

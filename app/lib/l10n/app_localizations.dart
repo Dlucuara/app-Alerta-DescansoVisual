@@ -1122,6 +1122,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Same as the device'**
   String get languageSystem;
+
+  /// No description provided for @timerStoppedInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'The timer stopped due to inactivity'**
+  String get timerStoppedInactive;
+
+  /// No description provided for @timerStoppedInactiveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This computer was not used for 2 hours.'**
+  String get timerStoppedInactiveBody;
 }
 
 class _AppLocalizationsDelegate

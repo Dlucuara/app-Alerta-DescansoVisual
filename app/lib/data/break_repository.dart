@@ -121,6 +121,7 @@ class BreakRepository {
             pausedUntil: Value(s.pausedUntil),
             pausedIndefinitely: s.pausedIndefinitely,
             running: Value(s.running),
+            stoppedByInactivity: Value(s.stoppedByInactivity),
             ongoingKind: Value(s.ongoingBreak?.kind),
             ongoingStartedAt: Value(s.ongoingBreak?.startedAt),
             ongoingDurationSeconds: Value(s.ongoingBreak?.duration.inSeconds),
@@ -513,6 +514,7 @@ class BreakRepository {
       pausedUntil: r.pausedUntil,
       pausedIndefinitely: r.pausedIndefinitely,
       running: r.running,
+      stoppedByInactivity: r.stoppedByInactivity,
       ongoingBreak:
           ongoingKind != null && ongoingStart != null && ongoingSeconds != null
           ? (

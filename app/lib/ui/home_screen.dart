@@ -272,7 +272,12 @@ class _Status extends ConsumerWidget {
     final List<Widget> lines;
     if (state == _State.stopped) {
       lines = [
-        Text(l10n.timerStopped, style: title),
+        Text(
+          session.schedulerState.stoppedByInactivity
+              ? l10n.timerStoppedInactive
+              : l10n.timerStopped,
+          style: title,
+        ),
         const SizedBox(height: 8),
         Text(l10n.timerStoppedHint, style: body),
       ];
