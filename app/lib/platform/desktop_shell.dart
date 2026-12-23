@@ -61,14 +61,20 @@ abstract interface class DesktopShell {
   Future<void> notifyBreakOver({required String title, required String body});
 
   /// A break starts: notify and show the window in front of other windows.
-  /// [notify] is false when the user started the break themselves.
+  /// [notify] is false when the user started the break themselves. With
+  /// [fullScreen] the window fills the monitor it is on until the break ends.
   Future<void> breakStarted({
     required String title,
     required String body,
     bool notify = true,
+    bool fullScreen = false,
   });
 
-  /// The break ended: the window no longer stays on top.
+  /// Whether a break can fill the screen here.
+  bool get supportsFullScreenBreak;
+
+  /// The break ended: the window goes back to its size and place, and no
+  /// longer stays on top.
   Future<void> breakEnded();
 
   Future<void> setStartWithSystem(bool enabled);
@@ -115,7 +121,11 @@ class NoopDesktopShell implements DesktopShell {
     required String title,
     required String body,
     bool notify = true,
+    bool fullScreen = false,
   }) async {}
+
+  @override
+  bool get supportsFullScreenBreak => false;
 
   @override
   Future<void> breakEnded() async {}

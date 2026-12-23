@@ -310,7 +310,7 @@ class _SchedulePage extends ConsumerWidget {
 }
 
 /// What only applies to this device: waiting while busy, blocking apps and
-/// on-time alarms (Android), starting with Windows.
+/// on-time alarms (Android), full-screen breaks and starting with Windows.
 class _DevicePage extends ConsumerWidget {
   const _DevicePage();
 
@@ -318,6 +318,7 @@ class _DevicePage extends ConsumerWidget {
     final shell = ref.watch(desktopShellProvider);
     final alarms = ref.watch(breakAlarmsProvider);
     return shell.detectsBusy ||
+        shell.supportsFullScreenBreak ||
         alarms.isSupported ||
         shell.supportsStartWithSystem;
   }
@@ -341,6 +342,14 @@ class _DevicePage extends ConsumerWidget {
             ),
             value: ref.watch(waitWhileBusyProvider).value ?? true,
             onChanged: ref.read(breakRepositoryProvider).saveWaitWhileBusy,
+          ),
+        if (shell.supportsFullScreenBreak)
+          SwitchListTile(
+            secondary: const Icon(Icons.fullscreen),
+            title: Text(l10n.settingsFullScreen),
+            subtitle: Text(l10n.settingsFullScreenSubtitle),
+            value: ref.watch(fullScreenBreakProvider).value ?? true,
+            onChanged: ref.read(breakRepositoryProvider).saveFullScreenBreak,
           ),
         if (alarms.isSupported) ...[
           _OverlayTile(alarms: alarms),

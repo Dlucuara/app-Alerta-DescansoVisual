@@ -2726,8 +2726,28 @@ class $DesktopSettingsTableTable extends DesktopSettingsTable
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _fullScreenBreakMeta = const VerificationMeta(
+    'fullScreenBreak',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, startWithSystem, waitWhileBusy];
+  late final GeneratedColumn<bool> fullScreenBreak = GeneratedColumn<bool>(
+    'full_screen_break',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("full_screen_break" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    startWithSystem,
+    waitWhileBusy,
+    fullScreenBreak,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -2763,6 +2783,15 @@ class $DesktopSettingsTableTable extends DesktopSettingsTable
         ),
       );
     }
+    if (data.containsKey('full_screen_break')) {
+      context.handle(
+        _fullScreenBreakMeta,
+        fullScreenBreak.isAcceptableOrUnknown(
+          data['full_screen_break']!,
+          _fullScreenBreakMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2784,6 +2813,10 @@ class $DesktopSettingsTableTable extends DesktopSettingsTable
         DriftSqlType.bool,
         data['${effectivePrefix}wait_while_busy'],
       )!,
+      fullScreenBreak: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}full_screen_break'],
+      )!,
     );
   }
 
@@ -2800,10 +2833,14 @@ class DesktopSettingsRow extends DataClass
 
   /// Breaks wait while the user is busy. Added in schema 10.
   final bool waitWhileBusy;
+
+  /// Breaks fill the screen (Windows). Added in schema 12.
+  final bool fullScreenBreak;
   const DesktopSettingsRow({
     required this.id,
     required this.startWithSystem,
     required this.waitWhileBusy,
+    required this.fullScreenBreak,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2811,6 +2848,7 @@ class DesktopSettingsRow extends DataClass
     map['id'] = Variable<int>(id);
     map['start_with_system'] = Variable<bool>(startWithSystem);
     map['wait_while_busy'] = Variable<bool>(waitWhileBusy);
+    map['full_screen_break'] = Variable<bool>(fullScreenBreak);
     return map;
   }
 
@@ -2819,6 +2857,7 @@ class DesktopSettingsRow extends DataClass
       id: Value(id),
       startWithSystem: Value(startWithSystem),
       waitWhileBusy: Value(waitWhileBusy),
+      fullScreenBreak: Value(fullScreenBreak),
     );
   }
 
@@ -2831,6 +2870,7 @@ class DesktopSettingsRow extends DataClass
       id: serializer.fromJson<int>(json['id']),
       startWithSystem: serializer.fromJson<bool>(json['startWithSystem']),
       waitWhileBusy: serializer.fromJson<bool>(json['waitWhileBusy']),
+      fullScreenBreak: serializer.fromJson<bool>(json['fullScreenBreak']),
     );
   }
   @override
@@ -2840,6 +2880,7 @@ class DesktopSettingsRow extends DataClass
       'id': serializer.toJson<int>(id),
       'startWithSystem': serializer.toJson<bool>(startWithSystem),
       'waitWhileBusy': serializer.toJson<bool>(waitWhileBusy),
+      'fullScreenBreak': serializer.toJson<bool>(fullScreenBreak),
     };
   }
 
@@ -2847,10 +2888,12 @@ class DesktopSettingsRow extends DataClass
     int? id,
     bool? startWithSystem,
     bool? waitWhileBusy,
+    bool? fullScreenBreak,
   }) => DesktopSettingsRow(
     id: id ?? this.id,
     startWithSystem: startWithSystem ?? this.startWithSystem,
     waitWhileBusy: waitWhileBusy ?? this.waitWhileBusy,
+    fullScreenBreak: fullScreenBreak ?? this.fullScreenBreak,
   );
   DesktopSettingsRow copyWithCompanion(DesktopSettingsTableCompanion data) {
     return DesktopSettingsRow(
@@ -2861,6 +2904,9 @@ class DesktopSettingsRow extends DataClass
       waitWhileBusy: data.waitWhileBusy.present
           ? data.waitWhileBusy.value
           : this.waitWhileBusy,
+      fullScreenBreak: data.fullScreenBreak.present
+          ? data.fullScreenBreak.value
+          : this.fullScreenBreak,
     );
   }
 
@@ -2869,20 +2915,23 @@ class DesktopSettingsRow extends DataClass
     return (StringBuffer('DesktopSettingsRow(')
           ..write('id: $id, ')
           ..write('startWithSystem: $startWithSystem, ')
-          ..write('waitWhileBusy: $waitWhileBusy')
+          ..write('waitWhileBusy: $waitWhileBusy, ')
+          ..write('fullScreenBreak: $fullScreenBreak')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, startWithSystem, waitWhileBusy);
+  int get hashCode =>
+      Object.hash(id, startWithSystem, waitWhileBusy, fullScreenBreak);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is DesktopSettingsRow &&
           other.id == this.id &&
           other.startWithSystem == this.startWithSystem &&
-          other.waitWhileBusy == this.waitWhileBusy);
+          other.waitWhileBusy == this.waitWhileBusy &&
+          other.fullScreenBreak == this.fullScreenBreak);
 }
 
 class DesktopSettingsTableCompanion
@@ -2890,25 +2939,30 @@ class DesktopSettingsTableCompanion
   final Value<int> id;
   final Value<bool> startWithSystem;
   final Value<bool> waitWhileBusy;
+  final Value<bool> fullScreenBreak;
   const DesktopSettingsTableCompanion({
     this.id = const Value.absent(),
     this.startWithSystem = const Value.absent(),
     this.waitWhileBusy = const Value.absent(),
+    this.fullScreenBreak = const Value.absent(),
   });
   DesktopSettingsTableCompanion.insert({
     this.id = const Value.absent(),
     required bool startWithSystem,
     this.waitWhileBusy = const Value.absent(),
+    this.fullScreenBreak = const Value.absent(),
   }) : startWithSystem = Value(startWithSystem);
   static Insertable<DesktopSettingsRow> custom({
     Expression<int>? id,
     Expression<bool>? startWithSystem,
     Expression<bool>? waitWhileBusy,
+    Expression<bool>? fullScreenBreak,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (startWithSystem != null) 'start_with_system': startWithSystem,
       if (waitWhileBusy != null) 'wait_while_busy': waitWhileBusy,
+      if (fullScreenBreak != null) 'full_screen_break': fullScreenBreak,
     });
   }
 
@@ -2916,11 +2970,13 @@ class DesktopSettingsTableCompanion
     Value<int>? id,
     Value<bool>? startWithSystem,
     Value<bool>? waitWhileBusy,
+    Value<bool>? fullScreenBreak,
   }) {
     return DesktopSettingsTableCompanion(
       id: id ?? this.id,
       startWithSystem: startWithSystem ?? this.startWithSystem,
       waitWhileBusy: waitWhileBusy ?? this.waitWhileBusy,
+      fullScreenBreak: fullScreenBreak ?? this.fullScreenBreak,
     );
   }
 
@@ -2936,6 +2992,9 @@ class DesktopSettingsTableCompanion
     if (waitWhileBusy.present) {
       map['wait_while_busy'] = Variable<bool>(waitWhileBusy.value);
     }
+    if (fullScreenBreak.present) {
+      map['full_screen_break'] = Variable<bool>(fullScreenBreak.value);
+    }
     return map;
   }
 
@@ -2944,7 +3003,8 @@ class DesktopSettingsTableCompanion
     return (StringBuffer('DesktopSettingsTableCompanion(')
           ..write('id: $id, ')
           ..write('startWithSystem: $startWithSystem, ')
-          ..write('waitWhileBusy: $waitWhileBusy')
+          ..write('waitWhileBusy: $waitWhileBusy, ')
+          ..write('fullScreenBreak: $fullScreenBreak')
           ..write(')'))
         .toString();
   }
@@ -4553,12 +4613,14 @@ typedef $$DesktopSettingsTableTableCreateCompanionBuilder =
       Value<int> id,
       required bool startWithSystem,
       Value<bool> waitWhileBusy,
+      Value<bool> fullScreenBreak,
     });
 typedef $$DesktopSettingsTableTableUpdateCompanionBuilder =
     DesktopSettingsTableCompanion Function({
       Value<int> id,
       Value<bool> startWithSystem,
       Value<bool> waitWhileBusy,
+      Value<bool> fullScreenBreak,
     });
 
 class $$DesktopSettingsTableTableFilterComposer
@@ -4582,6 +4644,11 @@ class $$DesktopSettingsTableTableFilterComposer
 
   ColumnFilters<bool> get waitWhileBusy => $composableBuilder(
     column: $table.waitWhileBusy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get fullScreenBreak => $composableBuilder(
+    column: $table.fullScreenBreak,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -4609,6 +4676,11 @@ class $$DesktopSettingsTableTableOrderingComposer
     column: $table.waitWhileBusy,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get fullScreenBreak => $composableBuilder(
+    column: $table.fullScreenBreak,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$DesktopSettingsTableTableAnnotationComposer
@@ -4630,6 +4702,11 @@ class $$DesktopSettingsTableTableAnnotationComposer
 
   GeneratedColumn<bool> get waitWhileBusy => $composableBuilder(
     column: $table.waitWhileBusy,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get fullScreenBreak => $composableBuilder(
+    column: $table.fullScreenBreak,
     builder: (column) => column,
   );
 }
@@ -4680,20 +4757,24 @@ class $$DesktopSettingsTableTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<bool> startWithSystem = const Value.absent(),
                 Value<bool> waitWhileBusy = const Value.absent(),
+                Value<bool> fullScreenBreak = const Value.absent(),
               }) => DesktopSettingsTableCompanion(
                 id: id,
                 startWithSystem: startWithSystem,
                 waitWhileBusy: waitWhileBusy,
+                fullScreenBreak: fullScreenBreak,
               ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
                 required bool startWithSystem,
                 Value<bool> waitWhileBusy = const Value.absent(),
+                Value<bool> fullScreenBreak = const Value.absent(),
               }) => DesktopSettingsTableCompanion.insert(
                 id: id,
                 startWithSystem: startWithSystem,
                 waitWhileBusy: waitWhileBusy,
+                fullScreenBreak: fullScreenBreak,
               ),
           withReferenceMapper: (p0) => p0
               .map(

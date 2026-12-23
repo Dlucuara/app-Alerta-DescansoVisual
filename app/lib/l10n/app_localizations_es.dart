@@ -164,6 +164,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'No molestar o una llamada: el descanso espera a que termines';
 
   @override
+  String get settingsFullScreen => 'Descanso a pantalla completa';
+
+  @override
+  String get settingsFullScreenSubtitle =>
+      'El descanso ocupa el monitor donde está la app';
+
+  @override
   String get breakWaiting => 'En espera hasta que termines';
 
   @override

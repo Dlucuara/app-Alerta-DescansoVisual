@@ -226,6 +226,7 @@ void main() {
     expect(st.running, isFalse);
     expect(await BreakRepository(old).loadStartWithSystem(), isFalse);
     expect(await BreakRepository(old).watchWaitWhileBusy().first, isTrue);
+    expect(await BreakRepository(old).watchFullScreenBreak().first, isTrue);
   });
 
   test('wait while busy defaults to true and keeps the other choice', () async {
@@ -236,6 +237,16 @@ void main() {
     expect(await repo.loadStartWithSystem(), isFalse);
     await repo.saveStartWithSystem(true);
     expect(await repo.watchWaitWhileBusy().first, isFalse);
+  });
+
+  test('full-screen breaks default to true, kept with the others', () async {
+    expect(await repo.watchFullScreenBreak().first, isTrue);
+    await repo.saveWaitWhileBusy(false);
+    await repo.saveFullScreenBreak(false);
+    expect(await repo.watchFullScreenBreak().first, isFalse);
+    expect(await repo.watchWaitWhileBusy().first, isFalse);
+    await repo.saveWaitWhileBusy(true);
+    expect(await repo.watchFullScreenBreak().first, isFalse);
   });
 
   test('start with system defaults to true and round trips', () async {

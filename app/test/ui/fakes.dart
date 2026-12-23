@@ -112,6 +112,22 @@ class FakeBreakRepository implements BreakRepository {
     _changes.add(null);
   }
 
+  bool fullScreenBreak = true;
+
+  @override
+  Stream<bool> watchFullScreenBreak() async* {
+    yield fullScreenBreak;
+    await for (final _ in _changes.stream) {
+      yield fullScreenBreak;
+    }
+  }
+
+  @override
+  Future<void> saveFullScreenBreak(bool value) async {
+    fullScreenBreak = value;
+    _changes.add(null);
+  }
+
   @override
   Future<SchedulerState> loadSchedulerState() async => schedulerState;
 
@@ -314,7 +330,17 @@ class FakeDesktopShell implements DesktopShell {
     required String title,
     required String body,
     bool notify = true,
-  }) async => calls.add('breakStarted:$title${notify ? '' : ':silent'}');
+    bool fullScreen = false,
+  }) async {
+    calls.add('breakStarted:$title${notify ? '' : ':silent'}');
+    this.fullScreen = fullScreen;
+  }
+
+  /// Whether the last break filled the screen.
+  bool? fullScreen;
+
+  @override
+  bool get supportsFullScreenBreak => true;
 
   @override
   Future<void> breakEnded() async => calls.add('breakEnded');

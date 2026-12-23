@@ -13,6 +13,7 @@ On Windows the timer runs in-process (see architecture), so the app must keep ru
 - All of it lives behind the `DesktopShell` interface in `app/lib/platform/`; `WindowsShell` implements it and `NoopDesktopShell` is used on other platforms and in tests.
 - Behaviour chosen by the owner: the window's close button hides the window to the tray (changed on 2026-12-07; it first quit the app) and only "Quit" in the tray menu ends it; during a break the close button does nothing, so a break cannot be dodged without skipping it; "Start with Windows" is on by default and can be turned off in Settings; when started with Windows (`--hidden`) the app starts hidden in the tray; when a break is due it shows a notification and brings the break screen to the front, on top of other windows until the break ends.
 - The native runner (`app/windows/runner/`) allows a single instance (a second launch shows the existing window) and skips showing the window on start with `--hidden`.
+- Since 2026-12-22 the break fills the monitor the window is on (`Window.isFullScreen`, no new dependency), with a setting per PC, on by default (owner's choice). Other monitors are not covered: that would need one more window, and engine, per monitor. While our own break is in full screen, the busy check (FR-14) only looks at the microphone and camera.
 - The "start with Windows" preference is stored in the `desktop_settings` table (schema 5) and applied on every launch.
 
 ## Consequences

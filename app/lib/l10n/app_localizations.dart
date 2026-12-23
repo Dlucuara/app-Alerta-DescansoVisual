@@ -371,6 +371,18 @@ abstract class AppLocalizations {
   /// **'Do Not Disturb or a call: the break waits until you finish'**
   String get settingsWaitBusyAndroid;
 
+  /// No description provided for @settingsFullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-screen breaks'**
+  String get settingsFullScreen;
+
+  /// No description provided for @settingsFullScreenSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The break fills the monitor the app is on'**
+  String get settingsFullScreenSubtitle;
+
   /// No description provided for @breakWaiting.
   ///
   /// In en, this message translates to:
