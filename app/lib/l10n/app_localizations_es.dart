@@ -651,4 +651,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsAppearance => 'Apariencia';
+
+  @override
+  String get settingsLanguage => 'Idioma';
+
+  @override
+  String get languageSystem => 'Según el dispositivo';
 }

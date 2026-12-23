@@ -149,6 +149,7 @@ class BreakRepository {
             accent: a.accent,
             timerStyle: Value(a.timerStyle),
             themeChoice: Value(a.theme),
+            language: Value(a.language),
           ),
         );
   }
@@ -163,6 +164,7 @@ class BreakRepository {
           theme: r.themeChoice,
           accent: r.accent,
           timerStyle: r.timerStyle,
+          language: r.language,
         );
 
   // Desktop

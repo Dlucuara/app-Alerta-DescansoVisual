@@ -268,6 +268,7 @@ void main() {
 
     test('round trip and watch', () async {
       const look = Appearance(
+        language: AppLanguage.de,
         theme: ThemeChoice.light,
         accent: AccentColor.amber,
         timerStyle: TimerStyle.retro,

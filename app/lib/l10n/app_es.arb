@@ -167,5 +167,7 @@
   "settingsHoursRange": "De {start} a {end}",
   "settingsDevice": "Este dispositivo",
   "settingsDeviceSubtitle": "Cuándo esperar y cómo se muestran los descansos",
-  "settingsAppearance": "Apariencia"
+  "settingsAppearance": "Apariencia",
+  "settingsLanguage": "Idioma",
+  "languageSystem": "Según el dispositivo"
 }

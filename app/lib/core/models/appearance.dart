@@ -33,26 +33,34 @@ enum TimerStyle {
   minimal,
 }
 
-/// Look of the app: light or dark, the accent color and the timer style.
+/// Language of the app: the device's, or always one of them (ISO 639-1 codes).
+enum AppLanguage { system, es, en, pt, fr, de, it }
+
+/// Look of the app on this device: light or dark, the accent color, the timer
+/// style and the language.
 final class Appearance {
   const Appearance({
     this.theme = ThemeChoice.system,
     this.accent = AccentColor.teal,
     this.timerStyle = TimerStyle.classic,
+    this.language = AppLanguage.system,
   });
 
   final ThemeChoice theme;
   final AccentColor accent;
   final TimerStyle timerStyle;
+  final AppLanguage language;
 
   Appearance copyWith({
     ThemeChoice? theme,
     AccentColor? accent,
     TimerStyle? timerStyle,
+    AppLanguage? language,
   }) => Appearance(
     theme: theme ?? this.theme,
     accent: accent ?? this.accent,
     timerStyle: timerStyle ?? this.timerStyle,
+    language: language ?? this.language,
   );
 
   @override
@@ -60,13 +68,14 @@ final class Appearance {
       other is Appearance &&
       other.theme == theme &&
       other.accent == accent &&
-      other.timerStyle == timerStyle;
+      other.timerStyle == timerStyle &&
+      other.language == language;
 
   @override
-  int get hashCode => Object.hash(theme, accent, timerStyle);
+  int get hashCode => Object.hash(theme, accent, timerStyle, language);
 
   @override
   String toString() =>
       'Appearance(theme: $theme, accent: $accent, '
-      'timerStyle: $timerStyle)';
+      'timerStyle: $timerStyle, language: $language)';
 }

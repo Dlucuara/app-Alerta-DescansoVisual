@@ -32,7 +32,9 @@ void main() {
       '20000',
       'retro',
       'blue',
+      'fr',
     ]);
+    expect(args.language, AppLanguage.fr);
     expect(args.kind, BreakKind.micro);
     expect(args.endsAt, start);
     expect(args.duration, const Duration(seconds: 20));
@@ -43,7 +45,14 @@ void main() {
   test('rejects arguments the app never passes', () {
     final end = '${start.millisecondsSinceEpoch}';
     expect(
-      OverlayBreakArgs.tryParse(['nap', end, '20000', 'retro', 'blue']),
+      OverlayBreakArgs.tryParse([
+        'nap',
+        end,
+        '20000',
+        'retro',
+        'blue',
+        'system',
+      ]),
       isNull,
     );
     // Past the range of DateTime.
@@ -54,12 +63,20 @@ void main() {
         '20000',
         'retro',
         'blue',
+        'system',
       ]),
       isNull,
     );
     expect(OverlayBreakArgs.tryParse(['micro', end]), isNull);
     expect(
-      OverlayBreakArgs.tryParse(['micro', end, '20000', 'retro', 'blue'])?.kind,
+      OverlayBreakArgs.tryParse([
+        'micro',
+        end,
+        '20000',
+        'retro',
+        'blue',
+        'system',
+      ])?.kind,
       BreakKind.micro,
     );
   });

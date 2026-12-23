@@ -22,10 +22,11 @@ Platforms: Windows 10/11 and Android (phone and tablet). No account or internet 
 | FR-14 | Don't interrupt when busy | Setting per device, on by default. A break that comes due while the user is busy waits and shows once they have been free for about 30 s. Busy means, on Windows, a full-screen app or presentation, or an app using the microphone or the camera; on Android, Do Not Disturb or a call. Each device decides on its own: another device may still show the break. "Start break now" always works. On Windows, time busy is not time away (FR-13). On Android, a waiting break the user spends with the screen off for at least its duration (a night with Do Not Disturb) is logged as "away" and the count starts over, so it does not show when the phone is picked up |
 | FR-15 | Full-screen break (Windows) | Setting per device, on by default. The break fills the monitor the app window is on; other monitors stay as they are. When it ends, the window goes back to its size and place. Turned off, the break shows in the app window, on top of the others |
 | FR-16 | Weekly statistics | History has a Week view: the share of active breaks rested (done or away) out of those that ended, compared with the week before (the current week, with the same days), and a band of sky per day with a mark at each break. Skipped and interrupted breaks count as lost; snoozes and 20-20-20 breaks are shown apart. It says at what hours most breaks are lost, when there is such a pattern |
+| FR-17 | Language | Settings > Language: the device's (default) or always Spanish, English, Portuguese, French, German or Italian. Per device, not synced. It also changes the Windows tray menu, the notifications and the Android break layer. A device in any other language gets English |
 
 ## Non-functional
 
 - The scheduler is pure Dart with unit tests (≥ 80% coverage in `core/`).
 - On Android, the app requests notification and exact-alarm permissions and explains why.
-- UI strings in Spanish and English.
+- UI strings in the six languages of FR-17; a new string needs all of them.
 - Blocking asks for the "Display over other apps" permission on a screen that explains why; if denied, the app still works with notifications only.

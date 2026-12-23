@@ -19,6 +19,22 @@ Color accentSeed(AccentColor accent, {Color? system}) => switch (accent) {
   AccentColor.green => Colors.green,
 };
 
+/// The locale of a chosen language, or `null` to follow the device.
+Locale? localeOf(AppLanguage language) =>
+    language == AppLanguage.system ? null : Locale(language.name);
+
+/// Each language in its own words, so its speakers find it in any language.
+String languageName(AppLocalizations l10n, AppLanguage language) =>
+    switch (language) {
+      AppLanguage.system => l10n.languageSystem,
+      AppLanguage.es => 'Español',
+      AppLanguage.en => 'English',
+      AppLanguage.pt => 'Português',
+      AppLanguage.fr => 'Français',
+      AppLanguage.de => 'Deutsch',
+      AppLanguage.it => 'Italiano',
+    };
+
 String accentName(AppLocalizations l10n, AccentColor accent) =>
     switch (accent) {
       AccentColor.system => l10n.colorSystem,

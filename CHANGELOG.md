@@ -35,6 +35,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Sync push (Firebase Cloud Messaging): a change made on one device reaches an Android phone with the app closed or asleep at once; it shows or ends the break and schedules the next one. Needs `google-services.json` (not in git), the `push_tokens` migration and the `notify-devices` Edge Function; without them sync works as before.
 - Windows: the break fills the screen of the monitor the app is on (FR-15), with a switch in Settings > This device, on by default. Database schema 12 adds `desktop_settings.full_screen_break`.
 - Weekly statistics (FR-16): History has a Day / Week switch. The week shows the share of active breaks rested, the change from the week before, a band of sky per day and the hours when most breaks are lost.
+- Language setting (FR-17): Spanish, English, Portuguese, French, German and Italian, or the device's. Database schema 13 adds `appearance.language`. The four new translations have not been reviewed by native speakers yet.
 
 ### Fixed
 - Second security audit: synced scheduler state is checked like settings (break length, snoozes, no time more than a day ahead) and ignored otherwise, and a change dated more than a day ahead is refused by the app and the server. A new migration (`20261222000000_limits_fixes.sql`) also caps the history at 100,000 entries per account and makes the 10-device push limit hold for simultaneous requests.

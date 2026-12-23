@@ -162,6 +162,13 @@ class WindowsShell implements DesktopShell {
   }
 
   @override
+  void updateTexts(DesktopTexts texts) {
+    _texts = texts;
+    // Before the menu exists, [start] builds it with these texts.
+    if (_menuStatus case final status?) _buildMenu(status);
+  }
+
+  @override
   void updateStatus({required String tooltip, required TimerStatus status}) {
     if (tooltip != _tooltip) {
       _tooltip = tooltip;

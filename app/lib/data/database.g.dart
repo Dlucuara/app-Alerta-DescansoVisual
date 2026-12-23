@@ -2368,12 +2368,23 @@ class $AppearanceTableTable extends AppearanceTable
         defaultValue: Constant(ThemeChoice.system.name),
       ).withConverter<ThemeChoice>($AppearanceTableTable.$converterthemeChoice);
   @override
+  late final GeneratedColumnWithTypeConverter<AppLanguage, String> language =
+      GeneratedColumn<String>(
+        'language',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(AppLanguage.system.name),
+      ).withConverter<AppLanguage>($AppearanceTableTable.$converterlanguage);
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     darkMode,
     accent,
     timerStyle,
     themeChoice,
+    language,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2433,6 +2444,12 @@ class $AppearanceTableTable extends AppearanceTable
           data['${effectivePrefix}theme_choice'],
         )!,
       ),
+      language: $AppearanceTableTable.$converterlanguage.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}language'],
+        )!,
+      ),
     );
   }
 
@@ -2447,6 +2464,8 @@ class $AppearanceTableTable extends AppearanceTable
       const EnumNameConverter<TimerStyle>(TimerStyle.values);
   static JsonTypeConverter2<ThemeChoice, String, String> $converterthemeChoice =
       const EnumNameConverter<ThemeChoice>(ThemeChoice.values);
+  static JsonTypeConverter2<AppLanguage, String, String> $converterlanguage =
+      const EnumNameConverter<AppLanguage>(AppLanguage.values);
 }
 
 class AppearanceRow extends DataClass implements Insertable<AppearanceRow> {
@@ -2458,12 +2477,16 @@ class AppearanceRow extends DataClass implements Insertable<AppearanceRow> {
   /// Added in schema 11; replaces [darkMode], which is kept in step for
   /// older versions of the app.
   final ThemeChoice themeChoice;
+
+  /// Added in schema 13.
+  final AppLanguage language;
   const AppearanceRow({
     required this.id,
     required this.darkMode,
     required this.accent,
     required this.timerStyle,
     required this.themeChoice,
+    required this.language,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2485,6 +2508,11 @@ class AppearanceRow extends DataClass implements Insertable<AppearanceRow> {
         $AppearanceTableTable.$converterthemeChoice.toSql(themeChoice),
       );
     }
+    {
+      map['language'] = Variable<String>(
+        $AppearanceTableTable.$converterlanguage.toSql(language),
+      );
+    }
     return map;
   }
 
@@ -2495,6 +2523,7 @@ class AppearanceRow extends DataClass implements Insertable<AppearanceRow> {
       accent: Value(accent),
       timerStyle: Value(timerStyle),
       themeChoice: Value(themeChoice),
+      language: Value(language),
     );
   }
 
@@ -2515,6 +2544,9 @@ class AppearanceRow extends DataClass implements Insertable<AppearanceRow> {
       themeChoice: $AppearanceTableTable.$converterthemeChoice.fromJson(
         serializer.fromJson<String>(json['themeChoice']),
       ),
+      language: $AppearanceTableTable.$converterlanguage.fromJson(
+        serializer.fromJson<String>(json['language']),
+      ),
     );
   }
   @override
@@ -2532,6 +2564,9 @@ class AppearanceRow extends DataClass implements Insertable<AppearanceRow> {
       'themeChoice': serializer.toJson<String>(
         $AppearanceTableTable.$converterthemeChoice.toJson(themeChoice),
       ),
+      'language': serializer.toJson<String>(
+        $AppearanceTableTable.$converterlanguage.toJson(language),
+      ),
     };
   }
 
@@ -2541,12 +2576,14 @@ class AppearanceRow extends DataClass implements Insertable<AppearanceRow> {
     AccentColor? accent,
     TimerStyle? timerStyle,
     ThemeChoice? themeChoice,
+    AppLanguage? language,
   }) => AppearanceRow(
     id: id ?? this.id,
     darkMode: darkMode ?? this.darkMode,
     accent: accent ?? this.accent,
     timerStyle: timerStyle ?? this.timerStyle,
     themeChoice: themeChoice ?? this.themeChoice,
+    language: language ?? this.language,
   );
   AppearanceRow copyWithCompanion(AppearanceTableCompanion data) {
     return AppearanceRow(
@@ -2559,6 +2596,7 @@ class AppearanceRow extends DataClass implements Insertable<AppearanceRow> {
       themeChoice: data.themeChoice.present
           ? data.themeChoice.value
           : this.themeChoice,
+      language: data.language.present ? data.language.value : this.language,
     );
   }
 
@@ -2569,14 +2607,15 @@ class AppearanceRow extends DataClass implements Insertable<AppearanceRow> {
           ..write('darkMode: $darkMode, ')
           ..write('accent: $accent, ')
           ..write('timerStyle: $timerStyle, ')
-          ..write('themeChoice: $themeChoice')
+          ..write('themeChoice: $themeChoice, ')
+          ..write('language: $language')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode =>
-      Object.hash(id, darkMode, accent, timerStyle, themeChoice);
+      Object.hash(id, darkMode, accent, timerStyle, themeChoice, language);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2585,7 +2624,8 @@ class AppearanceRow extends DataClass implements Insertable<AppearanceRow> {
           other.darkMode == this.darkMode &&
           other.accent == this.accent &&
           other.timerStyle == this.timerStyle &&
-          other.themeChoice == this.themeChoice);
+          other.themeChoice == this.themeChoice &&
+          other.language == this.language);
 }
 
 class AppearanceTableCompanion extends UpdateCompanion<AppearanceRow> {
@@ -2594,12 +2634,14 @@ class AppearanceTableCompanion extends UpdateCompanion<AppearanceRow> {
   final Value<AccentColor> accent;
   final Value<TimerStyle> timerStyle;
   final Value<ThemeChoice> themeChoice;
+  final Value<AppLanguage> language;
   const AppearanceTableCompanion({
     this.id = const Value.absent(),
     this.darkMode = const Value.absent(),
     this.accent = const Value.absent(),
     this.timerStyle = const Value.absent(),
     this.themeChoice = const Value.absent(),
+    this.language = const Value.absent(),
   });
   AppearanceTableCompanion.insert({
     this.id = const Value.absent(),
@@ -2607,6 +2649,7 @@ class AppearanceTableCompanion extends UpdateCompanion<AppearanceRow> {
     required AccentColor accent,
     this.timerStyle = const Value.absent(),
     this.themeChoice = const Value.absent(),
+    this.language = const Value.absent(),
   }) : darkMode = Value(darkMode),
        accent = Value(accent);
   static Insertable<AppearanceRow> custom({
@@ -2615,6 +2658,7 @@ class AppearanceTableCompanion extends UpdateCompanion<AppearanceRow> {
     Expression<String>? accent,
     Expression<String>? timerStyle,
     Expression<String>? themeChoice,
+    Expression<String>? language,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2622,6 +2666,7 @@ class AppearanceTableCompanion extends UpdateCompanion<AppearanceRow> {
       if (accent != null) 'accent': accent,
       if (timerStyle != null) 'timer_style': timerStyle,
       if (themeChoice != null) 'theme_choice': themeChoice,
+      if (language != null) 'language': language,
     });
   }
 
@@ -2631,6 +2676,7 @@ class AppearanceTableCompanion extends UpdateCompanion<AppearanceRow> {
     Value<AccentColor>? accent,
     Value<TimerStyle>? timerStyle,
     Value<ThemeChoice>? themeChoice,
+    Value<AppLanguage>? language,
   }) {
     return AppearanceTableCompanion(
       id: id ?? this.id,
@@ -2638,6 +2684,7 @@ class AppearanceTableCompanion extends UpdateCompanion<AppearanceRow> {
       accent: accent ?? this.accent,
       timerStyle: timerStyle ?? this.timerStyle,
       themeChoice: themeChoice ?? this.themeChoice,
+      language: language ?? this.language,
     );
   }
 
@@ -2665,6 +2712,11 @@ class AppearanceTableCompanion extends UpdateCompanion<AppearanceRow> {
         $AppearanceTableTable.$converterthemeChoice.toSql(themeChoice.value),
       );
     }
+    if (language.present) {
+      map['language'] = Variable<String>(
+        $AppearanceTableTable.$converterlanguage.toSql(language.value),
+      );
+    }
     return map;
   }
 
@@ -2675,7 +2727,8 @@ class AppearanceTableCompanion extends UpdateCompanion<AppearanceRow> {
           ..write('darkMode: $darkMode, ')
           ..write('accent: $accent, ')
           ..write('timerStyle: $timerStyle, ')
-          ..write('themeChoice: $themeChoice')
+          ..write('themeChoice: $themeChoice, ')
+          ..write('language: $language')
           ..write(')'))
         .toString();
   }
@@ -4401,6 +4454,7 @@ typedef $$AppearanceTableTableCreateCompanionBuilder =
       required AccentColor accent,
       Value<TimerStyle> timerStyle,
       Value<ThemeChoice> themeChoice,
+      Value<AppLanguage> language,
     });
 typedef $$AppearanceTableTableUpdateCompanionBuilder =
     AppearanceTableCompanion Function({
@@ -4409,6 +4463,7 @@ typedef $$AppearanceTableTableUpdateCompanionBuilder =
       Value<AccentColor> accent,
       Value<TimerStyle> timerStyle,
       Value<ThemeChoice> themeChoice,
+      Value<AppLanguage> language,
     });
 
 class $$AppearanceTableTableFilterComposer
@@ -4447,6 +4502,12 @@ class $$AppearanceTableTableFilterComposer
     column: $table.themeChoice,
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
+
+  ColumnWithTypeConverterFilters<AppLanguage, AppLanguage, String>
+  get language => $composableBuilder(
+    column: $table.language,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 }
 
 class $$AppearanceTableTableOrderingComposer
@@ -4482,6 +4543,11 @@ class $$AppearanceTableTableOrderingComposer
     column: $table.themeChoice,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get language => $composableBuilder(
+    column: $table.language,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AppearanceTableTableAnnotationComposer
@@ -4513,6 +4579,9 @@ class $$AppearanceTableTableAnnotationComposer
         column: $table.themeChoice,
         builder: (column) => column,
       );
+
+  GeneratedColumnWithTypeConverter<AppLanguage, String> get language =>
+      $composableBuilder(column: $table.language, builder: (column) => column);
 }
 
 class $$AppearanceTableTableTableManager
@@ -4553,12 +4622,14 @@ class $$AppearanceTableTableTableManager
                 Value<AccentColor> accent = const Value.absent(),
                 Value<TimerStyle> timerStyle = const Value.absent(),
                 Value<ThemeChoice> themeChoice = const Value.absent(),
+                Value<AppLanguage> language = const Value.absent(),
               }) => AppearanceTableCompanion(
                 id: id,
                 darkMode: darkMode,
                 accent: accent,
                 timerStyle: timerStyle,
                 themeChoice: themeChoice,
+                language: language,
               ),
           createCompanionCallback:
               ({
@@ -4567,12 +4638,14 @@ class $$AppearanceTableTableTableManager
                 required AccentColor accent,
                 Value<TimerStyle> timerStyle = const Value.absent(),
                 Value<ThemeChoice> themeChoice = const Value.absent(),
+                Value<AppLanguage> language = const Value.absent(),
               }) => AppearanceTableCompanion.insert(
                 id: id,
                 darkMode: darkMode,
                 accent: accent,
                 timerStyle: timerStyle,
                 themeChoice: themeChoice,
+                language: language,
               ),
           withReferenceMapper: (p0) => p0
               .map(

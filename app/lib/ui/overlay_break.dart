@@ -20,15 +20,18 @@ final class OverlayBreakArgs {
     required this.duration,
     required this.timerStyle,
     required this.accent,
+    this.language = AppLanguage.system,
   });
 
-  /// Parses `[kind, endsAtMillis, durationMillis, timerStyle, accent]`.
+  /// Parses `[kind, endsAtMillis, durationMillis, timerStyle, accent,
+  /// language]`.
   factory OverlayBreakArgs.parse(List<String> args) => OverlayBreakArgs(
     kind: BreakKind.values.byName(args[0]),
     endsAt: DateTime.fromMillisecondsSinceEpoch(int.parse(args[1])),
     duration: Duration(milliseconds: int.parse(args[2])),
     timerStyle: TimerStyle.values.byName(args[3]),
     accent: AccentColor.values.byName(args[4]),
+    language: AppLanguage.values.byName(args[5]),
   );
 
   /// [OverlayBreakArgs.parse], or `null` when [args] are not ones the app
@@ -46,6 +49,7 @@ final class OverlayBreakArgs {
   final Duration duration;
   final TimerStyle timerStyle;
   final AccentColor accent;
+  final AppLanguage language;
 }
 
 /// Root of the second Flutter engine that draws the break over other apps
@@ -82,6 +86,7 @@ class OverlayBreakApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      locale: localeOf(args.language),
       localizationsDelegates: const [
         AppLocalizations.delegate,
         ...GlobalMaterialLocalizations.delegates,
