@@ -496,5 +496,11 @@
   "settingsGuidedBlink": "Guided blinking",
   "settingsGuidedBlinkSubtitle": "Up to 3 times a day, in breaks of 3 minutes or more. It may relieve dry eyes.",
   "settingsBlinkCues": "Sound and vibration",
-  "settingsBlinkCuesSubtitle": "To follow the blinking with your eyes closed"
+  "settingsBlinkCuesSubtitle": "To follow the blinking with your eyes closed",
+  "accountDelete": "Delete my account",
+  "accountDeleteTitle": "Delete your account?",
+  "accountDeleteBody": "The account {email} and its data on the server (settings, timer and history) will be deleted. This cannot be undone.",
+  "accountDeleteKeeps": "Each device keeps its own history, and your devices stop syncing.",
+  "accountDeleteConfirm": "Delete",
+  "accountDeleteFailed": "The account could not be deleted. Check the connection and try again."
 }

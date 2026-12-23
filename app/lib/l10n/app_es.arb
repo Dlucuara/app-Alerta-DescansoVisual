@@ -187,5 +187,11 @@
   "settingsGuidedBlink": "Parpadeo guiado",
   "settingsGuidedBlinkSubtitle": "Hasta 3 veces al día, en pausas de 3 minutos o más. Puede aliviar la sequedad de los ojos.",
   "settingsBlinkCues": "Sonido y vibración",
-  "settingsBlinkCuesSubtitle": "Para seguir el parpadeo con los ojos cerrados"
+  "settingsBlinkCuesSubtitle": "Para seguir el parpadeo con los ojos cerrados",
+  "accountDelete": "Borrar mi cuenta",
+  "accountDeleteTitle": "¿Borrar tu cuenta?",
+  "accountDeleteBody": "Se borrarán la cuenta {email} y sus datos en el servidor (ajustes, contador e historial). No se puede deshacer.",
+  "accountDeleteKeeps": "Cada dispositivo conserva su propio historial, y tus dispositivos dejan de sincronizarse.",
+  "accountDeleteConfirm": "Borrar",
+  "accountDeleteFailed": "No se pudo borrar la cuenta. Revisa la conexión e inténtalo de nuevo."
 }

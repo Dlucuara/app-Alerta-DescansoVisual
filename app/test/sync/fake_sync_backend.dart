@@ -89,6 +89,15 @@ class FakeSyncBackend implements SyncBackend {
   }
 
   @override
+  Future<void> deleteAccount() async {
+    _check();
+    server
+      ..docs.clear()
+      ..tokens.clear()
+      ..events.clear();
+  }
+
+  @override
   Future<RemoteDoc?> fetch(SyncDoc doc) async {
     _check();
     return server.docs[doc];

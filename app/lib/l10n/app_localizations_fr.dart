@@ -717,4 +717,26 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsBlinkCuesSubtitle =>
       'Pour suivre l’exercice les yeux fermés';
+
+  @override
+  String get accountDelete => 'Supprimer mon compte';
+
+  @override
+  String get accountDeleteTitle => 'Supprimer votre compte ?';
+
+  @override
+  String accountDeleteBody(Object email) {
+    return 'Le compte $email et ses données sur le serveur (paramètres, compteur et historique) seront supprimés. Cette action est irréversible.';
+  }
+
+  @override
+  String get accountDeleteKeeps =>
+      'Chaque appareil garde son propre historique, et vos appareils ne se synchronisent plus.';
+
+  @override
+  String get accountDeleteConfirm => 'Supprimer';
+
+  @override
+  String get accountDeleteFailed =>
+      'Impossible de supprimer le compte. Vérifiez la connexion et réessayez.';
 }

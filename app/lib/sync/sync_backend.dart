@@ -57,6 +57,10 @@ abstract interface class SyncBackend {
 
   Future<void> signOut();
 
+  /// Deletes the signed-in account and all its data on the server. The
+  /// session here stays until [signOut].
+  Future<void> deleteAccount();
+
   /// The shared document, or `null` if no device uploaded it yet.
   Future<RemoteDoc?> fetch(SyncDoc doc);
 

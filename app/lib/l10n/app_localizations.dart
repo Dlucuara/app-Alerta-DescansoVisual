@@ -1230,6 +1230,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'To follow the blinking with your eyes closed'**
   String get settingsBlinkCuesSubtitle;
+
+  /// No description provided for @accountDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account'**
+  String get accountDelete;
+
+  /// No description provided for @accountDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get accountDeleteTitle;
+
+  /// No description provided for @accountDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The account {email} and its data on the server (settings, timer and history) will be deleted. This cannot be undone.'**
+  String accountDeleteBody(Object email);
+
+  /// No description provided for @accountDeleteKeeps.
+  ///
+  /// In en, this message translates to:
+  /// **'Each device keeps its own history, and your devices stop syncing.'**
+  String get accountDeleteKeeps;
+
+  /// No description provided for @accountDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get accountDeleteConfirm;
+
+  /// No description provided for @accountDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The account could not be deleted. Check the connection and try again.'**
+  String get accountDeleteFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -187,5 +187,11 @@
   "settingsGuidedBlink": "Piscadas guiadas",
   "settingsGuidedBlinkSubtitle": "Até 3 vezes por dia, em pausas de 3 minutos ou mais. Pode aliviar o ressecamento dos olhos.",
   "settingsBlinkCues": "Som e vibração",
-  "settingsBlinkCuesSubtitle": "Para seguir as piscadas com os olhos fechados"
+  "settingsBlinkCuesSubtitle": "Para seguir as piscadas com os olhos fechados",
+  "accountDelete": "Excluir minha conta",
+  "accountDeleteTitle": "Excluir sua conta?",
+  "accountDeleteBody": "A conta {email} e seus dados no servidor (configurações, contador e histórico) serão excluídos. Não é possível desfazer.",
+  "accountDeleteKeeps": "Cada dispositivo mantém seu próprio histórico, e seus dispositivos deixam de sincronizar.",
+  "accountDeleteConfirm": "Excluir",
+  "accountDeleteFailed": "Não foi possível excluir a conta. Verifique a conexão e tente de novo."
 }

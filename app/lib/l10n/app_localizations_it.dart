@@ -715,4 +715,26 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settingsBlinkCuesSubtitle =>
       'Per seguire l’esercizio a occhi chiusi';
+
+  @override
+  String get accountDelete => 'Elimina il mio account';
+
+  @override
+  String get accountDeleteTitle => 'Eliminare il tuo account?';
+
+  @override
+  String accountDeleteBody(Object email) {
+    return 'L’account $email e i suoi dati sul server (impostazioni, contatore e cronologia) verranno eliminati. L’operazione non si può annullare.';
+  }
+
+  @override
+  String get accountDeleteKeeps =>
+      'Ogni dispositivo conserva la propria cronologia e i tuoi dispositivi non si sincronizzano più.';
+
+  @override
+  String get accountDeleteConfirm => 'Elimina';
+
+  @override
+  String get accountDeleteFailed =>
+      'Impossibile eliminare l’account. Controlla la connessione e riprova.';
 }

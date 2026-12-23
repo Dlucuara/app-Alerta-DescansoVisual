@@ -695,4 +695,26 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settingsBlinkCuesSubtitle =>
       'Um der Übung mit geschlossenen Augen zu folgen';
+
+  @override
+  String get accountDelete => 'Mein Konto löschen';
+
+  @override
+  String get accountDeleteTitle => 'Konto löschen?';
+
+  @override
+  String accountDeleteBody(Object email) {
+    return 'Das Konto $email und seine Daten auf dem Server (Einstellungen, Timer und Verlauf) werden gelöscht. Das lässt sich nicht rückgängig machen.';
+  }
+
+  @override
+  String get accountDeleteKeeps =>
+      'Jedes Gerät behält seinen eigenen Verlauf, und deine Geräte werden nicht mehr synchronisiert.';
+
+  @override
+  String get accountDeleteConfirm => 'Löschen';
+
+  @override
+  String get accountDeleteFailed =>
+      'Das Konto konnte nicht gelöscht werden. Prüfe die Verbindung und versuche es erneut.';
 }

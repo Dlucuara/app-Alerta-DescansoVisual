@@ -105,6 +105,9 @@ class SupabaseSyncBackend implements SyncBackend {
   Future<void> signOut() => _client.auth.signOut();
 
   @override
+  Future<void> deleteAccount() => _client.rpc<void>('delete_account');
+
+  @override
   Future<RemoteDoc?> fetch(SyncDoc doc) async {
     final row = await _client
         .from(_table(doc))

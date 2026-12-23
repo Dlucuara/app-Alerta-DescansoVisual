@@ -1,3 +1,5 @@
+import 'package:descansovisual/data/break_repository.dart';
+
 import 'dart:async';
 
 import 'package:descansovisual/core/core.dart';
@@ -72,6 +74,52 @@ void main() {
     await tester.tap(find.text('Cerrar sesión'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     expect(find.textContaining('Toca para entrar con tu correo'), findsOne);
+    await unmount(tester);
+  });
+
+  testWidgets('deletes the account after asking, and keeps the history here', (
+    tester,
+  ) async {
+    repo.events.add(
+      BreakEvent(
+        kind: BreakKind.active,
+        outcome: BreakOutcome.completed,
+        at: clock.now,
+      ),
+    );
+    repo.eventIds.add(newSyncId());
+    final backend = FakeSyncBackend(server, email: email);
+    server.tokens['phone'] = 'token';
+    await pumpApp(tester, repo: repo, clock: clock, sync: backend);
+    await openSettings(tester);
+    expect(server.events, isNotEmpty);
+
+    Future<void> tap(String text) async {
+      await tester.tap(find.text(text));
+      await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    }
+
+    await tap('Borrar mi cuenta');
+    expect(find.textContaining(email), findsWidgets);
+    await tap('Cancelar');
+    expect(server.events, isNotEmpty);
+
+    backend.offline = true;
+    await tap('Borrar mi cuenta');
+    await tap('Borrar');
+    expect(find.textContaining('No se pudo borrar la cuenta'), findsOneWidget);
+    expect(backend.email, email);
+
+    backend.offline = false;
+    await tap('Borrar');
+    expect(find.text('¿Borrar tu cuenta?'), findsNothing);
+    expect(find.text('Borrar mi cuenta'), findsNothing);
+    expect(find.textContaining('Toca para entrar con tu correo'), findsOne);
+    expect(backend.email, isNull);
+    expect(server.events, isEmpty);
+    expect(server.docs, isEmpty);
+    expect(server.tokens, isEmpty);
+    expect(repo.events, hasLength(1));
     await unmount(tester);
   });
 

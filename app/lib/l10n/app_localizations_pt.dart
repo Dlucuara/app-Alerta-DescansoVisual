@@ -714,4 +714,26 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settingsBlinkCuesSubtitle =>
       'Para seguir as piscadas com os olhos fechados';
+
+  @override
+  String get accountDelete => 'Excluir minha conta';
+
+  @override
+  String get accountDeleteTitle => 'Excluir sua conta?';
+
+  @override
+  String accountDeleteBody(Object email) {
+    return 'A conta $email e seus dados no servidor (configurações, contador e histórico) serão excluídos. Não é possível desfazer.';
+  }
+
+  @override
+  String get accountDeleteKeeps =>
+      'Cada dispositivo mantém seu próprio histórico, e seus dispositivos deixam de sincronizar.';
+
+  @override
+  String get accountDeleteConfirm => 'Excluir';
+
+  @override
+  String get accountDeleteFailed =>
+      'Não foi possível excluir a conta. Verifique a conexão e tente de novo.';
 }

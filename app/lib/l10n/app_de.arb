@@ -187,5 +187,11 @@
   "settingsGuidedBlink": "Geführtes Blinzeln",
   "settingsGuidedBlinkSubtitle": "Bis zu 3-mal am Tag, in Pausen ab 3 Minuten. Kann trockene Augen lindern.",
   "settingsBlinkCues": "Ton und Vibration",
-  "settingsBlinkCuesSubtitle": "Um der Übung mit geschlossenen Augen zu folgen"
+  "settingsBlinkCuesSubtitle": "Um der Übung mit geschlossenen Augen zu folgen",
+  "accountDelete": "Mein Konto löschen",
+  "accountDeleteTitle": "Konto löschen?",
+  "accountDeleteBody": "Das Konto {email} und seine Daten auf dem Server (Einstellungen, Timer und Verlauf) werden gelöscht. Das lässt sich nicht rückgängig machen.",
+  "accountDeleteKeeps": "Jedes Gerät behält seinen eigenen Verlauf, und deine Geräte werden nicht mehr synchronisiert.",
+  "accountDeleteConfirm": "Löschen",
+  "accountDeleteFailed": "Das Konto konnte nicht gelöscht werden. Prüfe die Verbindung und versuche es erneut."
 }
