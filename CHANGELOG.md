@@ -48,6 +48,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Sync delay between devices: a change heard by realtime is stored at once instead of waiting behind a sync in progress, settings and countdown no longer wait for the history download, and a change from another device only downloads the history afterwards (no full sync on both devices).
 
 ### Changed
+- Time away from the PC no longer counts as a break when a phone is linked, unless a break came due while away and could run whole (FR-13, ADR 0010): before, five minutes on the phone restarted the count on every device.
 - Break screen: the sun is larger, shows from the start and is whole when the break ends (Windows and Android). The Android emergency exit is one slim button that fills while held (still 3 s), so it no longer takes the sunrise's room.
 - New app icon: the eye over a dusk sky with the sun on the horizon, matching the redesigned Home. `tool/make_icons.py` now derives every size (Windows `.ico`, tray, Android legacy and full-bleed adaptive icon) from the owner's artwork in `tool/icon_source.png`; the themed (monochrome) and notification icons keep the eye outline.
 - The break screen (Windows) and the Android overlay share a new scene: the break starts at dusk, just after Home's sun has set, and the sky slowly turns to dawn while it runs, with the sun rising back at the end. The timer (any of the four styles) and the tip sit on the sky; Snooze, Skip or the emergency exit sit on the dark ground. Text keeps WCAG AA contrast throughout (tested).

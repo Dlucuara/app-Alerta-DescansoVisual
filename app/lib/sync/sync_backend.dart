@@ -81,6 +81,10 @@ abstract interface class SyncBackend {
   /// Removes this device's push token, so the account stops waking it.
   Future<void> deletePushToken(String device);
 
+  /// Whether the account has another device (not [device]) that can be woken
+  /// by push: a phone or tablet.
+  Future<bool> hasOtherPushDevice(String device);
+
   /// Sends [payload] by push to the account's other devices (not [device]).
   Future<void> notifyDevices(String device, Map<String, Object?> payload);
 

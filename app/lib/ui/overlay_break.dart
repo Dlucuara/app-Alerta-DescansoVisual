@@ -59,6 +59,7 @@ class OverlayBreakApp extends StatelessWidget {
     this.now = DateTime.now,
     this.onEmergencyExit,
     this.onTimeUp,
+    this.random,
   });
 
   final OverlayBreakArgs args;
@@ -70,6 +71,9 @@ class OverlayBreakApp extends StatelessWidget {
   /// Both default to telling Android through the overlay channel.
   final VoidCallback? onEmergencyExit;
   final VoidCallback? onTimeUp;
+
+  /// Picks the tip; for tests.
+  final Random? random;
 
   /// Tells Android about the break; see `BreakSession.kt`.
   static const channel = MethodChannel('descansovisual/overlay');
@@ -90,6 +94,7 @@ class OverlayBreakApp extends StatelessWidget {
         onEmergencyExit:
             onEmergencyExit ?? () => channel.invokeMethod('emergencyExit'),
         onTimeUp: onTimeUp ?? () => channel.invokeMethod('timeUp'),
+        random: random,
       ),
     );
   }

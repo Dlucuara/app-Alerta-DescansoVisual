@@ -1,8 +1,26 @@
+import 'dart:math';
+
 import 'package:descansovisual/core/core.dart';
 import 'package:descansovisual/ui/break_scene.dart';
+import 'package:descansovisual/ui/break_screen.dart';
 import 'package:descansovisual/ui/overlay_break.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+/// Always answers [value].
+class _FixedRandom implements Random {
+  _FixedRandom(this.value);
+  final int value;
+
+  @override
+  int nextInt(int max) => value;
+
+  @override
+  bool nextBool() => false;
+
+  @override
+  double nextDouble() => 0;
+}
 
 void main() {
   final start = DateTime(2026, 12, 8, 9);
@@ -47,8 +65,9 @@ void main() {
   });
 
   Future<({List<String> calls, void Function(Duration) tick})> pumpOverlay(
-    WidgetTester tester,
-  ) async {
+    WidgetTester tester, {
+    int? tip,
+  }) async {
     var now = start;
     final calls = <String>[];
     // A phone screen.
@@ -67,6 +86,7 @@ void main() {
         now: () => now,
         onEmergencyExit: () => calls.add('exit'),
         onTimeUp: () => calls.add('timeUp'),
+        random: tip == null ? null : _FixedRandom(tip),
       ),
     );
     await tester.pump();
@@ -101,14 +121,16 @@ void main() {
   });
 
   testWidgets('the sun has room and nothing needs scrolling', (tester) async {
-    await pumpOverlay(tester);
-    final sunrise = find.byWidgetPredicate(
-      (w) => w is CustomPaint && w.painter is SunrisePainter,
-    );
-    expect(tester.getSize(sunrise).height, greaterThan(200));
-    final scroll = tester.state<ScrollableState>(find.byType(Scrollable));
-    expect(scroll.position.maxScrollExtent, 0);
-    await tester.pumpWidget(const SizedBox());
+    for (var tip = 0; tip < breakTipCount; tip++) {
+      await pumpOverlay(tester, tip: tip);
+      final sunrise = find.byWidgetPredicate(
+        (w) => w is CustomPaint && w.painter is SunrisePainter,
+      );
+      expect(tester.getSize(sunrise).height, greaterThan(200));
+      final scroll = tester.state<ScrollableState>(find.byType(Scrollable));
+      expect(scroll.position.maxScrollExtent, 0, reason: 'tip $tip');
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   test('the sun shows from the start and is whole at the end', () {

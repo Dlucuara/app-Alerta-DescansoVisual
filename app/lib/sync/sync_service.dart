@@ -64,6 +64,13 @@ class SyncService {
   final Future<String?> Function()? pushToken;
   String? _savedToken;
 
+  bool? _phoneLinked;
+
+  /// Whether the account has a phone or tablet besides this device. Until
+  /// the server answers, a signed-in device assumes it does, so time that
+  /// may have been spent on the phone is not taken for a break.
+  bool get phoneLinked => _email != null && (_phoneLinked ?? true);
+
   /// Tells the device which account it follows pushes from (`null`: none),
   /// so a signed-out device, or another account, cannot drive it.
   final Future<void> Function(String? userId)? pushAccount;
@@ -166,6 +173,7 @@ class SyncService {
     _email = email;
     // A new account needs this device's token saved again.
     _savedToken = null;
+    _phoneLinked = null;
     unawaited(_setPushAccount(email == null ? null : _backend.userId));
     _stopListening?.call();
     _stopListening = null;
@@ -329,10 +337,23 @@ class SyncService {
     }
   }
 
-  /// The history, then this device's push token.
+  /// The history, then this device's push token and the account's phones.
   Future<void> _syncHistory(String device) async {
     if (await _syncEvents()) _remoteChanges.add(null);
     await _savePushToken(device);
+    await _checkPhone(device);
+  }
+
+  Future<void> _checkPhone(String device) async {
+    final email = _email;
+    try {
+      final linked = await _backend.hasOtherPushDevice(device);
+      // The answer may be for an account signed out meanwhile.
+      if (_email == email) _phoneLinked = linked;
+    } catch (e) {
+      // Keeps the last answer; asked again on the next sync.
+      _log('could not check for a phone: $e');
+    }
   }
 
   /// Wakes the other devices so they follow this change with the app closed.

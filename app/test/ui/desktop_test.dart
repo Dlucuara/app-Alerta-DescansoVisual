@@ -2,6 +2,7 @@ import 'package:descansovisual/core/core.dart';
 import 'package:descansovisual/platform/desktop_shell.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../sync/fake_sync_backend.dart';
 import 'fakes.dart';
 
 void main() {
@@ -115,6 +116,32 @@ void main() {
     expect(repo.events.single.kind, BreakKind.active);
     expect(repo.schedulerState.lastActiveBreakAt, clock.now);
     expect(shell.calls, isNot(contains('breakStarted:Pausa activa')));
+    await unmount(tester);
+  });
+
+  testWidgets('with a phone linked, being away before the break is due '
+      'does not count', (tester) async {
+    repo.schedulerState = SchedulerState(
+      lastActiveBreakAt: DateTime(2026, 12, 7, 8),
+    );
+    clock.now = DateTime(2026, 12, 7, 8, 30);
+    shell.idle = const Duration(minutes: 10);
+    final server = FakeSyncServer()
+      ..clock = clock.call
+      ..tokens['phone'] = 'token';
+    await pumpApp(
+      tester,
+      repo: repo,
+      clock: clock,
+      shell: shell,
+      sync: FakeSyncBackend(server, email: 'david@example.com'),
+    );
+    await advance(tester, clock, const Duration(seconds: 1));
+    shell.idle = Duration.zero;
+    await advance(tester, clock, const Duration(seconds: 1));
+    await tester.pump();
+    expect(repo.events, isEmpty);
+    expect(repo.schedulerState.lastActiveBreakAt, DateTime(2026, 12, 7, 8));
     await unmount(tester);
   });
 
