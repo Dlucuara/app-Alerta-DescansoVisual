@@ -720,4 +720,26 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingsBlinkCuesSubtitle =>
       'Para seguir el parpadeo con los ojos cerrados';
+
+  @override
+  String get accountDelete => 'Borrar mi cuenta';
+
+  @override
+  String get accountDeleteTitle => '¿Borrar tu cuenta?';
+
+  @override
+  String accountDeleteBody(Object email) {
+    return 'Se borrarán la cuenta $email y sus datos en el servidor (ajustes, contador e historial). No se puede deshacer.';
+  }
+
+  @override
+  String get accountDeleteKeeps =>
+      'Cada dispositivo conserva su propio historial, y tus dispositivos dejan de sincronizarse.';
+
+  @override
+  String get accountDeleteConfirm => 'Borrar';
+
+  @override
+  String get accountDeleteFailed =>
+      'No se pudo borrar la cuenta. Revisa la conexión e inténtalo de nuevo.';
 }

@@ -690,4 +690,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsBlinkCuesSubtitle =>
       'To follow the blinking with your eyes closed';
+
+  @override
+  String get accountDelete => 'Delete my account';
+
+  @override
+  String get accountDeleteTitle => 'Delete your account?';
+
+  @override
+  String accountDeleteBody(Object email) {
+    return 'The account $email and its data on the server (settings, timer and history) will be deleted. This cannot be undone.';
+  }
+
+  @override
+  String get accountDeleteKeeps =>
+      'Each device keeps its own history, and your devices stop syncing.';
+
+  @override
+  String get accountDeleteConfirm => 'Delete';
+
+  @override
+  String get accountDeleteFailed =>
+      'The account could not be deleted. Check the connection and try again.';
 }

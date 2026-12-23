@@ -6,7 +6,7 @@ La sincronización (v0.2, [ADR 0007](../adr/0007-shared-countdown-with-supabase.
 
 1. Crea un proyecto gratuito en [supabase.com](https://supabase.com).
 2. En **SQL Editor**, pega el contenido de [`supabase/migrations/20261211000000_sync.sql`](../../supabase/migrations/20261211000000_sync.sql) y ejecútalo. Crea las tablas, las políticas de seguridad por fila (cada cuenta ve solo sus datos), las funciones de subida y la publicación en tiempo real.
-3. Después ejecuta, en orden, los demás archivos de [`supabase/migrations/`](../../supabase/migrations/): `20261212000000_push_tokens.sql` (push, paso 4), `20261213000000_away_outcome.sql` (permite que el historial registre el tiempo lejos del computador; sin él, el historial deja de sincronizarse en cuanto haya una entrada así), `20261221000000_limits.sql` (límites por cuenta: tamaño de los datos, como máximo 10 dispositivos con push y 30 llamadas por minuto a `notify-devices`) y `20261222000000_limits_fixes.sql` (como máximo 100.000 entradas de historial por cuenta, y se rechazan los cambios fechados más de un día en el futuro).
+3. Después ejecuta, en orden, los demás archivos de [`supabase/migrations/`](../../supabase/migrations/): `20261212000000_push_tokens.sql` (push, paso 4), `20261213000000_away_outcome.sql` (permite que el historial registre el tiempo lejos del computador; sin él, el historial deja de sincronizarse en cuanto haya una entrada así), `20261221000000_limits.sql` (límites por cuenta: tamaño de los datos, como máximo 10 dispositivos con push y 30 llamadas por minuto a `notify-devices`) y `20261222000000_limits_fixes.sql` (como máximo 100.000 entradas de historial por cuenta, y se rechazan los cambios fechados más de un día en el futuro). Por último, `20261223000000_delete_account.sql` permite borrar la cuenta desde la app (RF-20).
 
 ## 2. Entrar con un código por correo
 
@@ -22,7 +22,21 @@ La app pide un correo y después el código que Supabase envía a ese correo; no
 
    Sin `{{ .Token }}` el correo solo trae un enlace, que la app no usa.
 
-Para editar las plantillas hace falta un servidor de correo propio (**Authentication → Emails → SMTP Settings**). Gmail lo rechaza salvo con contraseña de aplicación, y aun así puede bloquear los servidores de Supabase. Es más sencillo un servicio de correo para apps, por ejemplo [Resend](https://resend.com) (plan gratuito): regístrate con el correo con el que vas a entrar, crea una API key y pon host `smtp.resend.com`, puerto `465`, usuario `resend`, contraseña la API key y remitente `onboarding@resend.dev`. Sin dominio verificado, Resend solo envía al correo de tu cuenta, suficiente para una persona.
+Si tus usuarios hablan idiomas distintos, usa un texto corto con ambos: la plantilla es la misma para todos.
+
+Para editar las plantillas, y para enviar a personas fuera de tu equipo de Supabase, hace falta un servicio de correo propio en **Authentication → Emails → SMTP Settings**. Opciones gratuitas:
+
+| | A quién le llega el código | Remitente |
+| --- | --- | --- |
+| [Resend](https://resend.com), sin dominio | Solo a tu correo de Resend | `onboarding@resend.dev` |
+| [Brevo](https://www.brevo.com), sin dominio | A cualquiera; unos 300 correos al día | Brevo cambia tu dirección por una suya, así que más correos pueden caer en spam |
+| Cualquiera de los dos, con dominio propio | A cualquiera | `no-reply@` tu dominio: lo más fiable |
+
+**Brevo sin dominio:** crea una cuenta y, en **Senders, Domains & Dedicated IPs**, agrega un remitente con un correo tuyo y confírmalo con el código que te envían. En **Settings → SMTP & API → SMTP**, genera una clave SMTP. En Supabase pon host `smtp-relay.brevo.com`, puerto `587`, usuario el login que muestra esa página de Brevo, contraseña la clave SMTP y como remitente el correo que confirmaste. Es posible que Brevo tenga que aprobar la cuenta nueva antes de enviar.
+
+**Resend:** crea una API key y pon host `smtp.resend.com`, puerto `465`, usuario `resend` y contraseña la API key.
+
+Después revisa **Authentication → Rate Limits**: con un servicio propio, Supabase empieza en 30 correos por hora para todo el proyecto. Prueba con un correo que no sea el tuyo y mira también en spam.
 
 ## 3. Conectar la app
 

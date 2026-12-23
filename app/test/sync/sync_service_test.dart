@@ -216,6 +216,26 @@ void main() {
     },
   );
 
+  test(
+    'a sync that fails after the account is deleted stays signed out',
+    () async {
+      pc.sync.start();
+      await pc.sync.whenIdle();
+      final gate = Completer<void>();
+      pc.backend.eventsGate = gate.future;
+      final syncing = pc.sync.sync();
+      await pumpEventQueue();
+
+      await pc.sync.deleteAccount();
+      expect(pc.sync.status.phase, SyncPhase.signedOut);
+      gate.completeError(StateError('the account is gone'));
+      await syncing;
+      await pc.sync.whenIdle();
+      expect(pc.sync.status.phase, SyncPhase.signedOut);
+      expect(server.docs, isEmpty);
+    },
+  );
+
   test('an uploaded change is pushed to the other devices', () async {
     final pushing = SyncService(
       repo: phone.repo,

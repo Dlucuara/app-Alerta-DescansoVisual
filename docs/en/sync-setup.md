@@ -6,7 +6,7 @@ Sync (v0.2, [ADR 0007](../adr/0007-shared-countdown-with-supabase.md)) keeps one
 
 1. Create a free project at [supabase.com](https://supabase.com).
 2. In **SQL Editor**, paste the contents of [`supabase/migrations/20261211000000_sync.sql`](../../supabase/migrations/20261211000000_sync.sql) and run it. It creates the tables, the row level security policies (each account sees only its own data), the upload functions and the realtime publication.
-3. Then run, in order, the later files in [`supabase/migrations/`](../../supabase/migrations/): `20261212000000_push_tokens.sql` (push, step 4), `20261213000000_away_outcome.sql` (lets the history record time away from the computer; without it the history stops syncing once there is such an entry), `20261221000000_limits.sql` (limits per account: data size, at most 10 devices with push, and 30 calls a minute to `notify-devices`) and `20261222000000_limits_fixes.sql` (at most 100,000 history entries per account, and changes dated more than a day ahead are refused).
+3. Then run, in order, the later files in [`supabase/migrations/`](../../supabase/migrations/): `20261212000000_push_tokens.sql` (push, step 4), `20261213000000_away_outcome.sql` (lets the history record time away from the computer; without it the history stops syncing once there is such an entry), `20261221000000_limits.sql` (limits per account: data size, at most 10 devices with push, and 30 calls a minute to `notify-devices`) and `20261222000000_limits_fixes.sql` (at most 100,000 history entries per account, and changes dated more than a day ahead are refused). Last, `20261223000000_delete_account.sql` lets users delete their account from the app (FR-20).
 
 ## 2. Sign-in by emailed code
 
@@ -22,7 +22,21 @@ The app asks for an email and then for the code Supabase sends to it; there is n
 
    Without `{{ .Token }}` the email only has a link, which the app does not use.
 
-Editing the templates needs your own mail server (**Authentication → Emails → SMTP Settings**). Gmail rejects it unless you use an app password, and even then may block Supabase's servers. A transactional mail service is simpler; for example [Resend](https://resend.com) (free tier): sign up with the email you will sign in with, create an API key, and set host `smtp.resend.com`, port `465`, user `resend`, password the API key, sender `onboarding@resend.dev`. Without a verified domain, Resend only sends to your own account email, which is enough for one person.
+Use one short text with both languages if your users speak different ones: the template is the same for everybody.
+
+Editing the templates, and sending to anyone outside your Supabase team, needs your own mail service in **Authentication → Emails → SMTP Settings**. Free options:
+
+| | Who gets the code | Sender |
+| --- | --- | --- |
+| [Resend](https://resend.com), no domain | Only your own Resend email | `onboarding@resend.dev` |
+| [Brevo](https://www.brevo.com), no domain | Anyone; about 300 emails a day | Brevo replaces your address with one of its own, so more emails may land in spam |
+| Either, with your own domain | Anyone | `no-reply@` your domain: the most reliable |
+
+**Brevo without a domain:** create an account, and in **Senders, Domains & Dedicated IPs** add a sender with an email of yours and confirm it with the code they send. In **Settings → SMTP & API → SMTP**, generate an SMTP key. In Supabase set host `smtp-relay.brevo.com`, port `587`, user the login shown on that Brevo page, password the SMTP key, and as sender the email you confirmed. New accounts may need Brevo's approval before they can send.
+
+**Resend:** create an API key and set host `smtp.resend.com`, port `465`, user `resend`, password the API key.
+
+Then check **Authentication → Rate Limits**: with your own mail service Supabase starts at 30 emails an hour for the whole project. Test with an email that is not yours, and look in spam too.
 
 ## 3. Connect the app
 

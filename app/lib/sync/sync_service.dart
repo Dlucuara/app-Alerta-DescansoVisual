@@ -168,6 +168,22 @@ class SyncService {
     _onAccount(null);
   }
 
+  /// Deletes the account and its data on the server, then signs out (FR-20).
+  /// This device keeps its own settings, countdown and history. Throws if
+  /// the server did not delete it; then nothing changes here.
+  Future<void> deleteAccount() async {
+    await _backend.deleteAccount();
+    await _setPushAccount(null);
+    try {
+      await _backend.signOut();
+    } catch (e) {
+      // The account is gone; the client drops the session before calling.
+      _log('sign out after deleting the account: $e');
+    }
+    await _repo.setEventsCursor(null);
+    _onAccount(null);
+  }
+
   void _onAccount(String? email, {bool force = false}) {
     if (!force && email == _email) return;
     _email = email;
@@ -274,6 +290,12 @@ class SyncService {
       _active--;
     }
     if (_active > 0) return;
+    if (_backend.email != email) {
+      // Signed out meanwhile: this result is about the previous account. A
+      // new account has its own sync queued.
+      _roundFailed = false;
+      return;
+    }
     if (_roundFailed) {
       _roundFailed = false;
       _setStatus(

@@ -40,14 +40,115 @@ class SyncTile extends ConsumerWidget {
       SyncPhase.failed => (Icons.cloud_off, l10n.syncStatusFailed(email)),
       _ => (Icons.cloud_done_outlined, l10n.syncStatusSynced(email)),
     };
-    return ListTile(
-      leading: Icon(icon),
-      title: Text(l10n.syncTitle),
-      subtitle: Text(text),
-      onTap: service.sync,
-      trailing: TextButton(
-        onPressed: service.signOut,
-        child: Text(l10n.syncSignOut),
+    return Column(
+      children: [
+        ListTile(
+          leading: Icon(icon),
+          title: Text(l10n.syncTitle),
+          subtitle: Text(text),
+          onTap: service.sync,
+          trailing: TextButton(
+            onPressed: service.signOut,
+            child: Text(l10n.syncSignOut),
+          ),
+        ),
+        ListTile(
+          leading: const Icon(Icons.delete_outline),
+          title: Text(l10n.accountDelete),
+          onTap: () => showDialog<void>(
+            context: context,
+            builder: (_) => DeleteAccountDialog(service: service, email: email),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Asks before deleting the account, and says so if it could not (FR-20).
+class DeleteAccountDialog extends StatefulWidget {
+  const DeleteAccountDialog({
+    super.key,
+    required this.service,
+    required this.email,
+  });
+
+  final SyncService service;
+  final String email;
+
+  @override
+  State<DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
+  bool _busy = false;
+  bool _failed = false;
+
+  Future<void> _delete() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _failed = false;
+    });
+    try {
+      await widget.service.deleteAccount();
+      if (mounted) Navigator.of(context).pop();
+    } catch (e) {
+      debugPrint('Delete account: $e');
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _failed = true;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return PopScope(
+      canPop: !_busy,
+      child: AlertDialog(
+        scrollable: true,
+        title: Text(l10n.accountDeleteTitle),
+        content: SizedBox(
+          width: 360,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.accountDeleteBody(widget.email)),
+              const SizedBox(height: 12),
+              Text(l10n.accountDeleteKeeps),
+              if (_failed) ...[
+                const SizedBox(height: 12),
+                Text(
+                  l10n.accountDeleteFailed,
+                  style: TextStyle(color: scheme.error),
+                ),
+              ],
+              if (_busy) ...[
+                const SizedBox(height: 12),
+                const LinearProgressIndicator(),
+              ],
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: _busy ? null : () => Navigator.of(context).pop(),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: scheme.error,
+              foregroundColor: scheme.onError,
+            ),
+            onPressed: _busy ? null : _delete,
+            child: Text(l10n.accountDeleteConfirm),
+          ),
+        ],
       ),
     );
   }

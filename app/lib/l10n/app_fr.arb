@@ -187,5 +187,11 @@
   "settingsGuidedBlink": "Clignements guidés",
   "settingsGuidedBlinkSubtitle": "Jusqu’à 3 fois par jour, pendant les pauses de 3 minutes ou plus. Peut soulager la sécheresse des yeux.",
   "settingsBlinkCues": "Son et vibration",
-  "settingsBlinkCuesSubtitle": "Pour suivre l’exercice les yeux fermés"
+  "settingsBlinkCuesSubtitle": "Pour suivre l’exercice les yeux fermés",
+  "accountDelete": "Supprimer mon compte",
+  "accountDeleteTitle": "Supprimer votre compte ?",
+  "accountDeleteBody": "Le compte {email} et ses données sur le serveur (paramètres, compteur et historique) seront supprimés. Cette action est irréversible.",
+  "accountDeleteKeeps": "Chaque appareil garde son propre historique, et vos appareils ne se synchronisent plus.",
+  "accountDeleteConfirm": "Supprimer",
+  "accountDeleteFailed": "Impossible de supprimer le compte. Vérifiez la connexion et réessayez."
 }
