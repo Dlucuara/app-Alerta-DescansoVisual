@@ -3,9 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/core.dart';
 import '../l10n/app_localizations.dart';
+import 'day_band.dart';
 import 'format.dart';
+import 'history_week.dart';
 import 'providers.dart';
-import 'sky.dart';
 
 IconData outcomeIcon(BreakOutcome o) => switch (o) {
   BreakOutcome.completed => Icons.check_circle_outline,
@@ -23,26 +24,26 @@ String outcomeLabel(AppLocalizations l10n, BreakOutcome o) => switch (o) {
   BreakOutcome.away => l10n.outcomeAway,
 };
 
-/// Whether the eyes actually rested: a finished break or time away.
-bool rested(BreakOutcome o) =>
-    o == BreakOutcome.completed || o == BreakOutcome.away;
+/// "2 done", "1 away from the screen"...
+String outcomeCount(AppLocalizations l10n, BreakOutcome o, int n) =>
+    switch (o) {
+      BreakOutcome.completed => l10n.todayCompleted(n),
+      BreakOutcome.snoozed => l10n.todaySnoozed(n),
+      BreakOutcome.skipped => l10n.todaySkipped(n),
+      BreakOutcome.interrupted => l10n.todayInterrupted(n),
+      BreakOutcome.away => l10n.todayAway(n),
+    };
 
-/// "2 done", "1 away from the screen"... for the outcomes that happened, in a
-/// fixed order (RF-09).
+/// [outcomeCount] for the outcomes that happened, in a fixed order (RF-09).
 List<String> outcomeCounts(AppLocalizations l10n, List<BreakEvent> events) => [
   for (final o in BreakOutcome.values)
     if (events.where((e) => e.outcome == o).length case final n when n > 0)
-      switch (o) {
-        BreakOutcome.completed => l10n.todayCompleted(n),
-        BreakOutcome.snoozed => l10n.todaySnoozed(n),
-        BreakOutcome.skipped => l10n.todaySkipped(n),
-        BreakOutcome.interrupted => l10n.todayInterrupted(n),
-        BreakOutcome.away => l10n.todayAway(n),
-      },
+      outcomeCount(l10n, o, n),
 ];
 
 /// Break history by day: the day drawn as a band of sky with a mark at each
-/// break, then the list. Arrows or a swipe change the day (RF-09).
+/// break, then the list (RF-09); or by week, in numbers (FR-16). Arrows or a
+/// swipe change the day or the week.
 class HistoryScreen extends ConsumerStatefulWidget {
   const HistoryScreen({super.key});
 
@@ -52,6 +53,7 @@ class HistoryScreen extends ConsumerStatefulWidget {
 
 class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   late DateTime _day;
+  bool _week = false;
 
   @override
   void initState() {
@@ -63,95 +65,134 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   void _moveDay(int days) =>
       setState(() => _day = DateTime(_day.year, _day.month, _day.day + days));
 
+  /// The same day of another week, not past today.
+  void _moveWeek(int weeks) {
+    final now = ref.read(nowProvider)();
+    final today = DateTime(now.year, now.month, now.day);
+    final day = DateTime(_day.year, _day.month, _day.day + 7 * weeks);
+    setState(() => _day = day.isAfter(today) ? today : day);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final localizations = MaterialLocalizations.of(context);
     final now = ref.watch(tickerProvider).value ?? ref.read(nowProvider)();
-    final isToday = _day == DateTime(now.year, now.month, now.day);
-    final events = ref.watch(eventsOnDayProvider(_day)).value ?? const [];
-    final counts = outcomeCounts(l10n, events);
+    final today = DateTime(now.year, now.month, now.day);
+    final isLast = _week
+        ? weekStart(context, _day) == weekStart(context, today)
+        : _day == today;
+    final move = _week ? _moveWeek : _moveDay;
 
     return GestureDetector(
-      // Swipe right for the day before, left for the day after.
+      // Swipe right for the day (or week) before, left for the one after.
       onHorizontalDragEnd: (d) {
         final v = d.primaryVelocity ?? 0;
-        if (v > 300) _moveDay(-1);
-        if (v < -300 && !isToday) _moveDay(1);
+        if (v > 300) move(-1);
+        if (v < -300 && !isLast) move(1);
       },
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          Row(
-            children: [
-              IconButton(
-                tooltip: l10n.previousDay,
-                icon: const Icon(Icons.chevron_left),
-                onPressed: () => _moveDay(-1),
-              ),
-              Expanded(
-                child: Text(
-                  isToday
-                      ? l10n.todaySummary
-                      : localizations.formatFullDate(_day),
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleMedium,
-                ),
-              ),
-              IconButton(
-                tooltip: l10n.nextDay,
-                icon: const Icon(Icons.chevron_right),
-                onPressed: isToday ? null : () => _moveDay(1),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          _DayBand(day: _day, events: events, now: isToday ? now : null),
-          const SizedBox(height: 16),
-          if (counts.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Text(
-                counts.join(' · '),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
+          Center(
+            child: SegmentedButton<bool>(
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(value: false, label: Text(l10n.historyDay)),
+                ButtonSegment(value: true, label: Text(l10n.historyWeek)),
+              ],
+              selected: {_week},
+              onSelectionChanged: (s) => setState(() => _week = s.single),
             ),
+          ),
           const SizedBox(height: 8),
-          if (events.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 32),
-              child: Text(
-                l10n.historyEmpty,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
+          if (_week)
+            HistoryWeek(
+              selected: _day,
+              today: today,
+              onSelect: (d) => setState(() => _day = d),
+              onMoveWeek: _moveWeek,
             )
           else
-            for (final e in events.reversed)
-              ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                leading: _OutcomeBadge(outcome: e.outcome),
-                title: Text(
-                  e.kind == BreakKind.active
-                      ? l10n.breakActiveTitle
-                      : l10n.breakMicroTitle,
-                ),
-                subtitle: Text(outcomeLabel(l10n, e.outcome)),
-                trailing: Text(
-                  formatTime(context, e.at),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ),
+            ..._dayView(context, now),
         ],
       ),
     );
+  }
+
+  List<Widget> _dayView(BuildContext context, DateTime now) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final localizations = MaterialLocalizations.of(context);
+    final isToday = _day == DateTime(now.year, now.month, now.day);
+    final events = ref.watch(eventsOnDayProvider(_day)).value ?? const [];
+    final counts = outcomeCounts(l10n, events);
+
+    return [
+      Row(
+        children: [
+          IconButton(
+            tooltip: l10n.previousDay,
+            icon: const Icon(Icons.chevron_left),
+            onPressed: () => _moveDay(-1),
+          ),
+          Expanded(
+            child: Text(
+              isToday ? l10n.todaySummary : localizations.formatFullDate(_day),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium,
+            ),
+          ),
+          IconButton(
+            tooltip: l10n.nextDay,
+            icon: const Icon(Icons.chevron_right),
+            onPressed: isToday ? null : () => _moveDay(1),
+          ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      _DayBand(day: _day, events: events, now: isToday ? now : null),
+      const SizedBox(height: 16),
+      if (counts.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Text(
+            counts.join(' · '),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      const SizedBox(height: 8),
+      if (events.isEmpty)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 32),
+          child: Text(
+            l10n.historyEmpty,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyLarge?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        )
+      else
+        for (final e in events.reversed)
+          ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+            leading: _OutcomeBadge(outcome: e.outcome),
+            title: Text(
+              e.kind == BreakKind.active
+                  ? l10n.breakActiveTitle
+                  : l10n.breakMicroTitle,
+            ),
+            subtitle: Text(outcomeLabel(l10n, e.outcome)),
+            trailing: Text(
+              formatTime(context, e.at),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+    ];
   }
 }
 
@@ -164,7 +205,7 @@ class _OutcomeBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
-    final good = rested(outcome);
+    final good = outcome.rested;
     return CircleAvatar(
       radius: 20,
       backgroundColor: good ? c.secondaryContainer : c.surfaceContainerHighest,
@@ -201,7 +242,7 @@ class _DayBand extends StatelessWidget {
             child: SizedBox(
               height: 64,
               child: CustomPaint(
-                painter: _DayBandPainter(day: day, events: events, now: now),
+                painter: DayBandPainter(day: day, events: events, now: now),
               ),
             ),
           ),
@@ -217,70 +258,4 @@ class _DayBand extends StatelessWidget {
       ),
     );
   }
-}
-
-class _DayBandPainter extends CustomPainter {
-  _DayBandPainter({required this.day, required this.events, this.now});
-
-  final DateTime day;
-  final List<BreakEvent> events;
-  final DateTime? now;
-
-  double _x(DateTime t, Size size) =>
-      size.width * (t.difference(day).inSeconds / Duration.secondsPerDay);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    // The sky's middle tone, hour by hour; light marks keep their contrast.
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = LinearGradient(
-          colors: [
-            for (var h = 0; h <= 24; h++)
-              skyAt(day.add(Duration(hours: h))).middle,
-          ],
-        ).createShader(rect),
-    );
-
-    final cy = size.height / 2;
-    if (now case final now?) {
-      canvas.drawLine(
-        Offset(_x(now, size), 10),
-        Offset(_x(now, size), size.height - 10),
-        Paint()
-          ..color = skyText.withValues(alpha: 0.5)
-          ..strokeWidth = 2,
-      );
-    }
-    // Breaks a few minutes apart would cover each other: move every other
-    // one of a close run up and down.
-    final sorted = [...events]..sort((a, b) => a.at.compareTo(b.at));
-    double? lastX;
-    var shift = 0;
-    for (final e in sorted) {
-      final x = _x(e.at, size);
-      shift = lastX != null && x - lastX < 16 ? shift + 1 : 0;
-      lastX = x;
-      final dy = shift == 0 ? 0.0 : (shift.isOdd ? -14.0 : 14.0);
-      final c = Offset(x, cy + dy);
-      if (rested(e.outcome)) {
-        canvas.drawCircle(c, 7, Paint()..color = skyText);
-      } else {
-        canvas.drawCircle(
-          c,
-          6,
-          Paint()
-            ..color = skyText
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2,
-        );
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DayBandPainter old) =>
-      old.day != day || old.events != events || old.now != now;
 }

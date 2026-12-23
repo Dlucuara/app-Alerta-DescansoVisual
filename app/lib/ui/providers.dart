@@ -22,6 +22,20 @@ final eventsOnDayProvider = StreamProvider.family<List<BreakEvent>, DateTime>((
   return ref.watch(breakRepositoryProvider).watchEventsOn(day);
 });
 
+/// Break history of the week that starts on a date (at midnight) and of the
+/// week before it, to compare them.
+final eventsOfWeekProvider = StreamProvider.family<List<BreakEvent>, DateTime>((
+  ref,
+  start,
+) {
+  return ref
+      .watch(breakRepositoryProvider)
+      .watchEventsBetween(
+        DateTime(start.year, start.month, start.day - 7),
+        DateTime(start.year, start.month, start.day + 7),
+      );
+});
+
 /// The saved look of the app (light/dark, accent color).
 final appearanceProvider = StreamProvider<Appearance>((ref) {
   return ref.watch(breakRepositoryProvider).watchAppearance();

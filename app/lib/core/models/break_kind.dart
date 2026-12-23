@@ -23,5 +23,8 @@ enum BreakOutcome {
 
   /// Not shown: the user was away from the computer (no keyboard or mouse
   /// input) for at least the break's duration, which counts as the break.
-  away,
+  away;
+
+  /// Whether the eyes actually rested: a finished break or time away.
+  bool get rested => this == completed || this == away;
 }

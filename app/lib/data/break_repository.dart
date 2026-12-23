@@ -248,9 +248,16 @@ class BreakRepository {
   Stream<List<BreakEvent>> watchEventsOn(DateTime day) =>
       _eventsOnQuery(day).watch();
 
-  Selectable<BreakEvent> _eventsOnQuery(DateTime day) {
-    final start = DateTime(day.year, day.month, day.day);
-    final end = DateTime(day.year, day.month, day.day + 1);
+  /// Events from [start] until just before [end], oldest first.
+  Stream<List<BreakEvent>> watchEventsBetween(DateTime start, DateTime end) =>
+      _eventsBetweenQuery(start, end).watch();
+
+  Selectable<BreakEvent> _eventsOnQuery(DateTime day) => _eventsBetweenQuery(
+    DateTime(day.year, day.month, day.day),
+    DateTime(day.year, day.month, day.day + 1),
+  );
+
+  Selectable<BreakEvent> _eventsBetweenQuery(DateTime start, DateTime end) {
     final query = _db.select(_db.breakEvents)
       ..where(
         (t) => t.at.isBiggerOrEqualValue(start) & t.at.isSmallerThanValue(end),

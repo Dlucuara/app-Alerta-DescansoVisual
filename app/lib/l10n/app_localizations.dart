@@ -269,6 +269,138 @@ abstract class AppLocalizations {
   /// **'No breaks recorded on this day.'**
   String get historyEmpty;
 
+  /// No description provided for @historyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get historyDay;
+
+  /// No description provided for @historyWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get historyWeek;
+
+  /// No description provided for @previousWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous week'**
+  String get previousWeek;
+
+  /// No description provided for @nextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get nextWeek;
+
+  /// No description provided for @thisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get thisWeek;
+
+  /// No description provided for @weekEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No active breaks recorded this week.'**
+  String get weekEmpty;
+
+  /// No description provided for @weekPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String weekPercent(int percent);
+
+  /// No description provided for @weekRested.
+  ///
+  /// In en, this message translates to:
+  /// **'{rested} of {total} breaks'**
+  String weekRested(int rested, int total);
+
+  /// No description provided for @weekVsPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Compared with the week before: {change}'**
+  String weekVsPrevious(String change);
+
+  /// No description provided for @weekVsSameDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Compared with the same days last week: {change}'**
+  String weekVsSameDays(String change);
+
+  /// No description provided for @weekMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{points, plural, =1{1 point more} other{{points} points more}}'**
+  String weekMore(int points);
+
+  /// No description provided for @weekLess.
+  ///
+  /// In en, this message translates to:
+  /// **'{points, plural, =1{1 point less} other{{points} points less}}'**
+  String weekLess(int points);
+
+  /// No description provided for @weekSame.
+  ///
+  /// In en, this message translates to:
+  /// **'the same'**
+  String get weekSame;
+
+  /// No description provided for @weekKeyRested.
+  ///
+  /// In en, this message translates to:
+  /// **'Rested'**
+  String get weekKeyRested;
+
+  /// No description provided for @weekKeyLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost'**
+  String get weekKeyLost;
+
+  /// No description provided for @weekDayCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{rested} of {total}'**
+  String weekDayCount(int rested, int total);
+
+  /// No description provided for @weekDayNone.
+  ///
+  /// In en, this message translates to:
+  /// **'no active breaks'**
+  String get weekDayNone;
+
+  /// No description provided for @weekNoneLost.
+  ///
+  /// In en, this message translates to:
+  /// **'None lost.'**
+  String get weekNoneLost;
+
+  /// No description provided for @weekLostAt.
+  ///
+  /// In en, this message translates to:
+  /// **'{outcome} at {time}'**
+  String weekLostAt(String outcome, String time);
+
+  /// No description provided for @weekSnoozes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You snoozed a break once.} other{You snoozed a break {count} times.}}'**
+  String weekSnoozes(int count);
+
+  /// No description provided for @weekLostHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Most of the ones you lost were between {from} and {to}.'**
+  String weekLostHours(String from, String to);
+
+  /// No description provided for @weekMicro.
+  ///
+  /// In en, this message translates to:
+  /// **'20-20-20 breaks: {rested} of {total}.'**
+  String weekMicro(int rested, int total);
+
   /// No description provided for @previousDay.
   ///
   /// In en, this message translates to:

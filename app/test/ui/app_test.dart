@@ -258,6 +258,54 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('history by week: numbers, comparison and a day', (tester) async {
+    // Monday 7 December 2026 is in the current week of the test clock.
+    final monday = DateTime(clock.now.year, clock.now.month, clock.now.day);
+    BreakEvent at(int days, int hour, BreakOutcome o) => BreakEvent(
+      kind: BreakKind.active,
+      outcome: o,
+      at: DateTime(monday.year, monday.month, monday.day + days, hour, 5),
+    );
+    repo.events.addAll([
+      at(0, 7, BreakOutcome.completed),
+      at(-7, 9, BreakOutcome.completed),
+      at(-7, 10, BreakOutcome.skipped),
+      at(-5, 11, BreakOutcome.completed),
+    ]);
+    await pumpApp(tester, repo: repo, clock: clock);
+    await tester.tap(find.text('Historial'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await tester.tap(find.text('Semana'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+
+    expect(find.text('Esta semana'), findsOneWidget);
+    expect(find.text('100 %'), findsOneWidget);
+    expect(
+      find.text('Frente a los mismos días de la semana pasada: 50 puntos más'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byTooltip('Semana anterior'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(find.text('67 %'), findsOneWidget);
+    expect(find.text('2 de 3 descansos'), findsOneWidget);
+    expect(find.text('2 hechos · 1 saltado'), findsOneWidget);
+    // The same weekday stays selected: Monday, with a skipped break.
+    expect(find.text('Lunes 30: 1 de 2'), findsOneWidget);
+    expect(find.text('Saltado a las 10:05'), findsOneWidget);
+
+    await tester.tap(find.text('Mié'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(find.text('Miércoles 2: 1 de 1'), findsOneWidget);
+    expect(find.text('No perdiste ninguno.'), findsOneWidget);
+
+    // The day view opens on the selected day.
+    await tester.tap(find.text('Día'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(find.text('11:05'), findsOneWidget);
+    await unmount(tester);
+  });
+
   testWidgets('settings save the micro break toggle', (tester) async {
     await pumpApp(tester, repo: repo, clock: clock);
     await tester.tap(find.byTooltip('Ajustes'));

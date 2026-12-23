@@ -266,6 +266,21 @@ class FakeBreakRepository implements BreakRepository {
     }
   }
 
+  @override
+  Stream<List<BreakEvent>> watchEventsBetween(
+    DateTime start,
+    DateTime end,
+  ) async* {
+    List<BreakEvent> read() => [
+      for (final e in events)
+        if (!e.at.isBefore(start) && e.at.isBefore(end)) e,
+    ];
+    yield read();
+    await for (final _ in _changes.stream) {
+      yield read();
+    }
+  }
+
   List<BreakEvent> _on(DateTime day) => events
       .where(
         (e) =>
