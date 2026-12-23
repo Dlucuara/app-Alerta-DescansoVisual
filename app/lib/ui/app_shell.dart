@@ -325,7 +325,10 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
     }
     final session = ref.read(breakControllerProvider).value;
     final start = ref.read(nowProvider)();
-    final duration = (startedAt ?? start).add(fullDuration).difference(start);
+    final left = (startedAt ?? start).add(fullDuration).difference(start);
+    // Never more than the whole break, also when the clock of the device
+    // that started it is ahead of this one.
+    final duration = left < fullDuration ? left : fullDuration;
     if (duration <= Duration.zero) return;
     _breakState = session?.schedulerState;
     if (_alarms.isSupported && session != null) {

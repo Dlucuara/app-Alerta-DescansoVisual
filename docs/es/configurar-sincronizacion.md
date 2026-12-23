@@ -6,7 +6,7 @@ La sincronización (v0.2, [ADR 0007](../adr/0007-shared-countdown-with-supabase.
 
 1. Crea un proyecto gratuito en [supabase.com](https://supabase.com).
 2. En **SQL Editor**, pega el contenido de [`supabase/migrations/20261211000000_sync.sql`](../../supabase/migrations/20261211000000_sync.sql) y ejecútalo. Crea las tablas, las políticas de seguridad por fila (cada cuenta ve solo sus datos), las funciones de subida y la publicación en tiempo real.
-3. Después ejecuta, en orden, los demás archivos de [`supabase/migrations/`](../../supabase/migrations/): `20261212000000_push_tokens.sql` (push, paso 4), `20261213000000_away_outcome.sql` (permite que el historial registre el tiempo lejos del computador; sin él, el historial deja de sincronizarse en cuanto haya una entrada así) y `20261221000000_limits.sql` (límites por cuenta: tamaño de los datos, como máximo 10 dispositivos con push y 30 llamadas por minuto a `notify-devices`).
+3. Después ejecuta, en orden, los demás archivos de [`supabase/migrations/`](../../supabase/migrations/): `20261212000000_push_tokens.sql` (push, paso 4), `20261213000000_away_outcome.sql` (permite que el historial registre el tiempo lejos del computador; sin él, el historial deja de sincronizarse en cuanto haya una entrada así), `20261221000000_limits.sql` (límites por cuenta: tamaño de los datos, como máximo 10 dispositivos con push y 30 llamadas por minuto a `notify-devices`) y `20261222000000_limits_fixes.sql` (como máximo 100.000 entradas de historial por cuenta, y se rechazan los cambios fechados más de un día en el futuro).
 
 ## 2. Entrar con un código por correo
 
@@ -59,4 +59,5 @@ Cuando cambie `index.ts`, vuelve a desplegar la función, a la vez que instalas 
 - Un descanso que empieza en un dispositivo (al tocar o con "Empezar descanso ahora") aparece en los demás por el tiempo que le queda. Si se completa, pospone o salta en uno, se cierra en los demás, también la capa de Android.
 - Las apps siguen escuchando en segundo plano (bandeja de Windows, Android mientras la app sigue viva). Con el push configurado (paso 4), un celular con la app cerrada o dormido también sigue cada cambio al instante: muestra o termina el descanso y programa el siguiente. Sin él, el celular se pone al día al abrir la app.
 - Un celular solo sigue los push que envía la cuenta con la que tiene la sesión iniciada. Al cerrar sesión borra su token de push e ignora los push de la cuenta, también si cierra sesión sin conexión.
+- Se ignora un cambio fechado más de un día en el futuro, porque ganaría a todos los posteriores. Si un dispositivo no sincroniza, revisa su fecha y hora.
 - Los proyectos gratuitos de Supabase se pausan tras una semana sin uso; se reactivan desde el panel.
