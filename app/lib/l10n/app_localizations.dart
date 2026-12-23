@@ -635,6 +635,12 @@ abstract class AppLocalizations {
   /// **'Emergency exit'**
   String get emergencyExit;
 
+  /// No description provided for @emergencyExitHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to exit'**
+  String get emergencyExitHold;
+
   /// No description provided for @emergencyExitHint.
   ///
   /// In en, this message translates to:

@@ -159,6 +159,7 @@
   "breakOverChannelName": "End of break",
   "countdownChannelName": "Countdown",
   "emergencyExit": "Emergency exit",
+  "emergencyExitHold": "Hold to exit",
   "emergencyExitHint": "Hold for 3 seconds",
   "breakEndsAt": "Ends at {time}",
   "@breakEndsAt": {

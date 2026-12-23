@@ -304,6 +304,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get emergencyExit => 'Salida de emergencia';
 
   @override
+  String get emergencyExitHold => 'Mantén pulsado para salir';
+
+  @override
   String get emergencyExitHint => 'Mantén pulsado 3 segundos';
 
   @override

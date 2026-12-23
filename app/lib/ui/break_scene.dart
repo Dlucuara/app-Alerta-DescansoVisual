@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'sky.dart';
@@ -29,7 +31,8 @@ Sky breakSky(double progress) =>
 /// title, timer and tip over a sky that goes from dusk to dawn while the
 /// break runs, and the actions on the dark ground below the horizon.
 ///
-/// Home's sun sinks to the horizon when a break is due; here it rises again.
+/// Home's sun sinks to the horizon when a break is due; here it rises again,
+/// from its first edge to clear of the ground when the break ends.
 class BreakScene extends StatelessWidget {
   const BreakScene({
     super.key,
@@ -52,86 +55,44 @@ class BreakScene extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final sky = breakSky(progress);
-    // Below the horizon at first, half risen at the end.
-    final sun = 1.7 - 0.7 * progress.clamp(0.0, 1.0);
     return ColoredBox(
       color: theme.colorScheme.surfaceContainer,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
-            child: ColoredBox(
-              // Hides the sub-pixel seam between the two halves of the sky.
-              color: sky.middle,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [sky.top, sky.middle],
+            child: LayoutBuilder(
+              builder: (context, box) {
+                // The text comes first; the sunrise takes the rest, up to
+                // about a third of the sky.
+                final height = box.maxHeight;
+                final sunrise = math.min<double>(
+                  height,
+                  (height - 460).clamp(96.0, math.max(96.0, height * 0.36)),
+                );
+                return ColoredBox(
+                  // Hides the sub-pixel seam between the two sky halves.
+                  color: sky.middle,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(child: _text(theme, sky)),
+                      SizedBox(
+                        height: sunrise,
+                        child: CustomPaint(
+                          painter: SunrisePainter(sky: sky, progress: progress),
                         ),
                       ),
-                      child: SafeArea(
-                        bottom: false,
-                        child: Center(
-                          child: SingleChildScrollView(
-                            padding: const EdgeInsets.fromLTRB(32, 24, 32, 8),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  title,
-                                  textAlign: TextAlign.center,
-                                  style: theme.textTheme.headlineSmall
-                                      ?.copyWith(color: skyText),
-                                ),
-                                const SizedBox(height: 32),
-                                ConstrainedBox(
-                                  // Big enough to read from a step back;
-                                  // shrinks on narrow phones.
-                                  constraints: const BoxConstraints(
-                                    maxWidth: 340,
-                                    maxHeight: 300,
-                                  ),
-                                  child: timer,
-                                ),
-                                const SizedBox(height: 32),
-                                ConstrainedBox(
-                                  constraints: const BoxConstraints(
-                                    maxWidth: 360,
-                                  ),
-                                  child: Text(
-                                    tip,
-                                    textAlign: TextAlign.center,
-                                    style: theme.textTheme.titleMedium
-                                        ?.copyWith(color: skySubtext(sky)),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                    ],
                   ),
-                  SizedBox(
-                    height: 96,
-                    child: CustomPaint(
-                      painter: SunPainter(sky: sky, progress: sun),
-                    ),
-                  ),
-                ],
-              ),
+                );
+              },
             ),
           ),
           SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
+              padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
               child: Center(child: actions),
             ),
           ),
@@ -139,4 +100,115 @@ class BreakScene extends StatelessWidget {
       ),
     );
   }
+
+  Widget _text(ThemeData theme, Sky sky) => DecoratedBox(
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [sky.top, sky.middle],
+      ),
+    ),
+    child: SafeArea(
+      bottom: false,
+      child: LayoutBuilder(
+        builder: (context, box) => Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(32, 24, 32, 8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color: skyText,
+                  ),
+                ),
+                const SizedBox(height: 32),
+                ConstrainedBox(
+                  // Big enough to read from a step back; shrinks where the
+                  // title and the tip (about 180) need the room.
+                  constraints: BoxConstraints(
+                    maxWidth: 340,
+                    maxHeight: (box.maxHeight - 180).clamp(140.0, 300.0),
+                  ),
+                  child: timer,
+                ),
+                const SizedBox(height: 32),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 360),
+                  child: Text(
+                    tip,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: skySubtext(sky),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Paints the lower sky and the sun coming up over the ground at the bottom
+/// edge: its first edge shows at [progress] 0, all of it at 1.
+class SunrisePainter extends CustomPainter {
+  SunrisePainter({required this.sky, required double progress})
+    : progress = progress.clamp(0.0, 1.0);
+
+  final Sky sky;
+  final double progress;
+
+  /// The sun in a zone of [size].
+  static Rect sunIn(Size size, double progress) {
+    final r = math.min(96.0, size.height * 0.24);
+    return Rect.fromCircle(
+      center: Offset(size.width / 2, size.height + r * (0.8 - 2.15 * progress)),
+      radius: r,
+    );
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [sky.middle, sky.horizon],
+        ).createShader(rect),
+    );
+
+    final sun = sunIn(size, progress);
+    final r = sun.width / 2;
+    canvas.save();
+    // Nothing shows below the horizon; the glow stays in this zone too, so
+    // it never lightens the sky behind the text.
+    canvas.clipRect(rect);
+    final glow = Rect.fromCircle(center: sun.center, radius: r * 2.6);
+    canvas.drawCircle(
+      glow.center,
+      glow.width / 2,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            sky.sun.withValues(alpha: 0.45 * sky.glow),
+            sky.sun.withValues(alpha: 0),
+          ],
+        ).createShader(glow),
+    );
+    canvas.drawCircle(sun.center, r, Paint()..color = sky.sun);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(SunrisePainter old) =>
+      old.sky != sky || old.progress != progress;
 }
