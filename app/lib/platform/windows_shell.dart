@@ -64,8 +64,16 @@ class WindowsShell implements DesktopShell {
   @override
   bool get detectsBusy => _busy != null;
 
+  /// While the break fills the screen, the full-screen app is this one.
   @override
-  bool isBusy() => _busy?.read() ?? false;
+  bool isBusy() =>
+      (_fullScreen ? _busy?.isRecording() : _busy?.read()) ?? false;
+
+  /// The break on screen now fills it.
+  bool _fullScreen = false;
+
+  @override
+  bool get supportsFullScreenBreak => true;
 
   @override
   Future<void> start(DesktopActions actions, DesktopTexts texts) async {
@@ -188,6 +196,7 @@ class WindowsShell implements DesktopShell {
     required String title,
     required String body,
     bool notify = true,
+    bool fullScreen = false,
   }) async {
     if (notify) {
       await _notifications.show(
@@ -205,10 +214,18 @@ class WindowsShell implements DesktopShell {
     _window
       ?..isAlwaysOnTop = true
       ..isClosable = false;
+    if (fullScreen) {
+      _fullScreen = true;
+      _window?.isFullScreen = true;
+    }
   }
 
   @override
   Future<void> breakEnded() async {
+    if (_fullScreen) {
+      _window?.isFullScreen = false;
+      _fullScreen = false;
+    }
     _window
       ?..isAlwaysOnTop = false
       ..isClosable = true;

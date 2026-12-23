@@ -371,6 +371,18 @@ abstract class AppLocalizations {
   /// **'Do Not Disturb or a call: the break waits until you finish'**
   String get settingsWaitBusyAndroid;
 
+  /// No description provided for @settingsFullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-screen breaks'**
+  String get settingsFullScreen;
+
+  /// No description provided for @settingsFullScreenSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The break fills the monitor the app is on'**
+  String get settingsFullScreenSubtitle;
+
   /// No description provided for @breakWaiting.
   ///
   /// In en, this message translates to:
@@ -622,6 +634,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Emergency exit'**
   String get emergencyExit;
+
+  /// No description provided for @emergencyExitHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to exit'**
+  String get emergencyExitHold;
 
   /// No description provided for @emergencyExitHint.
   ///

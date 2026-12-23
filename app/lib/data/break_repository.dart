@@ -204,6 +204,24 @@ class BreakRepository {
         );
   });
 
+  /// Whether breaks fill the screen on this device (Windows). Defaults to
+  /// true when nothing was saved.
+  Stream<bool> watchFullScreenBreak() => _desktopQuery()
+      .watchSingleOrNull()
+      .map((r) => r?.fullScreenBreak ?? true);
+
+  Future<void> saveFullScreenBreak(bool value) => _db.transaction(() async {
+    await _db
+        .into(_db.desktopSettingsTable)
+        .insertOnConflictUpdate(
+          DesktopSettingsTableCompanion.insert(
+            id: const Value(_rowId),
+            startWithSystem: await loadStartWithSystem(),
+            fullScreenBreak: Value(value),
+          ),
+        );
+  });
+
   SimpleSelectStatement<$DesktopSettingsTableTable, DesktopSettingsRow>
   _desktopQuery() =>
       _db.select(_db.desktopSettingsTable)..where((t) => t.id.equals(_rowId));

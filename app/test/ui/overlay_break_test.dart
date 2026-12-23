@@ -1,4 +1,5 @@
 import 'package:descansovisual/core/core.dart';
+import 'package:descansovisual/ui/break_scene.dart';
 import 'package:descansovisual/ui/overlay_break.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -74,8 +75,11 @@ void main() {
 
   testWidgets('the emergency exit needs a 3 s hold', (tester) async {
     final o = await pumpOverlay(tester);
-    expect(find.text('Emergency exit'), findsOneWidget);
-    final button = find.byIcon(Icons.lock_open);
+    expect(
+      find.bySemanticsLabel('Emergency exit. Hold for 3 seconds'),
+      findsOneWidget,
+    );
+    final button = find.text('Hold to exit');
 
     // A short press does nothing.
     final short = await tester.startGesture(tester.getCenter(button));
@@ -94,6 +98,27 @@ void main() {
     expect(o.calls, ['exit']);
     await hold.up();
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the sun has room and nothing needs scrolling', (tester) async {
+    await pumpOverlay(tester);
+    final sunrise = find.byWidgetPredicate(
+      (w) => w is CustomPaint && w.painter is SunrisePainter,
+    );
+    expect(tester.getSize(sunrise).height, greaterThan(200));
+    final scroll = tester.state<ScrollableState>(find.byType(Scrollable));
+    expect(scroll.position.maxScrollExtent, 0);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  test('the sun shows from the start and is whole at the end', () {
+    const zone = Size(390, 250);
+    final first = SunrisePainter.sunIn(zone, 0);
+    expect(first.top, lessThan(zone.height));
+    expect(first.center.dy, greaterThan(zone.height));
+    final last = SunrisePainter.sunIn(zone, 1);
+    expect(last.bottom, lessThan(zone.height));
+    expect(last.top, greaterThan(0));
   });
 
   testWidgets('tells Android once when the time is up', (tester) async {

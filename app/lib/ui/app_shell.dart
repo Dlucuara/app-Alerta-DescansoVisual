@@ -346,6 +346,7 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
           ? l10n.breakActiveTitle
           : l10n.breakMicroTitle,
       body: l10n.notificationBody,
+      fullScreen: ref.read(fullScreenBreakProvider).value ?? true,
     );
     // Android: a system alarm, so it sounds even with the screen off.
     if (_alarms.isSupported) {
@@ -480,8 +481,9 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
 
   @override
   Widget build(BuildContext context) {
-    // Keeps the setting loaded for [_waitWhileBusy].
+    // Keeps these settings loaded for [_waitWhileBusy] and [_runBreak].
     ref.listen(waitWhileBusyProvider, (_, _) {});
+    ref.listen(fullScreenBreakProvider, (_, _) {});
     ref.listen(tickerProvider, (_, next) {
       final now = next.value;
       if (now == null) return;

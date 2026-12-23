@@ -116,6 +116,10 @@ class DesktopSettingsTable extends Table {
   /// Breaks wait while the user is busy. Added in schema 10.
   BoolColumn get waitWhileBusy => boolean().withDefault(const Constant(true))();
 
+  /// Breaks fill the screen (Windows). Added in schema 12.
+  BoolColumn get fullScreenBreak =>
+      boolean().withDefault(const Constant(true))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -182,7 +186,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -244,6 +248,12 @@ class AppDatabase extends _$AppDatabase {
         await customStatement(
           "UPDATE appearance SET theme_choice = "
           "CASE WHEN dark_mode THEN 'dark' ELSE 'light' END",
+        );
+      }
+      if (from >= 5 && from < 12) {
+        await m.addColumn(
+          desktopSettingsTable,
+          desktopSettingsTable.fullScreenBreak,
         );
       }
     },

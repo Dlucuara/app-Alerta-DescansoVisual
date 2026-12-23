@@ -45,6 +45,33 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('breaks fill the screen until turned off in Settings', (
+    tester,
+  ) async {
+    await pumpApp(tester, repo: repo, clock: clock, shell: shell);
+    shell.actions!.startBreakNow();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(shell.fullScreen, isTrue);
+    await tester.tap(find.text('Saltar'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+
+    await tester.tap(find.byTooltip('Ajustes'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text('Este dispositivo'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text('Descanso a pantalla completa'));
+    await tester.pump();
+    expect(repo.fullScreenBreak, isFalse);
+
+    shell.actions!.startBreakNow();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(shell.fullScreen, isFalse);
+    await unmount(tester);
+  });
+
   testWidgets('a break that runs to the end says it is over', (tester) async {
     repo.schedulerState = SchedulerState(
       lastActiveBreakAt: DateTime(2026, 12, 7, 8),

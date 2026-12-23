@@ -164,6 +164,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Do Not Disturb or a call: the break waits until you finish';
 
   @override
+  String get settingsFullScreen => 'Full-screen breaks';
+
+  @override
+  String get settingsFullScreenSubtitle =>
+      'The break fills the monitor the app is on';
+
+  @override
   String get breakWaiting => 'Waiting until you finish';
 
   @override
@@ -295,6 +302,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emergencyExit => 'Emergency exit';
+
+  @override
+  String get emergencyExitHold => 'Hold to exit';
 
   @override
   String get emergencyExitHint => 'Hold for 3 seconds';

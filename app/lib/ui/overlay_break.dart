@@ -170,8 +170,8 @@ class _OverlayBreakScreenState extends State<OverlayBreakScreen> {
               progress: progress,
             ),
             actions: HoldToExitButton(
-              label: l10n.emergencyExit,
-              hint: l10n.emergencyExitHint,
+              label: l10n.emergencyExitHold,
+              semanticLabel: '${l10n.emergencyExit}. ${l10n.emergencyExitHint}',
               onExit: widget.onEmergencyExit,
             ),
           ),
@@ -182,18 +182,21 @@ class _OverlayBreakScreenState extends State<OverlayBreakScreen> {
 }
 
 /// The emergency exit (FR-11): it only fires after being held for
-/// [holdFor]; letting go earlier resets it. A ring shows the progress.
+/// [holdFor]; letting go earlier resets it. One quiet line that fills up
+/// while held, so the sunrise keeps the screen.
 class HoldToExitButton extends StatefulWidget {
   const HoldToExitButton({
     super.key,
     required this.label,
-    required this.hint,
+    required this.semanticLabel,
     required this.onExit,
     this.holdFor = const Duration(seconds: 3),
   });
 
   final String label;
-  final String hint;
+
+  /// What a screen reader says: what it is and how long to hold.
+  final String semanticLabel;
   final VoidCallback onExit;
   final Duration holdFor;
 
@@ -238,41 +241,45 @@ class _HoldToExitButtonState extends State<HoldToExitButton>
     final scheme = Theme.of(context).colorScheme;
     return Semantics(
       button: true,
-      label: '${widget.label}. ${widget.hint}',
-      child: Column(
-        children: [
-          // Raw pointer events: the hold starts at once, with no tap delay.
-          Listener(
-            onPointerDown: (_) => _press(),
-            onPointerUp: (_) => _release(),
-            onPointerCancel: (_) => _release(),
-            child: SizedBox.square(
-              dimension: 72,
-              child: AnimatedBuilder(
-                animation: _hold,
-                builder: (context, child) => Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    CircularProgressIndicator(
-                      value: _hold.value,
-                      strokeWidth: 4,
-                      color: scheme.error,
-                      backgroundColor: scheme.surfaceContainerHighest,
+      label: widget.semanticLabel,
+      excludeSemantics: true,
+      // Raw pointer events: the hold starts at once, with no tap delay.
+      child: Listener(
+        onPointerDown: (_) => _press(),
+        onPointerUp: (_) => _release(),
+        onPointerCancel: (_) => _release(),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(28),
+          child: ColoredBox(
+            color: scheme.surfaceContainerHighest,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: AnimatedBuilder(
+                    animation: _hold,
+                    builder: (context, child) => FractionallySizedBox(
+                      alignment: AlignmentDirectional.centerStart,
+                      widthFactor: _hold.value,
+                      child: child,
                     ),
-                    Icon(Icons.lock_open, color: scheme.onSurfaceVariant),
-                  ],
+                    child: ColoredBox(color: scheme.errorContainer),
+                  ),
                 ),
-              ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 28,
+                    vertical: 16,
+                  ),
+                  child: Text(
+                    widget.label,
+                    style: Theme.of(context).textTheme.labelLarge
+                        ?.copyWith(color: scheme.onSurface),
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 8),
-          Text(widget.label, style: Theme.of(context).textTheme.labelLarge),
-          Text(
-            widget.hint,
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: scheme.onSurfaceVariant),
-          ),
-        ],
+        ),
       ),
     );
   }

@@ -46,6 +46,11 @@ final waitWhileBusyProvider = StreamProvider<bool>((ref) {
   return ref.watch(breakRepositoryProvider).watchWaitWhileBusy();
 });
 
+/// Whether breaks fill the screen on this device (Windows).
+final fullScreenBreakProvider = StreamProvider<bool>((ref) {
+  return ref.watch(breakRepositoryProvider).watchFullScreenBreak();
+});
+
 /// Whether a due break is waiting because the user is busy; set by the app
 /// shell.
 final breakWaitingProvider = NotifierProvider<BreakWaiting, bool>(

@@ -18,7 +18,9 @@ A notification is easy to ignore. On phone and tablet the author wants other app
 
 ## Decision
 
-Use a full-screen overlay drawn by a foreground service, with a 3-second hold emergency exit and no blocking of incoming calls. Evaluate the accessibility service as an optional reinforcement in v0.2.
+Use a full-screen overlay drawn by a foreground service, with a 3-second hold emergency exit and no blocking of incoming calls. The accessibility service was left as an optional reinforcement to evaluate.
+
+Update 2026-12-22: the owner ruled out the accessibility service. The overlay is enough in daily use, and the service needs a very sensitive permission and a Google Play declaration.
 
 ## Consequences
 
@@ -27,4 +29,4 @@ Use a full-screen overlay drawn by a foreground service, with a 3-second hold em
 - The block is a personal commitment tool, not tamper-proof.
 - Without the permission, the app falls back to notifications.
 
-> Resumen (ES): En Android se bloquea el uso de otras apps con una capa a pantalla completa ("Mostrar sobre otras apps") desde un servicio en primer plano, con salida de emergencia. Fijar pantalla se puede quitar en cualquier momento y el modo kiosco exige un dispositivo administrado, así que se descartan. El AccessibilityService queda como refuerzo opcional por las exigencias de Google Play.
+> Resumen (ES): En Android se bloquea el uso de otras apps con una capa a pantalla completa ("Mostrar sobre otras apps") desde un servicio en primer plano, con salida de emergencia. Fijar pantalla se puede quitar en cualquier momento y el modo kiosco exige un dispositivo administrado, así que se descartan. El AccessibilityService, que quedó como refuerzo opcional y se descartó el 2026-12-22, no se usa por las exigencias de Google Play.
