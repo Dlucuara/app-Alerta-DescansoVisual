@@ -62,7 +62,7 @@ Decisiones en [ADR 0003](../adr/0003-android-break-lock.md) y [ADR 0009](../adr/
 3. Al terminar el descanso (alarma exacta), o con la salida de emergencia (mantener 3 s, "interrumpido"), Kotlin quita la capa, avisa "Descanso terminado" (también en la pantalla de bloqueo), programa el siguiente descanso según el plan que mandó Dart y guarda el resultado. La app lo registra cuando se ejecuta.
 4. Sin el permiso, la alarma muestra una notificación y la app enseña su propia pantalla de descanso. Ajustes muestra el estado y abre la pantalla del permiso.
 
-**Límites:** el usuario puede revocar el permiso en Ajustes, bajar el panel de notificaciones o apagar la pantalla; algunas marcas cierran servicios en segundo plano. Es un compromiso personal, no un bloqueo inviolable. En v0.2 se evaluará un `AccessibilityService` que reabra la capa si se cambia de app, sabiendo que Google Play exige divulgación y declaración para ese uso.
+**Límites:** el usuario puede revocar el permiso en Ajustes, bajar el panel de notificaciones o apagar la pantalla; algunas marcas cierran servicios en segundo plano. Es un compromiso personal, no un bloqueo inviolable. Se consideró un `AccessibilityService` que reabriera la capa y se descartó ([ADR 0003](../adr/0003-android-break-lock.md)).
 
 ## Sincronización
 

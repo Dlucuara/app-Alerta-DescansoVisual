@@ -62,7 +62,7 @@ Decisions in [ADR 0003](../adr/0003-android-break-lock.md) and [ADR 0009](../adr
 3. When the break ends (exact alarm), or via the emergency exit (hold 3 s, "interrupted"), Kotlin removes the overlay, says "Break over" (also on the lock screen), schedules the next break from the plan Dart sent and queues the result. The app records it when it runs.
 4. Without the permission, the alarm posts a notification and the app shows its own break screen. Settings shows the state and opens the permission screen.
 
-**Limits:** the user can revoke the permission in Settings, pull down the notification shade or turn off the screen; some vendors kill background services. It is a personal commitment, not an unbreakable lock. v0.2 will evaluate an `AccessibilityService` that re-opens the layer on app switch, knowing Google Play requires disclosure and a declaration for that use.
+**Limits:** the user can revoke the permission in Settings, pull down the notification shade or turn off the screen; some vendors kill background services. It is a personal commitment, not an unbreakable lock. An `AccessibilityService` that re-opens the layer was considered and ruled out ([ADR 0003](../adr/0003-android-break-lock.md)).
 
 ## Sync
 
