@@ -201,6 +201,17 @@ class SupabaseSyncBackend implements SyncBackend {
   }
 
   @override
+  Future<bool> hasOtherPushDevice(String device) async {
+    // Row level security limits the rows to this account's.
+    final rows = await _client
+        .from('push_tokens')
+        .select('device_id')
+        .neq('device_id', device)
+        .limit(1);
+    return rows.isNotEmpty;
+  }
+
+  @override
   Future<void> notifyDevices(
     String device,
     Map<String, Object?> payload,

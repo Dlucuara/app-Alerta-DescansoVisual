@@ -170,10 +170,20 @@ final class BreakScheduler {
   /// one's; `null` if neither, or if the countdown is stopped or paused, a
   /// break is in progress, or a break of that kind already ended while away
   /// (the break screen ran on its own, for example).
-  BreakKind? restFrom(SchedulerState state, Duration away, DateTime now) {
+  ///
+  /// With [phoneLinked] the time away may have been spent on the phone, so
+  /// it only counts as a break that came due, and could run whole, while
+  /// away: the phone blocked itself then, on the same schedule (FR-13).
+  BreakKind? restFrom(
+    SchedulerState state,
+    Duration away,
+    DateTime now, {
+    bool phoneLinked = false,
+  }) {
     if (!state.running || isPaused(state, now)) return null;
     if (ongoingAt(state, now) != null) return null;
     final since = now.subtract(away);
+    if (phoneLinked) return _dueWithin(state, since, now);
     bool endedSince(DateTime? last) => last != null && last.isAfter(since);
     final active = settings.activeBreak;
     if (active.enabled && away >= active.duration) {
@@ -186,6 +196,25 @@ final class BreakScheduler {
       return BreakKind.micro;
     }
     return null;
+  }
+
+  /// The break that came due after [since] and could run whole by [now];
+  /// the active one if there were several, `null` if none.
+  BreakKind? _dueWithin(SchedulerState state, DateTime since, DateTime now) {
+    BreakKind? found;
+    var at = state;
+    var from = since;
+    while (true) {
+      final due = nextBreak(at, from);
+      if (due == null || !due.at.isAfter(since)) return found;
+      final end = due.at.add(due.duration);
+      if (end.isAfter(now)) return found;
+      if (due.kind == BreakKind.active) return due.kind;
+      found = due.kind;
+      if (!settings.activeBreak.enabled) return found;
+      at = recordOutcome(at, due.kind, BreakOutcome.completed, end);
+      from = end;
+    }
   }
 
   /// Whether the current break can still be snoozed.

@@ -399,6 +399,8 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
   /// Windows: when the user comes back after being away from the computer
   /// at least as long as a break, records that break so the count starts
   /// over (the break due meanwhile was not shown, see [_maybeStartBreak]).
+  /// With a phone linked, only if that break came due while away: before
+  /// that the user may have been on the phone.
   Future<void> _checkAway(DateTime now) async {
     if (_shell.detectsBusy) await _checkBusy(now);
     if (!mounted) return;
@@ -408,7 +410,10 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
     if (away == null || _breakOpen) return;
     final kind = await ref
         .read(breakControllerProvider.notifier)
-        .recordAway(away);
+        .recordAway(
+          away,
+          phoneLinked: ref.read(syncServiceProvider)?.phoneLinked ?? false,
+        );
     if (kind != null) debugPrint('Away for $away: counted as a $kind break');
   }
 

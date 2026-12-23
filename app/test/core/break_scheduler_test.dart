@@ -104,6 +104,45 @@ void main() {
       expect(s.restFrom(done, min * 20, t(10, 30)), BreakKind.active);
     });
 
+    group('with a phone linked, only a break due meanwhile', () {
+      BreakKind? rest(
+        BreakScheduler on,
+        SchedulerState st,
+        DateTime from,
+        DateTime to,
+      ) => on.restFrom(st, to.difference(from), to, phoneLinked: true);
+
+      test('away before the break is due does not count', () {
+        expect(rest(s, running, t(9, 20), t(9, 50)), isNull);
+        expect(rest(micro, running, t(9), t(9, 15)), isNull);
+      });
+
+      test('the break has to fit in the time away', () {
+        // Due at 10:00 for 5 min.
+        expect(rest(s, running, t(9, 50), t(10, 4)), isNull);
+        expect(rest(s, running, t(9, 50), t(10, 5)), BreakKind.active);
+        expect(rest(s, running, t(9, 20), t(11)), BreakKind.active);
+        // Due before leaving: the phone was not blocked while away.
+        expect(rest(s, running, t(10, 1), t(10, 30)), isNull);
+      });
+
+      test('the active break wins over the 20-20-20 ones before it', () {
+        expect(rest(micro, running, t(9, 10), t(9, 30)), BreakKind.micro);
+        expect(rest(micro, running, t(9, 10), t(10, 3)), BreakKind.micro);
+        expect(rest(micro, running, t(9, 10), t(10, 6)), BreakKind.active);
+      });
+
+      test('not twice when the phone already recorded it', () {
+        final done = s.recordOutcome(
+          running,
+          BreakKind.active,
+          BreakOutcome.completed,
+          t(10, 5),
+        );
+        expect(rest(s, done, t(9, 50), t(10, 30)), isNull);
+      });
+    });
+
     test('recording it restarts the count from the return', () {
       final after = s.recordOutcome(
         running,

@@ -277,6 +277,31 @@ void main() {
     expect(server.tokens, {await phone.repo.deviceId(): 'phone-token'});
   });
 
+  test('knows whether the account has a phone', () async {
+    expect(pc.sync.phoneLinked, isFalse); // Not started: signed out.
+    pc.backend.offline = true;
+    pc.sync.start();
+    await pc.sync.whenIdle();
+    // Not known yet: assumes there is one.
+    expect(pc.sync.phoneLinked, isTrue);
+
+    pc.backend.offline = false;
+    await pc.sync.sync();
+    expect(pc.sync.phoneLinked, isFalse);
+
+    server.tokens[await phone.repo.deviceId()] = 'phone-token';
+    await pc.sync.sync();
+    expect(pc.sync.phoneLinked, isTrue);
+    // Offline later: keeps what it knew.
+    pc.backend.offline = true;
+    await pc.sync.sync();
+    expect(pc.sync.phoneLinked, isTrue);
+
+    pc.backend.offline = false;
+    await pc.sync.signOut();
+    expect(pc.sync.phoneLinked, isFalse);
+  });
+
   test('signing out offline still stops following pushes', () async {
     String? account = 'unset';
     final pushing = SyncService(

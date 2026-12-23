@@ -149,6 +149,12 @@ class FakeSyncBackend implements SyncBackend {
   }
 
   @override
+  Future<bool> hasOtherPushDevice(String device) async {
+    _check();
+    return server.tokens.keys.any((d) => d != device);
+  }
+
+  @override
   Future<void> notifyDevices(
     String device,
     Map<String, Object?> payload,
