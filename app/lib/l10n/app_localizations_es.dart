@@ -664,4 +664,60 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get timerStoppedInactiveBody =>
       'No se usó este computador durante 2 horas.';
+
+  @override
+  String get blinkPrepare => 'Parpadea';
+
+  @override
+  String get blinkClose => 'Cierra';
+
+  @override
+  String get blinkSqueeze => 'Aprieta';
+
+  @override
+  String get blinkOpen => 'Abre';
+
+  @override
+  String blinkIntro(int count) {
+    return '$count parpadeos lentos y completos.';
+  }
+
+  @override
+  String get blinkHintSound => 'Sigue el sonido con los ojos cerrados.';
+
+  @override
+  String get blinkHintVibration => 'Sigue la vibración con los ojos cerrados.';
+
+  @override
+  String get blinkHintScreen => 'Sigue la luz de la pantalla.';
+
+  @override
+  String blinkCount(int current, int total) {
+    return '$current de $total';
+  }
+
+  @override
+  String blinkTimeLeft(Object time) {
+    return 'Quedan $time de descanso';
+  }
+
+  @override
+  String get blinkSkip => 'Omitir parpadeo';
+
+  @override
+  String get blinkDone => 'Listo. Ahora levántate y camina un poco.';
+
+  @override
+  String get settingsGuidedBlink => 'Parpadeo guiado';
+
+  @override
+  String get settingsGuidedBlinkSubtitle =>
+      'Hasta 3 veces al día, en pausas de 3 minutos o más. Puede aliviar la sequedad de los ojos.';
+
+  @override
+  String get settingsBlinkCues => 'Sonido y vibración';
+
+  @override
+  String get settingsBlinkCuesSubtitle =>
+      'Para seguir el parpadeo con los ojos cerrados';
 }

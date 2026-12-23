@@ -34,6 +34,10 @@ class SettingsTable extends Table {
   IntColumn get maxConsecutiveSnoozes => integer()();
   IntColumn get microSkipMarginSeconds => integer()();
 
+  /// Added in schema 15 (FR-19).
+  BoolColumn get guidedBlink => boolean().withDefault(const Constant(true))();
+  BoolColumn get blinkCues => boolean().withDefault(const Constant(true))();
+
   /// Added in schema 8 for sync (ADR 0007): when this row last changed on
   /// this device (milliseconds since epoch, 0 = never), and whether that
   /// change still has to be uploaded.
@@ -128,6 +132,10 @@ class DesktopSettingsTable extends Table {
   BoolColumn get fullScreenBreak =>
       boolean().withDefault(const Constant(true))();
 
+  /// When guided blinking was last shown here (`BlinkGuide.encode`). Added
+  /// in schema 15.
+  TextColumn get blinksShown => text().withDefault(const Constant(''))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -194,7 +202,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -271,6 +279,16 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(
           schedulerStateTable,
           schedulerStateTable.stoppedByInactivity,
+        );
+      }
+      if (from < 15) {
+        await m.addColumn(settingsTable, settingsTable.guidedBlink);
+        await m.addColumn(settingsTable, settingsTable.blinkCues);
+      }
+      if (from >= 5 && from < 15) {
+        await m.addColumn(
+          desktopSettingsTable,
+          desktopSettingsTable.blinksShown,
         );
       }
     },

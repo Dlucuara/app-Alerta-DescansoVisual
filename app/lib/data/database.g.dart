@@ -153,6 +153,36 @@ class $SettingsTableTable extends SettingsTable
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _guidedBlinkMeta = const VerificationMeta(
+    'guidedBlink',
+  );
+  @override
+  late final GeneratedColumn<bool> guidedBlink = GeneratedColumn<bool>(
+    'guided_blink',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("guided_blink" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _blinkCuesMeta = const VerificationMeta(
+    'blinkCues',
+  );
+  @override
+  late final GeneratedColumn<bool> blinkCues = GeneratedColumn<bool>(
+    'blink_cues',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("blink_cues" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   static const VerificationMeta _changedAtMsMeta = const VerificationMeta(
     'changedAtMs',
   );
@@ -195,6 +225,8 @@ class $SettingsTableTable extends SettingsTable
     snoozeSeconds,
     maxConsecutiveSnoozes,
     microSkipMarginSeconds,
+    guidedBlink,
+    blinkCues,
     changedAtMs,
     pendingSync,
   ];
@@ -343,6 +375,21 @@ class $SettingsTableTable extends SettingsTable
     } else if (isInserting) {
       context.missing(_microSkipMarginSecondsMeta);
     }
+    if (data.containsKey('guided_blink')) {
+      context.handle(
+        _guidedBlinkMeta,
+        guidedBlink.isAcceptableOrUnknown(
+          data['guided_blink']!,
+          _guidedBlinkMeta,
+        ),
+      );
+    }
+    if (data.containsKey('blink_cues')) {
+      context.handle(
+        _blinkCuesMeta,
+        blinkCues.isAcceptableOrUnknown(data['blink_cues']!, _blinkCuesMeta),
+      );
+    }
     if (data.containsKey('changed_at_ms')) {
       context.handle(
         _changedAtMsMeta,
@@ -422,6 +469,14 @@ class $SettingsTableTable extends SettingsTable
         DriftSqlType.int,
         data['${effectivePrefix}micro_skip_margin_seconds'],
       )!,
+      guidedBlink: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}guided_blink'],
+      )!,
+      blinkCues: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}blink_cues'],
+      )!,
       changedAtMs: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}changed_at_ms'],
@@ -456,6 +511,10 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
   final int maxConsecutiveSnoozes;
   final int microSkipMarginSeconds;
 
+  /// Added in schema 15 (FR-19).
+  final bool guidedBlink;
+  final bool blinkCues;
+
   /// Added in schema 8 for sync (ADR 0007): when this row last changed on
   /// this device (milliseconds since epoch, 0 = never), and whether that
   /// change still has to be uploaded.
@@ -475,6 +534,8 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     required this.snoozeSeconds,
     required this.maxConsecutiveSnoozes,
     required this.microSkipMarginSeconds,
+    required this.guidedBlink,
+    required this.blinkCues,
     required this.changedAtMs,
     required this.pendingSync,
   });
@@ -494,6 +555,8 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     map['snooze_seconds'] = Variable<int>(snoozeSeconds);
     map['max_consecutive_snoozes'] = Variable<int>(maxConsecutiveSnoozes);
     map['micro_skip_margin_seconds'] = Variable<int>(microSkipMarginSeconds);
+    map['guided_blink'] = Variable<bool>(guidedBlink);
+    map['blink_cues'] = Variable<bool>(blinkCues);
     map['changed_at_ms'] = Variable<int>(changedAtMs);
     map['pending_sync'] = Variable<bool>(pendingSync);
     return map;
@@ -514,6 +577,8 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       snoozeSeconds: Value(snoozeSeconds),
       maxConsecutiveSnoozes: Value(maxConsecutiveSnoozes),
       microSkipMarginSeconds: Value(microSkipMarginSeconds),
+      guidedBlink: Value(guidedBlink),
+      blinkCues: Value(blinkCues),
       changedAtMs: Value(changedAtMs),
       pendingSync: Value(pendingSync),
     );
@@ -554,6 +619,8 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       microSkipMarginSeconds: serializer.fromJson<int>(
         json['microSkipMarginSeconds'],
       ),
+      guidedBlink: serializer.fromJson<bool>(json['guidedBlink']),
+      blinkCues: serializer.fromJson<bool>(json['blinkCues']),
       changedAtMs: serializer.fromJson<int>(json['changedAtMs']),
       pendingSync: serializer.fromJson<bool>(json['pendingSync']),
     );
@@ -577,6 +644,8 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       'snoozeSeconds': serializer.toJson<int>(snoozeSeconds),
       'maxConsecutiveSnoozes': serializer.toJson<int>(maxConsecutiveSnoozes),
       'microSkipMarginSeconds': serializer.toJson<int>(microSkipMarginSeconds),
+      'guidedBlink': serializer.toJson<bool>(guidedBlink),
+      'blinkCues': serializer.toJson<bool>(blinkCues),
       'changedAtMs': serializer.toJson<int>(changedAtMs),
       'pendingSync': serializer.toJson<bool>(pendingSync),
     };
@@ -596,6 +665,8 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     int? snoozeSeconds,
     int? maxConsecutiveSnoozes,
     int? microSkipMarginSeconds,
+    bool? guidedBlink,
+    bool? blinkCues,
     int? changedAtMs,
     bool? pendingSync,
   }) => SettingsRow(
@@ -614,6 +685,8 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     maxConsecutiveSnoozes: maxConsecutiveSnoozes ?? this.maxConsecutiveSnoozes,
     microSkipMarginSeconds:
         microSkipMarginSeconds ?? this.microSkipMarginSeconds,
+    guidedBlink: guidedBlink ?? this.guidedBlink,
+    blinkCues: blinkCues ?? this.blinkCues,
     changedAtMs: changedAtMs ?? this.changedAtMs,
     pendingSync: pendingSync ?? this.pendingSync,
   );
@@ -656,6 +729,10 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       microSkipMarginSeconds: data.microSkipMarginSeconds.present
           ? data.microSkipMarginSeconds.value
           : this.microSkipMarginSeconds,
+      guidedBlink: data.guidedBlink.present
+          ? data.guidedBlink.value
+          : this.guidedBlink,
+      blinkCues: data.blinkCues.present ? data.blinkCues.value : this.blinkCues,
       changedAtMs: data.changedAtMs.present
           ? data.changedAtMs.value
           : this.changedAtMs,
@@ -681,6 +758,8 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           ..write('snoozeSeconds: $snoozeSeconds, ')
           ..write('maxConsecutiveSnoozes: $maxConsecutiveSnoozes, ')
           ..write('microSkipMarginSeconds: $microSkipMarginSeconds, ')
+          ..write('guidedBlink: $guidedBlink, ')
+          ..write('blinkCues: $blinkCues, ')
           ..write('changedAtMs: $changedAtMs, ')
           ..write('pendingSync: $pendingSync')
           ..write(')'))
@@ -702,6 +781,8 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     snoozeSeconds,
     maxConsecutiveSnoozes,
     microSkipMarginSeconds,
+    guidedBlink,
+    blinkCues,
     changedAtMs,
     pendingSync,
   );
@@ -722,6 +803,8 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           other.snoozeSeconds == this.snoozeSeconds &&
           other.maxConsecutiveSnoozes == this.maxConsecutiveSnoozes &&
           other.microSkipMarginSeconds == this.microSkipMarginSeconds &&
+          other.guidedBlink == this.guidedBlink &&
+          other.blinkCues == this.blinkCues &&
           other.changedAtMs == this.changedAtMs &&
           other.pendingSync == this.pendingSync);
 }
@@ -740,6 +823,8 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
   final Value<int> snoozeSeconds;
   final Value<int> maxConsecutiveSnoozes;
   final Value<int> microSkipMarginSeconds;
+  final Value<bool> guidedBlink;
+  final Value<bool> blinkCues;
   final Value<int> changedAtMs;
   final Value<bool> pendingSync;
   const SettingsTableCompanion({
@@ -756,6 +841,8 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
     this.snoozeSeconds = const Value.absent(),
     this.maxConsecutiveSnoozes = const Value.absent(),
     this.microSkipMarginSeconds = const Value.absent(),
+    this.guidedBlink = const Value.absent(),
+    this.blinkCues = const Value.absent(),
     this.changedAtMs = const Value.absent(),
     this.pendingSync = const Value.absent(),
   });
@@ -773,6 +860,8 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
     required int snoozeSeconds,
     required int maxConsecutiveSnoozes,
     required int microSkipMarginSeconds,
+    this.guidedBlink = const Value.absent(),
+    this.blinkCues = const Value.absent(),
     this.changedAtMs = const Value.absent(),
     this.pendingSync = const Value.absent(),
   }) : activeEnabled = Value(activeEnabled),
@@ -800,6 +889,8 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
     Expression<int>? snoozeSeconds,
     Expression<int>? maxConsecutiveSnoozes,
     Expression<int>? microSkipMarginSeconds,
+    Expression<bool>? guidedBlink,
+    Expression<bool>? blinkCues,
     Expression<int>? changedAtMs,
     Expression<bool>? pendingSync,
   }) {
@@ -826,6 +917,8 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
         'max_consecutive_snoozes': maxConsecutiveSnoozes,
       if (microSkipMarginSeconds != null)
         'micro_skip_margin_seconds': microSkipMarginSeconds,
+      if (guidedBlink != null) 'guided_blink': guidedBlink,
+      if (blinkCues != null) 'blink_cues': blinkCues,
       if (changedAtMs != null) 'changed_at_ms': changedAtMs,
       if (pendingSync != null) 'pending_sync': pendingSync,
     });
@@ -845,6 +938,8 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
     Value<int>? snoozeSeconds,
     Value<int>? maxConsecutiveSnoozes,
     Value<int>? microSkipMarginSeconds,
+    Value<bool>? guidedBlink,
+    Value<bool>? blinkCues,
     Value<int>? changedAtMs,
     Value<bool>? pendingSync,
   }) {
@@ -868,6 +963,8 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
           maxConsecutiveSnoozes ?? this.maxConsecutiveSnoozes,
       microSkipMarginSeconds:
           microSkipMarginSeconds ?? this.microSkipMarginSeconds,
+      guidedBlink: guidedBlink ?? this.guidedBlink,
+      blinkCues: blinkCues ?? this.blinkCues,
       changedAtMs: changedAtMs ?? this.changedAtMs,
       pendingSync: pendingSync ?? this.pendingSync,
     );
@@ -927,6 +1024,12 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
         microSkipMarginSeconds.value,
       );
     }
+    if (guidedBlink.present) {
+      map['guided_blink'] = Variable<bool>(guidedBlink.value);
+    }
+    if (blinkCues.present) {
+      map['blink_cues'] = Variable<bool>(blinkCues.value);
+    }
     if (changedAtMs.present) {
       map['changed_at_ms'] = Variable<int>(changedAtMs.value);
     }
@@ -952,6 +1055,8 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
           ..write('snoozeSeconds: $snoozeSeconds, ')
           ..write('maxConsecutiveSnoozes: $maxConsecutiveSnoozes, ')
           ..write('microSkipMarginSeconds: $microSkipMarginSeconds, ')
+          ..write('guidedBlink: $guidedBlink, ')
+          ..write('blinkCues: $blinkCues, ')
           ..write('changedAtMs: $changedAtMs, ')
           ..write('pendingSync: $pendingSync')
           ..write(')'))
@@ -2852,12 +2957,25 @@ class $DesktopSettingsTableTable extends DesktopSettingsTable
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _blinksShownMeta = const VerificationMeta(
+    'blinksShown',
+  );
+  @override
+  late final GeneratedColumn<String> blinksShown = GeneratedColumn<String>(
+    'blinks_shown',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
     startWithSystem,
     waitWhileBusy,
     fullScreenBreak,
+    blinksShown,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2903,6 +3021,15 @@ class $DesktopSettingsTableTable extends DesktopSettingsTable
         ),
       );
     }
+    if (data.containsKey('blinks_shown')) {
+      context.handle(
+        _blinksShownMeta,
+        blinksShown.isAcceptableOrUnknown(
+          data['blinks_shown']!,
+          _blinksShownMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2928,6 +3055,10 @@ class $DesktopSettingsTableTable extends DesktopSettingsTable
         DriftSqlType.bool,
         data['${effectivePrefix}full_screen_break'],
       )!,
+      blinksShown: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}blinks_shown'],
+      )!,
     );
   }
 
@@ -2947,11 +3078,16 @@ class DesktopSettingsRow extends DataClass
 
   /// Breaks fill the screen (Windows). Added in schema 12.
   final bool fullScreenBreak;
+
+  /// When guided blinking was last shown here (`BlinkGuide.encode`). Added
+  /// in schema 15.
+  final String blinksShown;
   const DesktopSettingsRow({
     required this.id,
     required this.startWithSystem,
     required this.waitWhileBusy,
     required this.fullScreenBreak,
+    required this.blinksShown,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2960,6 +3096,7 @@ class DesktopSettingsRow extends DataClass
     map['start_with_system'] = Variable<bool>(startWithSystem);
     map['wait_while_busy'] = Variable<bool>(waitWhileBusy);
     map['full_screen_break'] = Variable<bool>(fullScreenBreak);
+    map['blinks_shown'] = Variable<String>(blinksShown);
     return map;
   }
 
@@ -2969,6 +3106,7 @@ class DesktopSettingsRow extends DataClass
       startWithSystem: Value(startWithSystem),
       waitWhileBusy: Value(waitWhileBusy),
       fullScreenBreak: Value(fullScreenBreak),
+      blinksShown: Value(blinksShown),
     );
   }
 
@@ -2982,6 +3120,7 @@ class DesktopSettingsRow extends DataClass
       startWithSystem: serializer.fromJson<bool>(json['startWithSystem']),
       waitWhileBusy: serializer.fromJson<bool>(json['waitWhileBusy']),
       fullScreenBreak: serializer.fromJson<bool>(json['fullScreenBreak']),
+      blinksShown: serializer.fromJson<String>(json['blinksShown']),
     );
   }
   @override
@@ -2992,6 +3131,7 @@ class DesktopSettingsRow extends DataClass
       'startWithSystem': serializer.toJson<bool>(startWithSystem),
       'waitWhileBusy': serializer.toJson<bool>(waitWhileBusy),
       'fullScreenBreak': serializer.toJson<bool>(fullScreenBreak),
+      'blinksShown': serializer.toJson<String>(blinksShown),
     };
   }
 
@@ -3000,11 +3140,13 @@ class DesktopSettingsRow extends DataClass
     bool? startWithSystem,
     bool? waitWhileBusy,
     bool? fullScreenBreak,
+    String? blinksShown,
   }) => DesktopSettingsRow(
     id: id ?? this.id,
     startWithSystem: startWithSystem ?? this.startWithSystem,
     waitWhileBusy: waitWhileBusy ?? this.waitWhileBusy,
     fullScreenBreak: fullScreenBreak ?? this.fullScreenBreak,
+    blinksShown: blinksShown ?? this.blinksShown,
   );
   DesktopSettingsRow copyWithCompanion(DesktopSettingsTableCompanion data) {
     return DesktopSettingsRow(
@@ -3018,6 +3160,9 @@ class DesktopSettingsRow extends DataClass
       fullScreenBreak: data.fullScreenBreak.present
           ? data.fullScreenBreak.value
           : this.fullScreenBreak,
+      blinksShown: data.blinksShown.present
+          ? data.blinksShown.value
+          : this.blinksShown,
     );
   }
 
@@ -3027,14 +3172,20 @@ class DesktopSettingsRow extends DataClass
           ..write('id: $id, ')
           ..write('startWithSystem: $startWithSystem, ')
           ..write('waitWhileBusy: $waitWhileBusy, ')
-          ..write('fullScreenBreak: $fullScreenBreak')
+          ..write('fullScreenBreak: $fullScreenBreak, ')
+          ..write('blinksShown: $blinksShown')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, startWithSystem, waitWhileBusy, fullScreenBreak);
+  int get hashCode => Object.hash(
+    id,
+    startWithSystem,
+    waitWhileBusy,
+    fullScreenBreak,
+    blinksShown,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3042,7 +3193,8 @@ class DesktopSettingsRow extends DataClass
           other.id == this.id &&
           other.startWithSystem == this.startWithSystem &&
           other.waitWhileBusy == this.waitWhileBusy &&
-          other.fullScreenBreak == this.fullScreenBreak);
+          other.fullScreenBreak == this.fullScreenBreak &&
+          other.blinksShown == this.blinksShown);
 }
 
 class DesktopSettingsTableCompanion
@@ -3051,29 +3203,34 @@ class DesktopSettingsTableCompanion
   final Value<bool> startWithSystem;
   final Value<bool> waitWhileBusy;
   final Value<bool> fullScreenBreak;
+  final Value<String> blinksShown;
   const DesktopSettingsTableCompanion({
     this.id = const Value.absent(),
     this.startWithSystem = const Value.absent(),
     this.waitWhileBusy = const Value.absent(),
     this.fullScreenBreak = const Value.absent(),
+    this.blinksShown = const Value.absent(),
   });
   DesktopSettingsTableCompanion.insert({
     this.id = const Value.absent(),
     required bool startWithSystem,
     this.waitWhileBusy = const Value.absent(),
     this.fullScreenBreak = const Value.absent(),
+    this.blinksShown = const Value.absent(),
   }) : startWithSystem = Value(startWithSystem);
   static Insertable<DesktopSettingsRow> custom({
     Expression<int>? id,
     Expression<bool>? startWithSystem,
     Expression<bool>? waitWhileBusy,
     Expression<bool>? fullScreenBreak,
+    Expression<String>? blinksShown,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (startWithSystem != null) 'start_with_system': startWithSystem,
       if (waitWhileBusy != null) 'wait_while_busy': waitWhileBusy,
       if (fullScreenBreak != null) 'full_screen_break': fullScreenBreak,
+      if (blinksShown != null) 'blinks_shown': blinksShown,
     });
   }
 
@@ -3082,12 +3239,14 @@ class DesktopSettingsTableCompanion
     Value<bool>? startWithSystem,
     Value<bool>? waitWhileBusy,
     Value<bool>? fullScreenBreak,
+    Value<String>? blinksShown,
   }) {
     return DesktopSettingsTableCompanion(
       id: id ?? this.id,
       startWithSystem: startWithSystem ?? this.startWithSystem,
       waitWhileBusy: waitWhileBusy ?? this.waitWhileBusy,
       fullScreenBreak: fullScreenBreak ?? this.fullScreenBreak,
+      blinksShown: blinksShown ?? this.blinksShown,
     );
   }
 
@@ -3106,6 +3265,9 @@ class DesktopSettingsTableCompanion
     if (fullScreenBreak.present) {
       map['full_screen_break'] = Variable<bool>(fullScreenBreak.value);
     }
+    if (blinksShown.present) {
+      map['blinks_shown'] = Variable<String>(blinksShown.value);
+    }
     return map;
   }
 
@@ -3115,7 +3277,8 @@ class DesktopSettingsTableCompanion
           ..write('id: $id, ')
           ..write('startWithSystem: $startWithSystem, ')
           ..write('waitWhileBusy: $waitWhileBusy, ')
-          ..write('fullScreenBreak: $fullScreenBreak')
+          ..write('fullScreenBreak: $fullScreenBreak, ')
+          ..write('blinksShown: $blinksShown')
           ..write(')'))
         .toString();
   }
@@ -3436,6 +3599,8 @@ typedef $$SettingsTableTableCreateCompanionBuilder =
       required int snoozeSeconds,
       required int maxConsecutiveSnoozes,
       required int microSkipMarginSeconds,
+      Value<bool> guidedBlink,
+      Value<bool> blinkCues,
       Value<int> changedAtMs,
       Value<bool> pendingSync,
     });
@@ -3454,6 +3619,8 @@ typedef $$SettingsTableTableUpdateCompanionBuilder =
       Value<int> snoozeSeconds,
       Value<int> maxConsecutiveSnoozes,
       Value<int> microSkipMarginSeconds,
+      Value<bool> guidedBlink,
+      Value<bool> blinkCues,
       Value<int> changedAtMs,
       Value<bool> pendingSync,
     });
@@ -3529,6 +3696,16 @@ class $$SettingsTableTableFilterComposer
 
   ColumnFilters<int> get microSkipMarginSeconds => $composableBuilder(
     column: $table.microSkipMarginSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get guidedBlink => $composableBuilder(
+    column: $table.guidedBlink,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get blinkCues => $composableBuilder(
+    column: $table.blinkCues,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3617,6 +3794,16 @@ class $$SettingsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get guidedBlink => $composableBuilder(
+    column: $table.guidedBlink,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get blinkCues => $composableBuilder(
+    column: $table.blinkCues,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get changedAtMs => $composableBuilder(
     column: $table.changedAtMs,
     builder: (column) => ColumnOrderings(column),
@@ -3700,6 +3887,14 @@ class $$SettingsTableTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get guidedBlink => $composableBuilder(
+    column: $table.guidedBlink,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get blinkCues =>
+      $composableBuilder(column: $table.blinkCues, builder: (column) => column);
+
   GeneratedColumn<int> get changedAtMs => $composableBuilder(
     column: $table.changedAtMs,
     builder: (column) => column,
@@ -3755,6 +3950,8 @@ class $$SettingsTableTableTableManager
                 Value<int> snoozeSeconds = const Value.absent(),
                 Value<int> maxConsecutiveSnoozes = const Value.absent(),
                 Value<int> microSkipMarginSeconds = const Value.absent(),
+                Value<bool> guidedBlink = const Value.absent(),
+                Value<bool> blinkCues = const Value.absent(),
                 Value<int> changedAtMs = const Value.absent(),
                 Value<bool> pendingSync = const Value.absent(),
               }) => SettingsTableCompanion(
@@ -3771,6 +3968,8 @@ class $$SettingsTableTableTableManager
                 snoozeSeconds: snoozeSeconds,
                 maxConsecutiveSnoozes: maxConsecutiveSnoozes,
                 microSkipMarginSeconds: microSkipMarginSeconds,
+                guidedBlink: guidedBlink,
+                blinkCues: blinkCues,
                 changedAtMs: changedAtMs,
                 pendingSync: pendingSync,
               ),
@@ -3789,6 +3988,8 @@ class $$SettingsTableTableTableManager
                 required int snoozeSeconds,
                 required int maxConsecutiveSnoozes,
                 required int microSkipMarginSeconds,
+                Value<bool> guidedBlink = const Value.absent(),
+                Value<bool> blinkCues = const Value.absent(),
                 Value<int> changedAtMs = const Value.absent(),
                 Value<bool> pendingSync = const Value.absent(),
               }) => SettingsTableCompanion.insert(
@@ -3805,6 +4006,8 @@ class $$SettingsTableTableTableManager
                 snoozeSeconds: snoozeSeconds,
                 maxConsecutiveSnoozes: maxConsecutiveSnoozes,
                 microSkipMarginSeconds: microSkipMarginSeconds,
+                guidedBlink: guidedBlink,
+                blinkCues: blinkCues,
                 changedAtMs: changedAtMs,
                 pendingSync: pendingSync,
               ),
@@ -4766,6 +4969,7 @@ typedef $$DesktopSettingsTableTableCreateCompanionBuilder =
       required bool startWithSystem,
       Value<bool> waitWhileBusy,
       Value<bool> fullScreenBreak,
+      Value<String> blinksShown,
     });
 typedef $$DesktopSettingsTableTableUpdateCompanionBuilder =
     DesktopSettingsTableCompanion Function({
@@ -4773,6 +4977,7 @@ typedef $$DesktopSettingsTableTableUpdateCompanionBuilder =
       Value<bool> startWithSystem,
       Value<bool> waitWhileBusy,
       Value<bool> fullScreenBreak,
+      Value<String> blinksShown,
     });
 
 class $$DesktopSettingsTableTableFilterComposer
@@ -4801,6 +5006,11 @@ class $$DesktopSettingsTableTableFilterComposer
 
   ColumnFilters<bool> get fullScreenBreak => $composableBuilder(
     column: $table.fullScreenBreak,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get blinksShown => $composableBuilder(
+    column: $table.blinksShown,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -4833,6 +5043,11 @@ class $$DesktopSettingsTableTableOrderingComposer
     column: $table.fullScreenBreak,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get blinksShown => $composableBuilder(
+    column: $table.blinksShown,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$DesktopSettingsTableTableAnnotationComposer
@@ -4859,6 +5074,11 @@ class $$DesktopSettingsTableTableAnnotationComposer
 
   GeneratedColumn<bool> get fullScreenBreak => $composableBuilder(
     column: $table.fullScreenBreak,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get blinksShown => $composableBuilder(
+    column: $table.blinksShown,
     builder: (column) => column,
   );
 }
@@ -4910,11 +5130,13 @@ class $$DesktopSettingsTableTableTableManager
                 Value<bool> startWithSystem = const Value.absent(),
                 Value<bool> waitWhileBusy = const Value.absent(),
                 Value<bool> fullScreenBreak = const Value.absent(),
+                Value<String> blinksShown = const Value.absent(),
               }) => DesktopSettingsTableCompanion(
                 id: id,
                 startWithSystem: startWithSystem,
                 waitWhileBusy: waitWhileBusy,
                 fullScreenBreak: fullScreenBreak,
+                blinksShown: blinksShown,
               ),
           createCompanionCallback:
               ({
@@ -4922,11 +5144,13 @@ class $$DesktopSettingsTableTableTableManager
                 required bool startWithSystem,
                 Value<bool> waitWhileBusy = const Value.absent(),
                 Value<bool> fullScreenBreak = const Value.absent(),
+                Value<String> blinksShown = const Value.absent(),
               }) => DesktopSettingsTableCompanion.insert(
                 id: id,
                 startWithSystem: startWithSystem,
                 waitWhileBusy: waitWhileBusy,
                 fullScreenBreak: fullScreenBreak,
+                blinksShown: blinksShown,
               ),
           withReferenceMapper: (p0) => p0
               .map(

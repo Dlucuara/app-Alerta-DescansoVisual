@@ -227,6 +227,7 @@ void main() {
     expect(await BreakRepository(old).loadStartWithSystem(), isFalse);
     expect(await BreakRepository(old).watchWaitWhileBusy().first, isTrue);
     expect(await BreakRepository(old).watchFullScreenBreak().first, isTrue);
+    expect(await BreakRepository(old).loadBlinksShown(), isEmpty);
   });
 
   test('wait while busy defaults to true and keeps the other choice', () async {
@@ -247,6 +248,18 @@ void main() {
     expect(await repo.watchWaitWhileBusy().first, isFalse);
     await repo.saveWaitWhileBusy(true);
     expect(await repo.watchFullScreenBreak().first, isFalse);
+  });
+
+  test('remembers when guided blinking was shown, with the others', () async {
+    expect(await repo.loadBlinksShown(), isEmpty);
+    final shown = [DateTime(2026, 12, 7, 9), DateTime(2026, 12, 7, 13)];
+    await repo.saveWaitWhileBusy(false);
+    await repo.saveBlinksShown(shown);
+    expect(await repo.loadBlinksShown(), shown);
+    expect(await repo.watchWaitWhileBusy().first, isFalse);
+    const off = BreakSettings(guidedBlink: false, blinkCues: false);
+    await repo.saveSettings(off);
+    expect(await repo.loadSettings(), off);
   });
 
   test('keeps that the timer stopped by itself', () async {

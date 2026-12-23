@@ -658,4 +658,60 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get timerStoppedInactiveBody =>
       'Este computador não foi usado por 2 horas.';
+
+  @override
+  String get blinkPrepare => 'Pisque';
+
+  @override
+  String get blinkClose => 'Feche';
+
+  @override
+  String get blinkSqueeze => 'Aperte';
+
+  @override
+  String get blinkOpen => 'Abra';
+
+  @override
+  String blinkIntro(int count) {
+    return '$count piscadas lentas e completas.';
+  }
+
+  @override
+  String get blinkHintSound => 'Siga o som com os olhos fechados.';
+
+  @override
+  String get blinkHintVibration => 'Siga a vibração com os olhos fechados.';
+
+  @override
+  String get blinkHintScreen => 'Siga a luz da tela.';
+
+  @override
+  String blinkCount(int current, int total) {
+    return '$current de $total';
+  }
+
+  @override
+  String blinkTimeLeft(Object time) {
+    return 'Faltam $time de pausa';
+  }
+
+  @override
+  String get blinkSkip => 'Pular o exercício';
+
+  @override
+  String get blinkDone => 'Pronto. Agora levante-se e caminhe um pouco.';
+
+  @override
+  String get settingsGuidedBlink => 'Piscadas guiadas';
+
+  @override
+  String get settingsGuidedBlinkSubtitle =>
+      'Até 3 vezes por dia, em pausas de 3 minutos ou mais. Pode aliviar o ressecamento dos olhos.';
+
+  @override
+  String get settingsBlinkCues => 'Som e vibração';
+
+  @override
+  String get settingsBlinkCuesSubtitle =>
+      'Para seguir as piscadas com os olhos fechados';
 }

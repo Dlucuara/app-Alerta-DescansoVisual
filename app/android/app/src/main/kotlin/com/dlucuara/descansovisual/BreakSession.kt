@@ -211,6 +211,14 @@ object BreakSession {
                         result.success(null)
                         handler.post { if (!isRunning(context)) finish(context, "completed") }
                     }
+                    "blinkCue" -> {
+                        BlinkCues.vibrate(context, call.arguments as? String)
+                        result.success(null)
+                    }
+                    "blinkShown" -> {
+                        BlinkCues.saveShown(context, call.arguments as? String ?: "")
+                        result.success(null)
+                    }
                     else -> result.notImplemented()
                 }
             }
@@ -224,6 +232,9 @@ object BreakSession {
                 plan.getString("accent"),
                 // Missing in a plan stored before the app had this choice.
                 plan.optString("language", "system"),
+                plan.optBoolean("guidedBlink", false).toString(),
+                plan.optBoolean("blinkCues", true).toString(),
+                BlinkCues.shown(context),
             ),
         )
         flutterEngine.lifecycleChannel.appIsResumed()

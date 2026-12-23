@@ -18,6 +18,8 @@ Map<String, Object?> settingsToJson(BreakSettings s) => {
   'snoozeSeconds': s.snoozeDuration.inSeconds,
   'maxConsecutiveSnoozes': s.maxConsecutiveSnoozes,
   'microSkipMarginSeconds': s.microSkipMargin.inSeconds,
+  'guidedBlink': s.guidedBlink,
+  'blinkCues': s.blinkCues,
 };
 
 /// Reads settings written by [settingsToJson]. Returns `null` if the result
@@ -62,6 +64,8 @@ BreakSettings? settingsFromJson(Map<String, dynamic> j) {
         ? maxSnoozes
         : d.maxConsecutiveSnoozes,
     microSkipMargin: seconds('microSkipMarginSeconds', d.microSkipMargin),
+    guidedBlink: flag('guidedBlink', d.guidedBlink),
+    blinkCues: flag('blinkCues', d.blinkCues),
   );
   return s.isValid ? s : null;
 }

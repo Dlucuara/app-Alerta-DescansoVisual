@@ -60,6 +60,10 @@ class MainActivity : FlutterActivity() {
                 }
                 "isBreakShowing" -> result.success(BreakSession.isRunning(this))
                 "isBusy" -> result.success(Busy.isBusy(this))
+                "blinkCue" -> {
+                    BlinkCues.vibrate(this, call.argument<String>("step"))
+                    result.success(null)
+                }
                 "endBreak" -> {
                     BreakSession.finish(this, null)
                     result.success(null)

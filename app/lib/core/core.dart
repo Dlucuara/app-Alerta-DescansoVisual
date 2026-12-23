@@ -3,6 +3,7 @@ library;
 
 export 'models/active_hours.dart';
 export 'models/appearance.dart';
+export 'models/blink_guide.dart';
 export 'models/break_event.dart';
 export 'models/break_kind.dart';
 export 'models/break_rule.dart';

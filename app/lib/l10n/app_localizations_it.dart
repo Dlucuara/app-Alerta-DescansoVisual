@@ -659,4 +659,60 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get timerStoppedInactiveBody =>
       'Questo computer non è stato usato per 2 ore.';
+
+  @override
+  String get blinkPrepare => 'Sbatti le palpebre';
+
+  @override
+  String get blinkClose => 'Chiudi';
+
+  @override
+  String get blinkSqueeze => 'Stringi';
+
+  @override
+  String get blinkOpen => 'Apri';
+
+  @override
+  String blinkIntro(int count) {
+    return '$count ammiccamenti lenti e completi.';
+  }
+
+  @override
+  String get blinkHintSound => 'Segui il suono a occhi chiusi.';
+
+  @override
+  String get blinkHintVibration => 'Segui la vibrazione a occhi chiusi.';
+
+  @override
+  String get blinkHintScreen => 'Segui la luce dello schermo.';
+
+  @override
+  String blinkCount(int current, int total) {
+    return '$current di $total';
+  }
+
+  @override
+  String blinkTimeLeft(Object time) {
+    return 'Ancora $time di pausa';
+  }
+
+  @override
+  String get blinkSkip => 'Salta l’esercizio';
+
+  @override
+  String get blinkDone => 'Fatto. Ora alzati e fai due passi.';
+
+  @override
+  String get settingsGuidedBlink => 'Ammiccamento guidato';
+
+  @override
+  String get settingsGuidedBlinkSubtitle =>
+      'Fino a 3 volte al giorno, nelle pause di almeno 3 minuti. Può alleviare la secchezza degli occhi.';
+
+  @override
+  String get settingsBlinkCues => 'Suono e vibrazione';
+
+  @override
+  String get settingsBlinkCuesSubtitle =>
+      'Per seguire l’esercizio a occhi chiusi';
 }

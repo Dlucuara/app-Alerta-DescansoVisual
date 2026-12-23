@@ -6,9 +6,11 @@ import 'package:launch_at_startup/launch_at_startup.dart';
 import 'package:tray_manager/tray_manager.dart' as tray;
 import 'package:window_manager/window_manager.dart' as win;
 
+import '../core/core.dart';
 import 'desktop_shell.dart';
 import 'windows_busy.dart';
 import 'windows_idle.dart';
+import 'windows_tones.dart';
 
 /// Windows integration (RF-03, RF-08): tray icon with remaining time and a
 /// menu, Windows notifications, bringing the window to the front for a break,
@@ -37,6 +39,7 @@ class WindowsShell implements DesktopShell {
   String? _tooltip;
   final _idle = WindowsIdle.open();
   final _busy = WindowsBusy.open();
+  late final _tones = WindowsTones.open();
 
   /// Native menus and items must outlive the Dart objects' scope: if they
   /// were garbage collected, Windows would be left with freed menus. Menus
@@ -267,6 +270,9 @@ class WindowsShell implements DesktopShell {
       ..isClosable = true;
     await _notifications.cancel(id: _breakNotificationId);
   }
+
+  @override
+  void blinkCue(BlinkStep step) => _tones?.play(step);
 
   @override
   Future<void> setStartWithSystem(bool enabled) async {
