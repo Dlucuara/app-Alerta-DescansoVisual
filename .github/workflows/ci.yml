@@ -11,7 +11,9 @@ permissions:
 
 jobs:
   flutter:
-    runs-on: ubuntu-latest
+    # Windows is a target of the app; on Linux the tray package needs the
+    # GTK libraries to build, even for the tests.
+    runs-on: windows-latest
     defaults:
       run:
         working-directory: app
