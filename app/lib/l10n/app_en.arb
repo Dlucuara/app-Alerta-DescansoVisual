@@ -70,6 +70,120 @@
   "tipNeck": "Roll your shoulders and gently turn your neck.",
   "tipWater": "Drink some water.",
   "historyEmpty": "No breaks recorded on this day.",
+  "historyDay": "Day",
+  "historyWeek": "Week",
+  "previousWeek": "Previous week",
+  "nextWeek": "Next week",
+  "thisWeek": "This week",
+  "weekEmpty": "No active breaks recorded this week.",
+  "weekPercent": "{percent}%",
+  "@weekPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "weekRested": "{rested} of {total} breaks",
+  "@weekRested": {
+    "placeholders": {
+      "rested": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "weekVsPrevious": "Compared with the week before: {change}",
+  "@weekVsPrevious": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "weekVsSameDays": "Compared with the same days last week: {change}",
+  "@weekVsSameDays": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "weekMore": "{points, plural, =1{1 point more} other{{points} points more}}",
+  "@weekMore": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "weekLess": "{points, plural, =1{1 point less} other{{points} points less}}",
+  "@weekLess": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "weekSame": "the same",
+  "weekKeyRested": "Rested",
+  "weekKeyLost": "Lost",
+  "weekDayCount": "{rested} of {total}",
+  "@weekDayCount": {
+    "placeholders": {
+      "rested": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "weekDayNone": "no active breaks",
+  "weekNoneLost": "None lost.",
+  "weekLostAt": "{outcome} at {time}",
+  "@weekLostAt": {
+    "placeholders": {
+      "outcome": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "weekSnoozes": "{count, plural, =1{You snoozed a break once.} other{You snoozed a break {count} times.}}",
+  "@weekSnoozes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weekLostHours": "Most of the ones you lost were between {from} and {to}.",
+  "@weekLostHours": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "weekMicro": "20-20-20 breaks: {rested} of {total}.",
+  "@weekMicro": {
+    "placeholders": {
+      "rested": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "previousDay": "Previous day",
   "nextDay": "Next day",
   "outcomeCompleted": "Completed",

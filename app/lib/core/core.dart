@@ -11,3 +11,4 @@ export 'scheduler/away_detector.dart';
 export 'scheduler/break_scheduler.dart';
 export 'scheduler/busy_gate.dart';
 export 'scheduler/scheduler_state.dart';
+export 'stats/week_stats.dart';

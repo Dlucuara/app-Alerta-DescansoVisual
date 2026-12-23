@@ -107,6 +107,112 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyEmpty => 'No breaks recorded on this day.';
 
   @override
+  String get historyDay => 'Day';
+
+  @override
+  String get historyWeek => 'Week';
+
+  @override
+  String get previousWeek => 'Previous week';
+
+  @override
+  String get nextWeek => 'Next week';
+
+  @override
+  String get thisWeek => 'This week';
+
+  @override
+  String get weekEmpty => 'No active breaks recorded this week.';
+
+  @override
+  String weekPercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String weekRested(int rested, int total) {
+    return '$rested of $total breaks';
+  }
+
+  @override
+  String weekVsPrevious(String change) {
+    return 'Compared with the week before: $change';
+  }
+
+  @override
+  String weekVsSameDays(String change) {
+    return 'Compared with the same days last week: $change';
+  }
+
+  @override
+  String weekMore(int points) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '$points points more',
+      one: '1 point more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weekLess(int points) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '$points points less',
+      one: '1 point less',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get weekSame => 'the same';
+
+  @override
+  String get weekKeyRested => 'Rested';
+
+  @override
+  String get weekKeyLost => 'Lost';
+
+  @override
+  String weekDayCount(int rested, int total) {
+    return '$rested of $total';
+  }
+
+  @override
+  String get weekDayNone => 'no active breaks';
+
+  @override
+  String get weekNoneLost => 'None lost.';
+
+  @override
+  String weekLostAt(String outcome, String time) {
+    return '$outcome at $time';
+  }
+
+  @override
+  String weekSnoozes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You snoozed a break $count times.',
+      one: 'You snoozed a break once.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weekLostHours(String from, String to) {
+    return 'Most of the ones you lost were between $from and $to.';
+  }
+
+  @override
+  String weekMicro(int rested, int total) {
+    return '20-20-20 breaks: $rested of $total.';
+  }
+
+  @override
   String get previousDay => 'Previous day';
 
   @override
