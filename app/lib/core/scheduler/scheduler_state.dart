@@ -1,4 +1,5 @@
 import '../models/break_kind.dart';
+import '../models/break_settings.dart';
 
 /// A snoozed break and when it is due again.
 typedef Snooze = ({BreakKind kind, DateTime until});
@@ -57,6 +58,33 @@ final class SchedulerState {
   /// end if no device recorded the outcome; see
   /// `BreakScheduler.ongoingAt`.
   final OngoingBreak? ongoingBreak;
+
+  /// How far ahead of its change time (or of this device's clock) a synced
+  /// time may be. Pauses last at most an hour; a day leaves room for clocks
+  /// that differ.
+  static const maxAhead = Duration(days: 1);
+
+  /// Whether the app could have saved this state at [changedAt]: no time
+  /// far in the future, and a break no longer than the settings allow.
+  /// State from another device that is not is ignored.
+  bool isValidAt(DateTime changedAt) {
+    final limit = changedAt.add(maxAhead);
+    final times = [
+      lastActiveBreakAt,
+      lastMicroBreakAt,
+      snooze?.until,
+      pausedAt,
+      pausedUntil,
+      ongoingBreak?.startedAt,
+    ];
+    final length = ongoingBreak?.duration;
+    return times.every((t) => t == null || !t.isAfter(limit)) &&
+        consecutiveSnoozes >= 0 &&
+        consecutiveSnoozes <= BreakSettings.maxSnoozesInARow &&
+        (length == null ||
+            length > Duration.zero &&
+                length <= BreakSettings.maxActiveDuration);
+  }
 
   @override
   bool operator ==(Object other) =>

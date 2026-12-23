@@ -256,15 +256,22 @@ class BreakRepository {
     );
   }
 
+  bool _isFuture(DateTime changedAt) =>
+      changedAt.isAfter(_now().add(SchedulerState.maxAhead));
+
   /// Stores settings that came from another device, unless the stored ones
   /// changed at or after [changedAt] (or, with [unlessPending], are waiting
   /// to upload). Returns whether they were stored. The check and the write
   /// are one step, so a newer value stored meanwhile is never overwritten.
+  ///
+  /// A [changedAt] far in the future is ignored: as the newest change wins,
+  /// it would block every later one.
   Future<bool> applyRemoteSettings(
     BreakSettings s,
     DateTime changedAt, {
     bool unlessPending = false,
   }) => _db.transaction(() async {
+    if (_isFuture(changedAt)) return false;
     final row = await _settingsQuery().getSingleOrNull();
     if (row != null &&
         (row.changedAtMs >= changedAt.millisecondsSinceEpoch ||
@@ -299,12 +306,14 @@ class BreakRepository {
   }
 
   /// Stores scheduler state that came from another device, on the same
-  /// terms as [applyRemoteSettings].
+  /// terms as [applyRemoteSettings]. State the app could not have saved is
+  /// ignored too.
   Future<bool> applyRemoteSchedulerState(
     SchedulerState s,
     DateTime changedAt, {
     bool unlessPending = false,
   }) => _db.transaction(() async {
+    if (_isFuture(changedAt) || !s.isValidAt(changedAt)) return false;
     final row = await (_db.select(
       _db.schedulerStateTable,
     )..where((t) => t.id.equals(_rowId))).getSingleOrNull();

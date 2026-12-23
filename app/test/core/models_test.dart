@@ -75,6 +75,47 @@ void main() {
     );
   });
 
+  test('a scheduler state is valid only if the app could have saved it', () {
+    final at = DateTime(2026, 12, 22, 9);
+    final far = at.add(const Duration(days: 2));
+    SchedulerState breakOf(Duration duration, {DateTime? startedAt}) =>
+        SchedulerState(
+          ongoingBreak: (
+            kind: BreakKind.active,
+            startedAt: startedAt ?? at,
+            duration: duration,
+          ),
+        );
+
+    expect(const SchedulerState().isValidAt(at), isTrue);
+    expect(breakOf(const Duration(minutes: 15)).isValidAt(at), isTrue);
+    expect(breakOf(const Duration(minutes: 16)).isValidAt(at), isFalse);
+    expect(breakOf(Duration.zero).isValidAt(at), isFalse);
+    expect(breakOf(const Duration(minutes: -5)).isValidAt(at), isFalse);
+    expect(
+      breakOf(const Duration(minutes: 5), startedAt: far).isValidAt(at),
+      isFalse,
+    );
+    expect(
+      SchedulerState(
+        pausedAt: at,
+        pausedUntil: at.add(const Duration(hours: 1)),
+      ).isValidAt(at),
+      isTrue,
+    );
+    for (final s in [
+      SchedulerState(lastActiveBreakAt: far),
+      SchedulerState(lastMicroBreakAt: far),
+      SchedulerState(pausedAt: far),
+      SchedulerState(pausedUntil: far),
+      SchedulerState(snooze: (kind: BreakKind.active, until: far)),
+      const SchedulerState(consecutiveSnoozes: -1),
+      const SchedulerState(consecutiveSnoozes: 11),
+    ]) {
+      expect(s.isValidAt(at), isFalse, reason: '$s');
+    }
+  });
+
   test('appearance defaults, copyWith and equality', () {
     const a = Appearance();
     expect(a.theme, ThemeChoice.system);

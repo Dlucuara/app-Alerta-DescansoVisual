@@ -388,6 +388,26 @@ void main() {
       },
     );
 
+    test('remote values the app could not have saved are ignored', () async {
+      final at = now;
+      final future = now.add(const Duration(days: 2));
+      final state = SchedulerState(lastActiveBreakAt: at);
+      Future<bool> apply(SchedulerState s, DateTime changedAt) =>
+          stamped.applyRemoteSchedulerState(s, changedAt);
+
+      // A change dated in the future would win over every later one.
+      expect(await apply(state, future), isFalse);
+      expect(
+        await stamped.applyRemoteSettings(const BreakSettings(), future),
+        isFalse,
+      );
+      expect(await apply(SchedulerState(pausedUntil: future), at), isFalse);
+      expect(await stamped.schedulerStateForSync(), isNull);
+      expect(await stamped.settingsForSync(), isNull);
+
+      expect(await apply(state, at), isTrue);
+    });
+
     test('remote events skip known ids and breaks alike', () async {
       final at = DateTime(2026, 12, 11, 10);
       await stamped.addEvent(

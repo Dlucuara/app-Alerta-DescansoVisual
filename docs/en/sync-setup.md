@@ -6,7 +6,7 @@ Sync (v0.2, [ADR 0007](../adr/0007-shared-countdown-with-supabase.md)) keeps one
 
 1. Create a free project at [supabase.com](https://supabase.com).
 2. In **SQL Editor**, paste the contents of [`supabase/migrations/20261211000000_sync.sql`](../../supabase/migrations/20261211000000_sync.sql) and run it. It creates the tables, the row level security policies (each account sees only its own data), the upload functions and the realtime publication.
-3. Then run, in order, the later files in [`supabase/migrations/`](../../supabase/migrations/): `20261212000000_push_tokens.sql` (push, step 4), `20261213000000_away_outcome.sql` (lets the history record time away from the computer; without it the history stops syncing once there is such an entry) and `20261221000000_limits.sql` (limits per account: data size, at most 10 devices with push, and 30 calls a minute to `notify-devices`).
+3. Then run, in order, the later files in [`supabase/migrations/`](../../supabase/migrations/): `20261212000000_push_tokens.sql` (push, step 4), `20261213000000_away_outcome.sql` (lets the history record time away from the computer; without it the history stops syncing once there is such an entry), `20261221000000_limits.sql` (limits per account: data size, at most 10 devices with push, and 30 calls a minute to `notify-devices`) and `20261222000000_limits_fixes.sql` (at most 100,000 history entries per account, and changes dated more than a day ahead are refused).
 
 ## 2. Sign-in by emailed code
 
@@ -59,4 +59,5 @@ When `index.ts` changes, deploy the function again, together with the new app: a
 - A break that starts on one device (when due or with "Start break now") shows on the others for the time left. When it is completed, snoozed or skipped on one, it closes on the others, also the Android overlay.
 - Apps keep listening in the background (Windows tray, Android while the app is alive). With push set up (step 4), a phone with the app closed or asleep also follows each change at once: it shows or ends the break and schedules the next one. Without it, the phone catches up when the app opens.
 - A phone follows only pushes sent by the account signed in on it. After signing out, it removes its push token and ignores the account's pushes, also when signing out offline.
+- A change dated more than a day ahead is ignored, as it would win over every later one. If a device does not sync, check its date and time.
 - Free Supabase projects pause after a week without use; restore them from the dashboard.
