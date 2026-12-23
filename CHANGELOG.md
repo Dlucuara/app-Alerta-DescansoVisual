@@ -41,6 +41,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Delete my account (FR-20) in Settings: deletes the account and its data on the server. Needs the new migration `20261223000000_delete_account.sql`. The sync guide explains how to email codes to anyone, with or without a domain.
 
 ### Fixed
+- Third security audit: Realtime no longer announces deleted rows to other signed-in users. Needs the new migration `20261224000000_realtime_no_deletes.sql`.
 - Second security audit: synced scheduler state is checked like settings (break length, snoozes, no time more than a day ahead) and ignored otherwise, and a change dated more than a day ahead is refused by the app and the server. A new migration (`20261222000000_limits_fixes.sql`) also caps the history at 100,000 entries per account and makes the 10-device push limit hold for simultaneous requests.
 - CI: the workflow never ran, because of an invalid condition. It now runs, on Windows, with read-only permissions and its actions pinned to a commit.
 - Security hardening from the audit: a new migration (`20261221000000_limits.sql`) limits each account's data size, allows at most 10 devices with push, and `notify-devices` accepts at most 30 calls a minute per account (run the migration before deploying the function). Android backup is off (`allowBackup="false"`), so the session is not copied out with a backup; settings and history come back through sync. Synced settings are checked against ranges for the micro break, snooze and margin too, and ignored outside them.
