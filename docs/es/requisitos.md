@@ -22,10 +22,11 @@ Plataformas: Windows 10/11 y Android (celular y tablet). Sin cuenta ni conexión
 | RF-14 | No interrumpir si está ocupado | Ajuste de cada dispositivo, activado por defecto. Un descanso que llega mientras el usuario está ocupado espera y aparece cuando lleva unos 30 s libre. Ocupado significa, en Windows, una app a pantalla completa o presentación, o una app que usa el micrófono o la cámara; en Android, No molestar o una llamada. Cada dispositivo decide por su cuenta: otro puede mostrar el descanso. "Empezar descanso ahora" siempre funciona. En Windows, el tiempo ocupado no cuenta como ausencia (RF-13). En Android, un descanso en espera que el usuario pasa con la pantalla apagada al menos su duración (una noche con No molestar) se registra como "ausente" y el contador empieza de nuevo, así no aparece al tomar el celular |
 | RF-15 | Descanso a pantalla completa (Windows) | Ajuste de cada dispositivo, activado por defecto. El descanso ocupa el monitor donde está la ventana de la app; los demás monitores quedan como están. Al terminar, la ventana vuelve a su tamaño y lugar. Desactivado, el descanso se muestra en la ventana de la app, por encima de las demás |
 | RF-16 | Estadísticas semanales | Historial tiene una vista Semana: el porcentaje de pausas activas en las que se descansó (hechas o ausente) entre las que terminaron, comparado con la semana anterior (la semana en curso, con los mismos días), y una franja de cielo por día con una marca en cada descanso. Los saltados e interrumpidos cuentan como perdidos; los pospuestos y los descansos 20-20-20 van aparte. Indica a qué horas se pierde la mayoría, cuando hay un patrón así |
+| RF-17 | Idioma | Ajustes > Idioma: el del dispositivo (por defecto) o siempre español, inglés, portugués, francés, alemán o italiano. Es propio de cada dispositivo y no se sincroniza. También cambia el menú de la bandeja de Windows, las notificaciones y la capa de descanso de Android. Un dispositivo en otro idioma muestra inglés |
 
 ## No funcionales
 
 - El planificador está en Dart puro con pruebas unitarias (cobertura ≥ 80 % en `core/`).
 - En Android, la app solicita los permisos de notificaciones y alarmas exactas y explica por qué.
-- Los textos de la interfaz están en español e inglés.
+- Los textos de la interfaz están en los seis idiomas de RF-17; un texto nuevo los necesita todos.
 - El bloqueo pide el permiso "Mostrar sobre otras apps" con una pantalla que explica para qué se usa; si se niega, la app sigue funcionando solo con notificaciones.

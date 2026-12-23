@@ -166,6 +166,7 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
       duration: duration,
       timerStyle: look.timerStyle,
       accent: look.accent,
+      language: look.language,
       texts: _texts(l10n),
       waitWhileBusy: _waitWhileBusy,
       followUp: followUpOf(session, kind, start.add(duration)),
@@ -234,22 +235,32 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
     if (_alarms.isSupported && !_inForeground) await _scheduleAlarm();
   }
 
+  DesktopTexts _desktopTexts(AppLocalizations l10n) => DesktopTexts(
+    open: l10n.trayOpen,
+    startBreak: l10n.startNow,
+    pause30min: l10n.trayPause30min,
+    pause1h: l10n.trayPause1h,
+    resume: l10n.resume,
+    start: l10n.start,
+    stop: l10n.stop,
+    quit: l10n.trayQuit,
+  );
+
+  bool _desktopStarted = false;
+
+  /// Also runs when the app's language changes.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final l10n = AppLocalizations.of(context);
+    if (_desktopStarted) _shell.updateTexts(_desktopTexts(l10n));
+  }
+
   Future<void> _startDesktop() async {
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
-    await _shell.start(
-      this,
-      DesktopTexts(
-        open: l10n.trayOpen,
-        startBreak: l10n.startNow,
-        pause30min: l10n.trayPause30min,
-        pause1h: l10n.trayPause1h,
-        resume: l10n.resume,
-        start: l10n.start,
-        stop: l10n.stop,
-        quit: l10n.trayQuit,
-      ),
-    );
+    _desktopStarted = true;
+    await _shell.start(this, _desktopTexts(l10n));
     if (_shell.supportsStartWithSystem) {
       final enabled = await ref
           .read(breakRepositoryProvider)

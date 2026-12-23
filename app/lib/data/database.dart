@@ -99,6 +99,10 @@ class AppearanceTable extends Table {
   TextColumn get themeChoice =>
       textEnum<ThemeChoice>().withDefault(Constant(ThemeChoice.system.name))();
 
+  /// Added in schema 13.
+  TextColumn get language =>
+      textEnum<AppLanguage>().withDefault(Constant(AppLanguage.system.name))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -186,7 +190,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -255,6 +259,9 @@ class AppDatabase extends _$AppDatabase {
           desktopSettingsTable,
           desktopSettingsTable.fullScreenBreak,
         );
+      }
+      if (from >= 3 && from < 13) {
+        await m.addColumn(appearanceTable, appearanceTable.language);
       }
     },
   );

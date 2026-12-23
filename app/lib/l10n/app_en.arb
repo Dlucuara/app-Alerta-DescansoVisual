@@ -474,5 +474,7 @@
   },
   "settingsDevice": "This device",
   "settingsDeviceSubtitle": "When to wait and how breaks show",
-  "settingsAppearance": "Appearance"
+  "settingsAppearance": "Appearance",
+  "settingsLanguage": "Language",
+  "languageSystem": "Same as the device"
 }

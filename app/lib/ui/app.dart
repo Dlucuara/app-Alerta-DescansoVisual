@@ -18,7 +18,8 @@ class DescansoVisualApp extends ConsumerWidget {
     return MaterialApp(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
-      // Material, Cupertino and Widgets localizations for ES/EN.
+      locale: localeOf(look.language),
+      // Material, Cupertino and Widgets texts in the app's languages.
       localizationsDelegates: const [
         AppLocalizations.delegate,
         ...GlobalMaterialLocalizations.delegates,

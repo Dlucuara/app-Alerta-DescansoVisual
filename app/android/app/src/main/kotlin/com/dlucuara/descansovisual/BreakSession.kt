@@ -222,6 +222,8 @@ object BreakSession {
                 plan.getLong("durationMs").toString(),
                 plan.getString("timerStyle"),
                 plan.getString("accent"),
+                // Missing in a plan stored before the app had this choice.
+                plan.optString("language", "system"),
             ),
         )
         flutterEngine.lifecycleChannel.appIsResumed()

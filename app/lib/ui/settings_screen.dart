@@ -74,6 +74,12 @@ class SettingsScreen extends ConsumerWidget {
           subtitle: appearance,
           page: const _AppearancePage(),
         ),
+        _CategoryTile(
+          icon: Icons.language,
+          title: l10n.settingsLanguage,
+          subtitle: languageName(l10n, look.language),
+          page: const _LanguagePage(),
+        ),
       ],
     );
   }
@@ -464,6 +470,37 @@ class _AppearancePage extends ConsumerWidget {
                   label: timerStyleName(l10n, style),
                   selected: style == look.timerStyle,
                   onTap: () => saveLook(look.copyWith(timerStyle: style)),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The app's language on this device.
+class _LanguagePage extends ConsumerWidget {
+  const _LanguagePage();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final look = ref.watch(appearanceProvider).value ?? const Appearance();
+    return _Page(
+      title: l10n.settingsLanguage,
+      children: [
+        RadioGroup<AppLanguage>(
+          groupValue: look.language,
+          onChanged: (v) => ref
+              .read(breakRepositoryProvider)
+              .saveAppearance(look.copyWith(language: v)),
+          child: Column(
+            children: [
+              for (final language in AppLanguage.values)
+                RadioListTile(
+                  value: language,
+                  title: Text(languageName(l10n, language)),
                 ),
             ],
           ),

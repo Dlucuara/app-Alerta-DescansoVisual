@@ -58,5 +58,5 @@ CI (`.github/workflows/ci.yml`) runs analyze + test on every push to `main` (and
 
 - Conventional Commits: `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`.
 - Branches: `feat/<issue>-short-name`, `fix/...`, `docs/...`.
-- Code, identifiers and code comments in English; UI strings localized (ES + EN).
+- Code, identifiers and code comments in English; UI strings localized in `app/lib/l10n/*.arb` (ES, EN, PT, FR, DE, IT: a new string needs all six).
 - Keep `core/` free of Flutter and platform imports; add unit tests for scheduler logic.

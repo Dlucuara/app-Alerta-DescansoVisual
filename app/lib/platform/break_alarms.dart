@@ -98,6 +98,7 @@ final class BreakPlan {
     required this.duration,
     required this.timerStyle,
     required this.accent,
+    this.language = AppLanguage.system,
     required this.texts,
     this.waitWhileBusy = true,
     this.followUp,
@@ -107,6 +108,7 @@ final class BreakPlan {
   final Duration duration;
   final TimerStyle timerStyle;
   final AccentColor accent;
+  final AppLanguage language;
   final BreakTexts texts;
 
   /// Whether the break waits while [BreakAlarms.isBusy].
@@ -118,6 +120,7 @@ final class BreakPlan {
     'durationMs': duration.inMilliseconds,
     'timerStyle': timerStyle.name,
     'accent': accent.name,
+    'language': language.name,
     'texts': texts.toMap(),
     'waitWhileBusy': waitWhileBusy,
     'followUp': followUp?.toMap(),

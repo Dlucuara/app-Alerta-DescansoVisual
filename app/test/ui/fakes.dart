@@ -326,6 +326,9 @@ class FakeDesktopShell implements DesktopShell {
   }
 
   @override
+  void updateTexts(DesktopTexts texts) => this.texts = texts;
+
+  @override
   void showWindow() => calls.add('showWindow');
 
   @override

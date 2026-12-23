@@ -51,6 +51,9 @@ abstract interface class DesktopShell {
   /// Sets up the tray and notifications. Call once, after the first frame.
   Future<void> start(DesktopActions actions, DesktopTexts texts);
 
+  /// The app's language changed: the menu follows.
+  void updateTexts(DesktopTexts texts);
+
   /// Shows, restores and focuses the app window.
   void showWindow();
 
@@ -103,6 +106,9 @@ class NoopDesktopShell implements DesktopShell {
 
   @override
   Future<void> start(DesktopActions actions, DesktopTexts texts) async {}
+
+  @override
+  void updateTexts(DesktopTexts texts) {}
 
   @override
   void showWindow() {}
