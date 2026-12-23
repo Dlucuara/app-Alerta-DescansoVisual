@@ -173,6 +173,8 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
       language: look.language,
       texts: _texts(l10n),
       waitWhileBusy: _waitWhileBusy,
+      guidedBlink: session.settings.guidedBlink,
+      blinkCues: session.settings.blinkCues,
       followUp: followUpOf(session, kind, start.add(duration)),
     );
   }
@@ -354,6 +356,8 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
       }
       if (!mounted) return;
     }
+    final blink = await _blinkFor(session, kind, duration, start);
+    if (!mounted) return;
     final texts = _texts(l10n);
     await _shell.breakStarted(
       notify: notify,
@@ -374,6 +378,8 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
       kind: kind,
       duration: duration,
       closed: close.future,
+      blink: blink,
+      onBlinkCue: _alarms.isSupported ? _alarms.blinkCue : _shell.blinkCue,
     );
     _closeBreak = null;
     _breakState = null;
@@ -386,6 +392,27 @@ class _AppShellState extends ConsumerState<AppShell> implements DesktopActions {
     } else if (_alarms.isSupported) {
       await _alarms.cancelBreakEnd();
     }
+  }
+
+  /// How this break guides the blinking (FR-19), or `null` if it does not:
+  /// up to three a day, as remembered on this device. The Android overlay
+  /// decides on its own, with the app closed too.
+  Future<BlinkCue?> _blinkFor(
+    BreakSession? session,
+    BreakKind kind,
+    Duration duration,
+    DateTime now,
+  ) async {
+    final settings = session?.settings;
+    if (settings == null || !settings.guidedBlink || kind != BreakKind.active) {
+      return null;
+    }
+    final repo = ref.read(breakRepositoryProvider);
+    final shown = await repo.loadBlinksShown();
+    if (!BlinkGuide.isDue(shown, now, duration: duration)) return null;
+    await repo.saveBlinksShown(BlinkGuide.remember(shown, now));
+    if (!settings.blinkCues) return BlinkCue.none;
+    return _alarms.isSupported ? BlinkCue.vibration : BlinkCue.sound;
   }
 
   Future<void> _onTick(DateTime now) async {

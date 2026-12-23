@@ -10,6 +10,8 @@ final class BreakSettings {
     this.snoozeDuration = const Duration(minutes: 5),
     this.maxConsecutiveSnoozes = 2,
     this.microSkipMargin = const Duration(minutes: 5),
+    this.guidedBlink = true,
+    this.blinkCues = true,
   });
 
   /// Allowed active break interval (RF-01).
@@ -48,6 +50,11 @@ final class BreakSettings {
   /// A micro break is not shown if an active break is due within this margin.
   final Duration microSkipMargin;
 
+  /// Whether some active breaks start with guided blinking (FR-19), and
+  /// whether it sounds or vibrates.
+  final bool guidedBlink;
+  final bool blinkCues;
+
   /// Whether every value is inside its allowed range. Settings from
   /// another device that are not are ignored.
   bool get isValid =>
@@ -70,6 +77,8 @@ final class BreakSettings {
     Duration? snoozeDuration,
     int? maxConsecutiveSnoozes,
     Duration? microSkipMargin,
+    bool? guidedBlink,
+    bool? blinkCues,
   }) {
     return BreakSettings(
       activeBreak: activeBreak ?? this.activeBreak,
@@ -79,6 +88,8 @@ final class BreakSettings {
       maxConsecutiveSnoozes:
           maxConsecutiveSnoozes ?? this.maxConsecutiveSnoozes,
       microSkipMargin: microSkipMargin ?? this.microSkipMargin,
+      guidedBlink: guidedBlink ?? this.guidedBlink,
+      blinkCues: blinkCues ?? this.blinkCues,
     );
   }
 
@@ -90,7 +101,9 @@ final class BreakSettings {
       other.activeHours == activeHours &&
       other.snoozeDuration == snoozeDuration &&
       other.maxConsecutiveSnoozes == maxConsecutiveSnoozes &&
-      other.microSkipMargin == microSkipMargin;
+      other.microSkipMargin == microSkipMargin &&
+      other.guidedBlink == guidedBlink &&
+      other.blinkCues == blinkCues;
 
   @override
   int get hashCode => Object.hash(
@@ -100,5 +113,7 @@ final class BreakSettings {
     snoozeDuration,
     maxConsecutiveSnoozes,
     microSkipMargin,
+    guidedBlink,
+    blinkCues,
   );
 }

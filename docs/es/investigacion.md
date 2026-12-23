@@ -23,6 +23,20 @@ Las fuentes coinciden en descansos cortos y frecuentes para los ojos, más pausa
 - Ajustar brillo y contraste; lágrimas artificiales o humidificador si hay ojo seco.
 - La AAO no recomienda lentes de luz azul por falta de evidencia.
 
+## Ejercicios visuales
+
+_Fecha: 2026-12-23_
+
+| Ejercicio | Evidencia | En la app |
+| --- | --- | --- |
+| Parpadeo completo (cerrar, apretar, abrir) | [Wolffsohn et al., 2025][blink]: 15 repeticiones, 3 veces al día durante 2 semanas redujeron los síntomas de ojo seco y los parpadeos incompletos; el efecto casi desapareció 2 semanas después de dejarlo. [Xu et al., 2025][blinkapp] (aleatorizado, 40 personas): una app para entrenar el parpadeo mejoró los síntomas y el parpadeo | Guiado (RF-19) |
+| Estirar cuello y hombros | [Menos dolor][neck] en oficinistas que ya lo tenían; los ejercicios [no aportaron más][pausesw] que la pausa sola | Consejo |
+| Mirar lejos 20 segundos | [Johnson y Rosenfield, 2023][twenty]: las pausas de 20 segundos no redujeron los síntomas en una tarea de 40 minutos (30 personas) | Consejo y micropausa opcional |
+| Yoga ocular, mover los ojos en círculos | [Un estudio positivo][yoga] con 32 estudiantes | No |
+| Taparse los ojos con las palmas, ejercicios para "mejorar la vista" | [Sin pruebas convincentes][aaoex] | No |
+
+Límites: los estudios de parpadeo son pequeños y en personas con ojo seco; los autores del primero crearon la app que usaron. Los segundos de cada paso son nuestros. La app solo dice que puede aliviar la sequedad de los ojos.
+
 > Esta app no reemplaza la indicación de un profesional de la salud visual.
 
 [aao]: https://aao.org/newsroom/news-releases/detail/protect-your-eyes-in-home-office
@@ -30,3 +44,10 @@ Las fuentes coinciden en descansos cortos y frecuentes para los ojos, más pausa
 [niosh]: https://archive.cdc.gov/www_cdc_gov/niosh/updates/restbrks.html
 [micro]: https://stacks.cdc.gov/view/cdc/205111
 [aston]: https://research.aston.ac.uk/en/publications/the-effects-of-breaks-on-digital-eye-strain-dry-eye-and-binocular/
+[blink]: https://pubmed.ncbi.nlm.nih.gov/40467388/
+[blinkapp]: https://pubmed.ncbi.nlm.nih.gov/41266739/
+[neck]: https://pubmed.ncbi.nlm.nih.gov/25780258/
+[pausesw]: https://pubmed.ncbi.nlm.nih.gov/12718496/
+[twenty]: https://pubmed.ncbi.nlm.nih.gov/36473088/
+[yoga]: https://pubmed.ncbi.nlm.nih.gov/32030026/
+[aaoex]: https://www.aao.org/eye-health/ask-ophthalmologist-q/can-eye-exercises-improve-my-eyesight

@@ -171,5 +171,21 @@
   "settingsLanguage": "Idioma",
   "languageSystem": "Según el dispositivo",
   "timerStoppedInactive": "El contador se detuvo por inactividad",
-  "timerStoppedInactiveBody": "No se usó este computador durante 2 horas."
+  "timerStoppedInactiveBody": "No se usó este computador durante 2 horas.",
+  "blinkPrepare": "Parpadea",
+  "blinkClose": "Cierra",
+  "blinkSqueeze": "Aprieta",
+  "blinkOpen": "Abre",
+  "blinkIntro": "{count} parpadeos lentos y completos.",
+  "blinkHintSound": "Sigue el sonido con los ojos cerrados.",
+  "blinkHintVibration": "Sigue la vibración con los ojos cerrados.",
+  "blinkHintScreen": "Sigue la luz de la pantalla.",
+  "blinkCount": "{current} de {total}",
+  "blinkTimeLeft": "Quedan {time} de descanso",
+  "blinkSkip": "Omitir parpadeo",
+  "blinkDone": "Listo. Ahora levántate y camina un poco.",
+  "settingsGuidedBlink": "Parpadeo guiado",
+  "settingsGuidedBlinkSubtitle": "Hasta 3 veces al día, en pausas de 3 minutos o más. Puede aliviar la sequedad de los ojos.",
+  "settingsBlinkCues": "Sonido y vibración",
+  "settingsBlinkCuesSubtitle": "Para seguir el parpadeo con los ojos cerrados"
 }

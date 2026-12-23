@@ -128,6 +128,21 @@ class FakeBreakRepository implements BreakRepository {
     _changes.add(null);
   }
 
+  /// Guided blinking (FR-19) only shows in tests that ask for it.
+  bool allowBlink = false;
+
+  /// The app's clock, set by [pumpApp].
+  DateTime Function() appClock = DateTime.now;
+  List<DateTime> blinksShown = [];
+
+  @override
+  Future<List<DateTime>> loadBlinksShown() async =>
+      allowBlink ? blinksShown : [appClock()];
+
+  @override
+  Future<void> saveBlinksShown(List<DateTime> shown) async =>
+      blinksShown = shown;
+
   @override
   Future<SchedulerState> loadSchedulerState() async => schedulerState;
 
@@ -370,6 +385,9 @@ class FakeDesktopShell implements DesktopShell {
   Future<void> breakEnded() async => calls.add('breakEnded');
 
   @override
+  void blinkCue(BlinkStep step) => calls.add('blink:${step.name}');
+
+  @override
   Future<void> setStartWithSystem(bool enabled) async {
     startWithSystem = enabled;
     calls.add('startWithSystem:$enabled');
@@ -396,6 +414,7 @@ Future<void> pumpApp(
   SyncBackend? sync,
   Locale locale = const Locale('es'),
 }) async {
+  repo.appClock = clock.call;
   tester.platformDispatcher.localesTestValue = [locale];
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
   tester.view.physicalSize = const Size(800, 1200);
@@ -427,6 +446,10 @@ class FakeBreakAlarms implements BreakAlarms {
   BreakPlan? startedPlan;
   final pendingResults = <BreakResult>[];
   void Function()? resultsCallback;
+
+  @override
+  Future<void> blinkCue(BlinkStep step) async =>
+      calls.add('blink:${step.name}');
 
   @override
   bool get isSupported => true;

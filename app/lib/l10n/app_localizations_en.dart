@@ -633,4 +633,61 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get timerStoppedInactiveBody =>
       'This computer was not used for 2 hours.';
+
+  @override
+  String get blinkPrepare => 'Blink';
+
+  @override
+  String get blinkClose => 'Close';
+
+  @override
+  String get blinkSqueeze => 'Squeeze';
+
+  @override
+  String get blinkOpen => 'Open';
+
+  @override
+  String blinkIntro(int count) {
+    return '$count slow, complete blinks.';
+  }
+
+  @override
+  String get blinkHintSound => 'Follow the sound with your eyes closed.';
+
+  @override
+  String get blinkHintVibration =>
+      'Follow the vibration with your eyes closed.';
+
+  @override
+  String get blinkHintScreen => 'Follow the light of the screen.';
+
+  @override
+  String blinkCount(int current, int total) {
+    return '$current of $total';
+  }
+
+  @override
+  String blinkTimeLeft(Object time) {
+    return '$time of the break left';
+  }
+
+  @override
+  String get blinkSkip => 'Skip blinking';
+
+  @override
+  String get blinkDone => 'Done. Now stand up and walk a little.';
+
+  @override
+  String get settingsGuidedBlink => 'Guided blinking';
+
+  @override
+  String get settingsGuidedBlinkSubtitle =>
+      'Up to 3 times a day, in breaks of 3 minutes or more. It may relieve dry eyes.';
+
+  @override
+  String get settingsBlinkCues => 'Sound and vibration';
+
+  @override
+  String get settingsBlinkCuesSubtitle =>
+      'To follow the blinking with your eyes closed';
 }

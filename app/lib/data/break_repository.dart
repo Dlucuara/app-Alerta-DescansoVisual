@@ -77,6 +77,8 @@ class BreakRepository {
             snoozeSeconds: s.snoozeDuration.inSeconds,
             maxConsecutiveSnoozes: s.maxConsecutiveSnoozes,
             microSkipMarginSeconds: s.microSkipMargin.inSeconds,
+            guidedBlink: Value(s.guidedBlink),
+            blinkCues: Value(s.blinkCues),
             changedAtMs: Value(changedAt.millisecondsSinceEpoch),
             pendingSync: Value(pending),
           ),
@@ -224,6 +226,24 @@ class BreakRepository {
           ),
         );
   });
+
+  /// When guided blinking was last shown on this device (FR-19).
+  Future<List<DateTime>> loadBlinksShown() async => BlinkGuide.decode(
+    (await _desktopQuery().getSingleOrNull())?.blinksShown ?? '',
+  );
+
+  Future<void> saveBlinksShown(List<DateTime> shown) =>
+      _db.transaction(() async {
+        await _db
+            .into(_db.desktopSettingsTable)
+            .insertOnConflictUpdate(
+              DesktopSettingsTableCompanion.insert(
+                id: const Value(_rowId),
+                startWithSystem: await loadStartWithSystem(),
+                blinksShown: Value(BlinkGuide.encode(shown)),
+              ),
+            );
+      });
 
   SimpleSelectStatement<$DesktopSettingsTableTable, DesktopSettingsRow>
   _desktopQuery() =>
@@ -496,6 +516,8 @@ class BreakRepository {
       snoozeDuration: Duration(seconds: r.snoozeSeconds),
       maxConsecutiveSnoozes: r.maxConsecutiveSnoozes,
       microSkipMargin: Duration(seconds: r.microSkipMarginSeconds),
+      guidedBlink: r.guidedBlink,
+      blinkCues: r.blinkCues,
     );
   }
 

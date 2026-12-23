@@ -171,5 +171,21 @@
   "settingsLanguage": "Langue",
   "languageSystem": "Selon l’appareil",
   "timerStoppedInactive": "Le compteur s’est arrêté pour inactivité",
-  "timerStoppedInactiveBody": "Cet ordinateur n’a pas été utilisé pendant 2 heures."
+  "timerStoppedInactiveBody": "Cet ordinateur n’a pas été utilisé pendant 2 heures.",
+  "blinkPrepare": "Clignez",
+  "blinkClose": "Fermez",
+  "blinkSqueeze": "Serrez",
+  "blinkOpen": "Ouvrez",
+  "blinkIntro": "{count} clignements lents et complets.",
+  "blinkHintSound": "Suivez le son les yeux fermés.",
+  "blinkHintVibration": "Suivez la vibration les yeux fermés.",
+  "blinkHintScreen": "Suivez la lumière de l’écran.",
+  "blinkCount": "{current} sur {total}",
+  "blinkTimeLeft": "Encore {time} de pause",
+  "blinkSkip": "Passer l’exercice",
+  "blinkDone": "C’est fait. Levez-vous et marchez un peu.",
+  "settingsGuidedBlink": "Clignements guidés",
+  "settingsGuidedBlinkSubtitle": "Jusqu’à 3 fois par jour, pendant les pauses de 3 minutes ou plus. Peut soulager la sécheresse des yeux.",
+  "settingsBlinkCues": "Son et vibration",
+  "settingsBlinkCuesSubtitle": "Pour suivre l’exercice les yeux fermés"
 }

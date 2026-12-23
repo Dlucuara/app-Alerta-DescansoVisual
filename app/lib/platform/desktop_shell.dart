@@ -1,3 +1,5 @@
+import '../core/core.dart';
+
 /// State of the countdown, which decides the tray menu.
 enum TimerStatus { stopped, running, paused }
 
@@ -84,6 +86,9 @@ abstract interface class DesktopShell {
   /// longer stays on top.
   Future<void> breakEnded();
 
+  /// The sound of a step of the guided blinking (FR-19).
+  void blinkCue(BlinkStep step);
+
   Future<void> setStartWithSystem(bool enabled);
 
   /// Time since the last keyboard or mouse input, or `null` where it is not
@@ -145,6 +150,9 @@ class NoopDesktopShell implements DesktopShell {
 
   @override
   Future<void> breakEnded() async {}
+
+  @override
+  void blinkCue(BlinkStep step) {}
 
   @override
   Future<void> setStartWithSystem(bool enabled) async {}

@@ -1134,6 +1134,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This computer was not used for 2 hours.'**
   String get timerStoppedInactiveBody;
+
+  /// No description provided for @blinkPrepare.
+  ///
+  /// In en, this message translates to:
+  /// **'Blink'**
+  String get blinkPrepare;
+
+  /// No description provided for @blinkClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get blinkClose;
+
+  /// No description provided for @blinkSqueeze.
+  ///
+  /// In en, this message translates to:
+  /// **'Squeeze'**
+  String get blinkSqueeze;
+
+  /// No description provided for @blinkOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get blinkOpen;
+
+  /// No description provided for @blinkIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} slow, complete blinks.'**
+  String blinkIntro(int count);
+
+  /// No description provided for @blinkHintSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow the sound with your eyes closed.'**
+  String get blinkHintSound;
+
+  /// No description provided for @blinkHintVibration.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow the vibration with your eyes closed.'**
+  String get blinkHintVibration;
+
+  /// No description provided for @blinkHintScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow the light of the screen.'**
+  String get blinkHintScreen;
+
+  /// No description provided for @blinkCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {total}'**
+  String blinkCount(int current, int total);
+
+  /// No description provided for @blinkTimeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} of the break left'**
+  String blinkTimeLeft(Object time);
+
+  /// No description provided for @blinkSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip blinking'**
+  String get blinkSkip;
+
+  /// No description provided for @blinkDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done. Now stand up and walk a little.'**
+  String get blinkDone;
+
+  /// No description provided for @settingsGuidedBlink.
+  ///
+  /// In en, this message translates to:
+  /// **'Guided blinking'**
+  String get settingsGuidedBlink;
+
+  /// No description provided for @settingsGuidedBlinkSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 3 times a day, in breaks of 3 minutes or more. It may relieve dry eyes.'**
+  String get settingsGuidedBlinkSubtitle;
+
+  /// No description provided for @settingsBlinkCues.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound and vibration'**
+  String get settingsBlinkCues;
+
+  /// No description provided for @settingsBlinkCuesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'To follow the blinking with your eyes closed'**
+  String get settingsBlinkCuesSubtitle;
 }
 
 class _AppLocalizationsDelegate

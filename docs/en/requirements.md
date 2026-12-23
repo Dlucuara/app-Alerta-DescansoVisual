@@ -24,6 +24,7 @@ Platforms: Windows 10/11 and Android (phone and tablet). No account or internet 
 | FR-16 | Weekly statistics | History has a Week view: the share of active breaks rested (done or away) out of those that ended, compared with the week before (the current week, with the same days), and a band of sky per day with a mark at each break. Skipped and interrupted breaks count as lost; snoozes and 20-20-20 breaks are shown apart. It says at what hours most breaks are lost, when there is such a pattern |
 | FR-17 | Language | Settings > Language: the device's (default) or always Spanish, English, Portuguese, French, German or Italian. Per device, not synced. It also changes the Windows tray menu, the notifications and the Android break layer. A device in any other language gets English |
 | FR-18 | Forgotten timer | Windows: after 2 h without using the computer the timer stops on every device. On return a notification says so, with a Start button; Home says it on every device. A video or a meeting (as in FR-14) is use, and time outside active hours does not count |
+| FR-19 | Guided blinking | An active break of 3 min or more starts with 15 slow blinks (close, squeeze, open; about 1.5 min), up to 3 times a day and at least 3 h apart. The screen darkens and lightens like eyelids; the PC sounds and the phone vibrates, to follow it with the eyes closed. It can be skipped without ending the break. Settings > Breaks turns it, or its sound and vibration, off |
 
 ## Non-functional
 

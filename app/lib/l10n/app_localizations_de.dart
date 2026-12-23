@@ -638,4 +638,61 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get timerStoppedInactiveBody =>
       'Dieser Computer wurde 2 Stunden lang nicht benutzt.';
+
+  @override
+  String get blinkPrepare => 'Blinzeln';
+
+  @override
+  String get blinkClose => 'Schließen';
+
+  @override
+  String get blinkSqueeze => 'Zudrücken';
+
+  @override
+  String get blinkOpen => 'Öffnen';
+
+  @override
+  String blinkIntro(int count) {
+    return '$count-mal langsam und vollständig.';
+  }
+
+  @override
+  String get blinkHintSound => 'Folge dem Ton mit geschlossenen Augen.';
+
+  @override
+  String get blinkHintVibration =>
+      'Folge der Vibration mit geschlossenen Augen.';
+
+  @override
+  String get blinkHintScreen => 'Folge dem Licht des Bildschirms.';
+
+  @override
+  String blinkCount(int current, int total) {
+    return '$current von $total';
+  }
+
+  @override
+  String blinkTimeLeft(Object time) {
+    return 'Noch $time Pause';
+  }
+
+  @override
+  String get blinkSkip => 'Übung überspringen';
+
+  @override
+  String get blinkDone => 'Fertig. Steh jetzt auf und geh ein paar Schritte.';
+
+  @override
+  String get settingsGuidedBlink => 'Geführtes Blinzeln';
+
+  @override
+  String get settingsGuidedBlinkSubtitle =>
+      'Bis zu 3-mal am Tag, in Pausen ab 3 Minuten. Kann trockene Augen lindern.';
+
+  @override
+  String get settingsBlinkCues => 'Ton und Vibration';
+
+  @override
+  String get settingsBlinkCuesSubtitle =>
+      'Um der Übung mit geschlossenen Augen zu folgen';
 }

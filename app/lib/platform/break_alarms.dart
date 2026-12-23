@@ -101,6 +101,8 @@ final class BreakPlan {
     this.language = AppLanguage.system,
     required this.texts,
     this.waitWhileBusy = true,
+    this.guidedBlink = false,
+    this.blinkCues = true,
     this.followUp,
   });
 
@@ -113,6 +115,11 @@ final class BreakPlan {
 
   /// Whether the break waits while [BreakAlarms.isBusy].
   final bool waitWhileBusy;
+
+  /// Whether the break may start with guided blinking, and vibrate for it
+  /// (FR-19).
+  final bool guidedBlink;
+  final bool blinkCues;
   final FollowUp? followUp;
 
   Map<String, Object?> toMap() => {
@@ -123,6 +130,8 @@ final class BreakPlan {
     'language': language.name,
     'texts': texts.toMap(),
     'waitWhileBusy': waitWhileBusy,
+    'guidedBlink': guidedBlink,
+    'blinkCues': blinkCues,
     'followUp': followUp?.toMap(),
   };
 }
@@ -163,6 +172,10 @@ abstract interface class BreakAlarms {
   /// Whether the user should not be interrupted now: Do Not Disturb is on
   /// or there is a call. The next-break alarm checks it by itself.
   Future<bool> isBusy();
+
+  /// The vibration of a step of the guided blinking (FR-19), for a break
+  /// the app shows itself.
+  Future<void> blinkCue(BlinkStep step);
 
   /// This device's push token (Firebase), or `null` when push is not set
   /// up (ADR 0007).
@@ -224,6 +237,9 @@ class NoopBreakAlarms implements BreakAlarms {
 
   @override
   Future<void> endBreak() async {}
+
+  @override
+  Future<void> blinkCue(BlinkStep step) async {}
 
   @override
   Future<String?> pushToken() async => null;

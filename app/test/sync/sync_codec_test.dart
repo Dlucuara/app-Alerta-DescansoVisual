@@ -30,6 +30,12 @@ void main() {
     );
   });
 
+  test('guided blinking settings round trip; on when missing', () {
+    const s = BreakSettings(guidedBlink: false, blinkCues: false);
+    expect(settingsFromJson(settingsToJson(s)), s);
+    expect(settingsFromJson({})!.guidedBlink, isTrue);
+  });
+
   test('settings outside the allowed ranges are rejected', () {
     expect(settingsFromJson({'activeIntervalSeconds': 60}), isNull);
   });

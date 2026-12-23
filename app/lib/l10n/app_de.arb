@@ -171,5 +171,21 @@
   "settingsLanguage": "Sprache",
   "languageSystem": "Wie auf dem Gerät",
   "timerStoppedInactive": "Der Timer wurde wegen Inaktivität gestoppt",
-  "timerStoppedInactiveBody": "Dieser Computer wurde 2 Stunden lang nicht benutzt."
+  "timerStoppedInactiveBody": "Dieser Computer wurde 2 Stunden lang nicht benutzt.",
+  "blinkPrepare": "Blinzeln",
+  "blinkClose": "Schließen",
+  "blinkSqueeze": "Zudrücken",
+  "blinkOpen": "Öffnen",
+  "blinkIntro": "{count}-mal langsam und vollständig.",
+  "blinkHintSound": "Folge dem Ton mit geschlossenen Augen.",
+  "blinkHintVibration": "Folge der Vibration mit geschlossenen Augen.",
+  "blinkHintScreen": "Folge dem Licht des Bildschirms.",
+  "blinkCount": "{current} von {total}",
+  "blinkTimeLeft": "Noch {time} Pause",
+  "blinkSkip": "Übung überspringen",
+  "blinkDone": "Fertig. Steh jetzt auf und geh ein paar Schritte.",
+  "settingsGuidedBlink": "Geführtes Blinzeln",
+  "settingsGuidedBlinkSubtitle": "Bis zu 3-mal am Tag, in Pausen ab 3 Minuten. Kann trockene Augen lindern.",
+  "settingsBlinkCues": "Ton und Vibration",
+  "settingsBlinkCuesSubtitle": "Um der Übung mit geschlossenen Augen zu folgen"
 }

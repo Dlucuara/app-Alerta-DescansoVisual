@@ -240,6 +240,22 @@ class _BreaksPageState extends ConsumerState<_BreaksPage> {
             onChangeEnd: (_) => _save(_draft ?? s),
           ),
         ),
+        SwitchListTile(
+          title: Text(l10n.settingsGuidedBlink),
+          subtitle: Text(l10n.settingsGuidedBlinkSubtitle),
+          value: s.guidedBlink,
+          onChanged: active.enabled
+              ? (v) => _save(s.copyWith(guidedBlink: v))
+              : null,
+        ),
+        SwitchListTile(
+          title: Text(l10n.settingsBlinkCues),
+          subtitle: Text(l10n.settingsBlinkCuesSubtitle),
+          value: s.blinkCues,
+          onChanged: active.enabled && s.guidedBlink
+              ? (v) => _save(s.copyWith(blinkCues: v))
+              : null,
+        ),
         const Divider(),
         SwitchListTile(
           title: Text(l10n.settingsMicroBreak),

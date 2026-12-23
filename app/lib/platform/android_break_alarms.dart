@@ -52,6 +52,10 @@ class AndroidBreakAlarms implements BreakAlarms {
       await _channel.invokeMethod<bool>('isBusy') ?? false;
 
   @override
+  Future<void> blinkCue(BlinkStep step) =>
+      _channel.invokeMethod('blinkCue', {'step': step.name});
+
+  @override
   Future<String?> pushToken() async {
     try {
       return await _channel.invokeMethod<String>('pushToken');

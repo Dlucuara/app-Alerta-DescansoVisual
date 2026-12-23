@@ -27,6 +27,10 @@ const _dawn = Sky(
 Sky breakSky(double progress) =>
     Sky.lerp(_dusk, _dawn, Curves.easeIn.transform(progress.clamp(0.0, 1.0)));
 
+/// The sky of the guided blinking: dusk with the eyes closed, first light
+/// with them [open] (0 to 1).
+Sky blinkSky(double open) => Sky.lerp(_dusk, _dawn, 0.75 * open);
+
 /// Layout shared by the break screen (Windows) and the Android overlay: the
 /// title, timer and tip over a sky that goes from dusk to dawn while the
 /// break runs, and the actions on the dark ground below the horizon.
