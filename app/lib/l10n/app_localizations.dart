@@ -1266,6 +1266,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The account could not be deleted. Check the connection and try again.'**
   String get accountDeleteFailed;
+
+  /// No description provided for @syncCaptchaWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the check in the browser. The code is sent right after.'**
+  String get syncCaptchaWaiting;
+
+  /// No description provided for @syncCaptchaFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The browser check could not be completed. Try again.'**
+  String get syncCaptchaFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -1,0 +1,31 @@
+/* The dusk of the app's break screen (app/lib/ui/sky.dart). */
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px 20vh;
+  color: #fbf7ef;
+  background: #5a5480 linear-gradient(#22345c, #5a5480 78%, #f0b088) no-repeat fixed;
+  font: 1.0625rem/1.5 system-ui, "Segoe UI", Roboto, sans-serif;
+}
+main { width: 100%; max-width: 26rem; text-align: center; }
+img { border-radius: 20px; }
+h1 { margin: 20px 0 8px; font-size: 1.75rem; line-height: 1.2; font-weight: 600; text-wrap: balance; }
+p { margin: 0 0 24px; text-wrap: pretty; }
+#widget { min-height: 65px; }
+#widget:empty { display: none; }
+#back {
+  display: inline-block;
+  padding: 14px 28px;
+  border-radius: 28px;
+  background: #fbf7ef;
+  color: #22345c;
+  font-weight: 600;
+  text-decoration: none;
+}
+#back[hidden] { display: none; }
+#back:focus-visible { outline: 3px solid #f0b088; outline-offset: 3px; }

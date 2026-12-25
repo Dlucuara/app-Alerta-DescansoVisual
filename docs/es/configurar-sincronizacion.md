@@ -66,6 +66,17 @@ Sin push, un celular con la app cerrada o dormido solo se pone al día al abrir 
 
 Cuando cambie `index.ts`, vuelve a desplegar la función, a la vez que instalas la app nueva: un celular solo sigue los push que traen la cuenta que los envía, y es la función la que la añade. Ejecuta `20261221000000_limits.sql` antes de desplegar la función actual: llama a `allow_notify`, que se define ahí, y falla sin ella.
 
+## 5. CAPTCHA (antes de publicar la app)
+
+Sin él, un programa puede agotar los correos por hora y dejar a todos sin poder entrar ([ADR 0012](../adr/0012-captcha-in-the-browser.md)). Sigue el orden: una vez activado en Supabase, una versión de la app sin él no puede pedir códigos. Las sesiones abiertas siguen funcionando.
+
+1. En GitHub, **Settings → Pages → Source: GitHub Actions**. El workflow `Pages` publica [`site/`](../../site/) con cada push a `main` que la cambie. La página queda en `https://<usuario>.github.io/<repositorio>/captcha/`.
+2. En [Cloudflare](https://dash.cloudflare.com), **Turnstile → Add widget**: hostname `<usuario>.github.io`, modo **Managed**. Copia la **site key** y la **secret key**.
+3. Pon la site key en `data-sitekey`, en [`site/captcha/index.html`](../../site/captcha/index.html) (es pública), y haz push. La que trae el repositorio es la de este proyecto y solo funciona en su propia página.
+4. Pon en `CAPTCHA_URL`, en `app/supabase.json`, la dirección de la página; compila la app e instálala en todos los dispositivos.
+5. En Supabase, [**Authentication → Bot and Abuse Protection**](https://supabase.com/dashboard/project/_/auth/protection) → **Enable CAPTCHA protection**: elige Turnstile y pega la **secret key**. Va solo ahí, nunca en el repositorio ni en la app.
+6. Cierra sesión en un dispositivo y vuelve a entrar.
+
 ## Cómo se comporta
 
 - Gana el cambio más reciente: los ajustes y el contador cambiados en un dispositivo reemplazan los del servidor, salvo que el servidor tenga un cambio más nuevo. El historial solo se suma; un descanso que dos dispositivos mostraron a la vez cuenta una sola vez.

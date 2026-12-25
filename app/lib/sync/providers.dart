@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/providers.dart';
+import '../platform/captcha.dart';
 import '../platform/providers.dart';
 import 'supabase_sync_backend.dart';
 import 'sync_backend.dart';
@@ -33,6 +34,16 @@ final syncServiceProvider = Provider<SyncService?>((ref) {
   );
   ref.onDispose(service.dispose);
   return service;
+});
+
+/// The check before asking for a sign-in code, or `null` when the server
+/// does not need it. Override in tests.
+final captchaProvider = Provider<CaptchaGate?>((ref) {
+  final page = SyncConfig.captchaPage;
+  if (page == null) return null;
+  final gate = BrowserCaptcha(page);
+  ref.onDispose(gate.cancel);
+  return gate;
 });
 
 /// Where sync stands; `null` without a sync server.

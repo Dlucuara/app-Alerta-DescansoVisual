@@ -4,6 +4,7 @@ import 'package:descansovisual/core/core.dart';
 import 'package:descansovisual/data/break_repository.dart';
 import 'package:descansovisual/data/providers.dart';
 import 'package:descansovisual/platform/break_alarms.dart';
+import 'package:descansovisual/platform/captcha.dart';
 import 'package:descansovisual/platform/desktop_shell.dart';
 import 'package:descansovisual/platform/providers.dart';
 import 'package:descansovisual/sync/providers.dart';
@@ -412,6 +413,7 @@ Future<void> pumpApp(
   DesktopShell shell = const NoopDesktopShell(),
   BreakAlarms alarms = const NoopBreakAlarms(),
   SyncBackend? sync,
+  CaptchaGate? captcha,
   Locale locale = const Locale('es'),
 }) async {
   repo.appClock = clock.call;
@@ -429,6 +431,7 @@ Future<void> pumpApp(
         desktopShellProvider.overrideWithValue(shell),
         breakAlarmsProvider.overrideWithValue(alarms),
         syncBackendProvider.overrideWithValue(sync),
+        captchaProvider.overrideWithValue(captcha),
       ],
       child: const DescansoVisualApp(),
     ),

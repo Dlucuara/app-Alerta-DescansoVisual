@@ -193,5 +193,7 @@
   "accountDeleteBody": "Se borrarán la cuenta {email} y sus datos en el servidor (ajustes, contador e historial). No se puede deshacer.",
   "accountDeleteKeeps": "Cada dispositivo conserva su propio historial, y tus dispositivos dejan de sincronizarse.",
   "accountDeleteConfirm": "Borrar",
-  "accountDeleteFailed": "No se pudo borrar la cuenta. Revisa la conexión e inténtalo de nuevo."
+  "accountDeleteFailed": "No se pudo borrar la cuenta. Revisa la conexión e inténtalo de nuevo.",
+  "syncCaptchaWaiting": "Completa la comprobación en el navegador. Después se envía el código.",
+  "syncCaptchaFailed": "No se pudo completar la comprobación en el navegador. Inténtalo de nuevo."
 }

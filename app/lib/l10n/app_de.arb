@@ -193,5 +193,7 @@
   "accountDeleteBody": "Das Konto {email} und seine Daten auf dem Server (Einstellungen, Timer und Verlauf) werden gelöscht. Das lässt sich nicht rückgängig machen.",
   "accountDeleteKeeps": "Jedes Gerät behält seinen eigenen Verlauf, und deine Geräte werden nicht mehr synchronisiert.",
   "accountDeleteConfirm": "Löschen",
-  "accountDeleteFailed": "Das Konto konnte nicht gelöscht werden. Prüfe die Verbindung und versuche es erneut."
+  "accountDeleteFailed": "Das Konto konnte nicht gelöscht werden. Prüfe die Verbindung und versuche es erneut.",
+  "syncCaptchaWaiting": "Schließe die Prüfung im Browser ab. Danach wird der Code gesendet.",
+  "syncCaptchaFailed": "Die Prüfung im Browser konnte nicht abgeschlossen werden. Versuche es erneut."
 }

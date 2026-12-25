@@ -38,8 +38,12 @@ class SupabaseSyncBackend implements SyncBackend {
       _client.auth.onAuthStateChange.map((s) => s.session?.user.email);
 
   @override
-  Future<void> sendCode(String email) => _signIn(
-    () => _client.auth.signInWithOtp(email: email, shouldCreateUser: true),
+  Future<void> sendCode(String email, {String? captchaToken}) => _signIn(
+    () => _client.auth.signInWithOtp(
+      email: email,
+      shouldCreateUser: true,
+      captchaToken: captchaToken,
+    ),
   );
 
   @override
@@ -90,6 +94,7 @@ class SupabaseSyncBackend implements SyncBackend {
       final kind = switch ((e.code, e.statusCode)) {
         ('over_email_send_rate_limit' || 'over_request_rate_limit', _) ||
         (_, '429') => SignInErrorKind.rateLimited,
+        ('captcha_failed', _) => SignInErrorKind.captcha,
         ('otp_expired' || 'invalid_credentials', _) ||
         (_, '403') => SignInErrorKind.wrongCode,
         _ => SignInErrorKind.other,

@@ -502,5 +502,7 @@
   "accountDeleteBody": "The account {email} and its data on the server (settings, timer and history) will be deleted. This cannot be undone.",
   "accountDeleteKeeps": "Each device keeps its own history, and your devices stop syncing.",
   "accountDeleteConfirm": "Delete",
-  "accountDeleteFailed": "The account could not be deleted. Check the connection and try again."
+  "accountDeleteFailed": "The account could not be deleted. Check the connection and try again.",
+  "syncCaptchaWaiting": "Complete the check in the browser. The code is sent right after.",
+  "syncCaptchaFailed": "The browser check could not be completed. Try again."
 }

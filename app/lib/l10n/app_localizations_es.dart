@@ -742,4 +742,12 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get accountDeleteFailed =>
       'No se pudo borrar la cuenta. Revisa la conexión e inténtalo de nuevo.';
+
+  @override
+  String get syncCaptchaWaiting =>
+      'Completa la comprobación en el navegador. Después se envía el código.';
+
+  @override
+  String get syncCaptchaFailed =>
+      'No se pudo completar la comprobación en el navegador. Inténtalo de nuevo.';
 }

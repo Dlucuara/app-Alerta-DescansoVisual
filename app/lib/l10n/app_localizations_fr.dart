@@ -739,4 +739,12 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get accountDeleteFailed =>
       'Impossible de supprimer le compte. Vérifiez la connexion et réessayez.';
+
+  @override
+  String get syncCaptchaWaiting =>
+      'Terminez la vérification dans le navigateur. Le code est envoyé juste après.';
+
+  @override
+  String get syncCaptchaFailed =>
+      'La vérification dans le navigateur n’a pas abouti. Réessayez.';
 }

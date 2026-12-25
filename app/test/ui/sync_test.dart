@@ -1,4 +1,5 @@
 import 'package:descansovisual/data/break_repository.dart';
+import 'package:descansovisual/platform/captcha.dart';
 
 import 'dart:async';
 
@@ -12,6 +13,20 @@ import '../sync/fake_sync_backend.dart';
 import 'fakes.dart';
 
 const email = 'david@example.com';
+
+class FakeCaptcha implements CaptchaGate {
+  final languages = <String>[];
+  Completer<String>? pending;
+
+  @override
+  Future<String> verify(String language) {
+    languages.add(language);
+    return (pending = Completer<String>()).future;
+  }
+
+  @override
+  void cancel() => pending?.completeError(CaptchaFailure.cancelled);
+}
 
 void main() {
   late FakeBreakRepository repo;
@@ -74,6 +89,54 @@ void main() {
     await tester.tap(find.text('Cerrar sesión'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     expect(find.textContaining('Toca para entrar con tu correo'), findsOne);
+    await unmount(tester);
+  });
+
+  testWidgets('with a captcha, the code waits for the check in the browser', (
+    tester,
+  ) async {
+    final backend = FakeSyncBackend(server);
+    final captcha = FakeCaptcha();
+    await pumpApp(
+      tester,
+      repo: repo,
+      clock: clock,
+      sync: backend,
+      captcha: captcha,
+    );
+    await openSettings(tester);
+    Future<void> tap(String text) async {
+      await tester.tap(find.text(text));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
+    await tap('Sincronizar dispositivos');
+    await tester.enterText(find.byKey(const ValueKey('syncEmail')), email);
+    await tap('Enviar código');
+    expect(find.textContaining('Completa la comprobación'), findsOneWidget);
+    expect(captcha.languages, ['es']);
+    expect(backend.captchaTokens, isEmpty);
+
+    // Cancelled: back to the email, with nothing sent and no error.
+    await tap('Cancelar');
+    expect(find.textContaining('Completa la comprobación'), findsNothing);
+    expect(find.byKey(const ValueKey('syncEmail')), findsOneWidget);
+    expect(backend.captchaTokens, isEmpty);
+
+    await tap('Enviar código');
+    captcha.pending!.completeError(CaptchaFailure.failed);
+    await tester.pump();
+    await tester.pump();
+    expect(find.textContaining('No se pudo completar'), findsOneWidget);
+    expect(backend.captchaTokens, isEmpty);
+
+    await tap('Enviar código');
+    captcha.pending!.complete('token');
+    await tester.pump();
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(backend.captchaTokens, ['token']);
+    expect(find.textContaining('Te enviamos un código'), findsOneWidget);
     await unmount(tester);
   });
 
