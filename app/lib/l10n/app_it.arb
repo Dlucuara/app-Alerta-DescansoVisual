@@ -193,5 +193,7 @@
   "accountDeleteBody": "L’account {email} e i suoi dati sul server (impostazioni, contatore e cronologia) verranno eliminati. L’operazione non si può annullare.",
   "accountDeleteKeeps": "Ogni dispositivo conserva la propria cronologia e i tuoi dispositivi non si sincronizzano più.",
   "accountDeleteConfirm": "Elimina",
-  "accountDeleteFailed": "Impossibile eliminare l’account. Controlla la connessione e riprova."
+  "accountDeleteFailed": "Impossibile eliminare l’account. Controlla la connessione e riprova.",
+  "syncCaptchaWaiting": "Completa il controllo nel browser. Subito dopo viene inviato il codice.",
+  "syncCaptchaFailed": "Non è stato possibile completare il controllo nel browser. Riprova."
 }

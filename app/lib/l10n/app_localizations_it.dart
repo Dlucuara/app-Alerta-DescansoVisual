@@ -737,4 +737,12 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get accountDeleteFailed =>
       'Impossibile eliminare l’account. Controlla la connessione e riprova.';
+
+  @override
+  String get syncCaptchaWaiting =>
+      'Completa il controllo nel browser. Subito dopo viene inviato il codice.';
+
+  @override
+  String get syncCaptchaFailed =>
+      'Non è stato possibile completare il controllo nel browser. Riprova.';
 }

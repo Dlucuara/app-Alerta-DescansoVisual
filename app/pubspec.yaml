@@ -47,6 +47,9 @@ dependencies:
   flutter_local_notifications: ^23.0.4
   supabase_flutter: ^2.18.5
   dynamic_color: ^2.1.0
+  # Already part of supabase_flutter; used for the captcha (ADR 0012).
+  app_links: ^7.2.2
+  url_launcher: ^6.3.3
 dev_dependencies:
   flutter_test:
     sdk: flutter

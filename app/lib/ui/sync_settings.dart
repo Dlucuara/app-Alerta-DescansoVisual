@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import '../platform/captcha.dart';
+import '../platform/providers.dart';
 import '../sync/providers.dart';
 import '../sync/sync_backend.dart';
 import '../sync/sync_service.dart';
@@ -31,7 +33,12 @@ class SyncTile extends ConsumerWidget {
         trailing: const Icon(Icons.chevron_right),
         onTap: () => showDialog<void>(
           context: context,
-          builder: (_) => SignInDialog(service: service),
+          builder: (_) => SignInDialog(
+            service: service,
+            captcha: ref.read(captchaProvider),
+            // Back from the browser.
+            onVerified: ref.read(desktopShellProvider).showWindow,
+          ),
         ),
       );
     }
@@ -156,9 +163,18 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
 
 /// Two steps: the email, then the code sent to it.
 class SignInDialog extends StatefulWidget {
-  const SignInDialog({super.key, required this.service});
+  const SignInDialog({
+    super.key,
+    required this.service,
+    this.captcha,
+    this.onVerified,
+  });
 
   final SyncService service;
+
+  /// The check in the browser before each code (ADR 0012), if needed.
+  final CaptchaGate? captcha;
+  final VoidCallback? onVerified;
 
   @override
   State<SignInDialog> createState() => _SignInDialogState();
@@ -171,10 +187,14 @@ class _SignInDialogState extends State<SignInDialog> {
   /// The email the code was sent to; `null` while asking for the email.
   String? _sentTo;
   bool _busy = false;
+
+  /// The user is in the browser, at the captcha.
+  bool _checking = false;
   String? _error;
 
   @override
   void dispose() {
+    if (_checking) widget.captcha?.cancel();
     _email.dispose();
     _code.dispose();
     super.dispose();
@@ -195,14 +215,35 @@ class _SignInDialogState extends State<SignInDialog> {
       _error = null;
     });
     try {
-      await widget.service.sendCode(email);
+      final token = await _passCaptcha();
+      if (!mounted) return;
+      await widget.service.sendCode(email, captchaToken: token);
       if (!mounted) return;
       setState(() => _sentTo = email);
+    } on CaptchaFailure catch (e) {
+      if (!mounted || e == CaptchaFailure.cancelled) return;
+      setState(() => _error = l10n.syncCaptchaFailed);
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = _describe(l10n, e));
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<String?> _passCaptcha() async {
+    final captcha = widget.captcha;
+    if (captcha == null) return null;
+    setState(() => _checking = true);
+    try {
+      final token = await captcha.verify(
+        Localizations.localeOf(context).languageCode,
+      );
+      widget.onVerified?.call();
+      return token;
+    } finally {
+      _checking = false;
+      if (mounted) setState(() {});
     }
   }
 
@@ -235,6 +276,7 @@ class _SignInDialogState extends State<SignInDialog> {
       SignInErrorKind.network => l10n.syncSendFailed,
       SignInErrorKind.rateLimited => l10n.syncRateLimited,
       SignInErrorKind.wrongCode => l10n.syncWrongCode,
+      SignInErrorKind.captcha => l10n.syncCaptchaFailed,
       SignInErrorKind.other => l10n.syncServerError(e.message),
     };
   }
@@ -279,6 +321,10 @@ class _SignInDialogState extends State<SignInDialog> {
                 ),
                 onSubmitted: (_) => _sendCode(),
               ),
+            if (_checking) ...[
+              const SizedBox(height: 16),
+              Semantics(liveRegion: true, child: Text(l10n.syncCaptchaWaiting)),
+            ],
             if (_busy) ...[
               const SizedBox(height: 12),
               const LinearProgressIndicator(),
@@ -300,7 +346,10 @@ class _SignInDialogState extends State<SignInDialog> {
           )
         else
           TextButton(
-            onPressed: () => Navigator.of(context).pop(),
+            // At the captcha, back to the email: to open it again, say.
+            onPressed: _checking
+                ? widget.captcha!.cancel
+                : () => Navigator.of(context).pop(),
             child: Text(l10n.cancel),
           ),
         FilledButton(

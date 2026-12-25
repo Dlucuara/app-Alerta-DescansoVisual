@@ -193,5 +193,7 @@
   "accountDeleteBody": "A conta {email} e seus dados no servidor (configurações, contador e histórico) serão excluídos. Não é possível desfazer.",
   "accountDeleteKeeps": "Cada dispositivo mantém seu próprio histórico, e seus dispositivos deixam de sincronizar.",
   "accountDeleteConfirm": "Excluir",
-  "accountDeleteFailed": "Não foi possível excluir a conta. Verifique a conexão e tente de novo."
+  "accountDeleteFailed": "Não foi possível excluir a conta. Verifique a conexão e tente de novo.",
+  "syncCaptchaWaiting": "Conclua a verificação no navegador. Depois o código é enviado.",
+  "syncCaptchaFailed": "Não foi possível concluir a verificação no navegador. Tente de novo."
 }

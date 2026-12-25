@@ -12,7 +12,7 @@
 
 - Client: Flutter (Dart) in `app/`, targets `windows` and `android` only.
 - Sync with Supabase (shared countdown; a break fires on every device at once). See ADR 0007 and `docs/en/sync-setup.md`. Project URL/key in `app/supabase.json` (git-ignored), passed with `--dart-define-from-file=supabase.json`; without it sync is off. Push to Android via Firebase: `app/android/app/google-services.json` (git-ignored) and the `notify-devices` Edge Function in `supabase/functions/`.
-- Decisions: `docs/adr/` (0001 Flutter, 0002 serverless MVP, 0003 Android break lock, 0004 Riverpod, 0005 Drift, 0006 Windows integration, 0007 shared countdown with Supabase, 0008 Android native alarms, 0009 Android break overlay, 0010 away with a phone linked, 0011 stop when inactive).
+- Decisions: `docs/adr/` (0001 Flutter, 0002 serverless MVP, 0003 Android break lock, 0004 Riverpod, 0005 Drift, 0006 Windows integration, 0007 shared countdown with Supabase, 0008 Android native alarms, 0009 Android break overlay, 0010 away with a phone linked, 0011 stop when inactive, 0012 captcha in the browser).
 
 ## Layout
 
@@ -23,6 +23,7 @@ app/lib/platform/  DesktopShell: WindowsShell (tray, notifications, autostart) /
 app/lib/sync/      SyncService, SyncBackend (Supabase / test fake), JSON codec
 app/lib/ui/        screens
 app/android/       native Kotlin (overlay foreground service, platform channel)
+site/              static site on GitHub Pages (captcha page)
 supabase/          sync schema, RLS policies and functions (SQL migrations)
 docs/en, docs/es   bilingual docs; docs/adr for decisions
 ```

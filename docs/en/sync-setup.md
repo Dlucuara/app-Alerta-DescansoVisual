@@ -66,6 +66,17 @@ Without push, a phone with the app closed or asleep only catches up when the app
 
 When `index.ts` changes, deploy the function again, together with the new app: a phone follows only pushes that carry the sender's account, which the function adds. Run `20261221000000_limits.sql` before deploying the current function: it calls `allow_notify`, defined there, and fails without it.
 
+## 5. Captcha (before publishing the app)
+
+Without it, a script can use up the emails per hour and stop everyone from signing in ([ADR 0012](../adr/0012-captcha-in-the-browser.md)). Follow the order: once it is on in Supabase, a version of the app without it cannot ask for codes. Open sessions keep working.
+
+1. In GitHub, **Settings → Pages → Source: GitHub Actions**. The `Pages` workflow publishes [`site/`](../../site/) on each push to `main` that changes it. The page is then at `https://<user>.github.io/<repository>/captcha/`.
+2. In [Cloudflare](https://dash.cloudflare.com), **Turnstile → Add widget**: hostname `<user>.github.io`, mode **Managed**. Copy the **site key** and the **secret key**.
+3. Put the site key in `data-sitekey` in [`site/captcha/index.html`](../../site/captcha/index.html) (it is public) and push. The one in the repository until then is Cloudflare's test key.
+4. Set `CAPTCHA_URL` in `app/supabase.json` to the address of the page, build the app and install it on every device.
+5. In Supabase, [**Authentication → Bot and Abuse Protection**](https://supabase.com/dashboard/project/_/auth/protection) → **Enable CAPTCHA protection**: choose Turnstile and paste the **secret key**. It goes only there, never in the repository or the app.
+6. Sign out on one device and sign in again.
+
 ## How it behaves
 
 - The newest change wins: settings and the countdown changed on a device replace the server's unless the server has a newer change. History entries are only added; a break that two devices showed at once is counted once.

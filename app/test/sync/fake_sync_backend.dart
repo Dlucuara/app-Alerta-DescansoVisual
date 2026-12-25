@@ -44,6 +44,9 @@ class FakeSyncBackend implements SyncBackend {
 
   /// When set, [fetchEvents] waits for it, like a slow connection.
   Future<void>? eventsGate;
+
+  /// The token of each [sendCode].
+  final captchaTokens = <String?>[];
   int verifies = 0;
   int pushes = 0;
 
@@ -61,8 +64,9 @@ class FakeSyncBackend implements SyncBackend {
   Stream<String?> get emailChanges => _emails.stream;
 
   @override
-  Future<void> sendCode(String email) async {
+  Future<void> sendCode(String email, {String? captchaToken}) async {
     _check();
+    captchaTokens.add(captchaToken);
     if (sendError case final e?) throw e;
     server.codes[email] = '123456';
   }

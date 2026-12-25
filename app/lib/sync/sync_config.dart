@@ -12,5 +12,18 @@ abstract final class SyncConfig {
     'SUPABASE_PUBLISHABLE_KEY',
   );
 
+  /// The page that checks that a person asks for a sign-in code (ADR 0012).
+  /// Set it when the project has captcha protection on; `null` without it.
+  static Uri? get captchaPage => captchaPageFrom(_captchaUrl);
+
+  static const _captchaUrl = String.fromEnvironment('CAPTCHA_URL');
+
+  static Uri? captchaPageFrom(String url) {
+    final page = Uri.tryParse(url);
+    return page != null && page.isScheme('https') && page.host.isNotEmpty
+        ? page
+        : null;
+  }
+
   static bool get isConfigured => url.isNotEmpty && publishableKey.isNotEmpty;
 }

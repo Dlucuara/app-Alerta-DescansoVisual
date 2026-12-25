@@ -38,6 +38,19 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- The captcha page sends its result here (ADR 0012); Flutter
+                 must not take the link for a screen of the app. -->
+            <meta-data
+                android:name="flutter_deeplinking_enabled"
+                android:value="false" />
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="captcha"
+                    android:scheme="com.dlucuara.descansovisual" />
+            </intent-filter>
         </activity>
         <service
             android:name=".BreakService"

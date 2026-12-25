@@ -133,7 +133,8 @@ class SyncService {
     _onAccount(_backend.email, force: true);
   }
 
-  Future<void> sendCode(String email) => _backend.sendCode(email.trim());
+  Future<void> sendCode(String email, {String? captchaToken}) =>
+      _backend.sendCode(email.trim(), captchaToken: captchaToken);
 
   /// Signs in. Returns once the code is accepted; the first sync, which
   /// sends this device's history to the account and brings in the account's

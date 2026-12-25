@@ -736,4 +736,12 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get accountDeleteFailed =>
       'Não foi possível excluir a conta. Verifique a conexão e tente de novo.';
+
+  @override
+  String get syncCaptchaWaiting =>
+      'Conclua a verificação no navegador. Depois o código é enviado.';
+
+  @override
+  String get syncCaptchaFailed =>
+      'Não foi possível concluir a verificação no navegador. Tente de novo.';
 }

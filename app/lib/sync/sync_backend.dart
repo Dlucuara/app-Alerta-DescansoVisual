@@ -17,6 +17,9 @@ enum SignInErrorKind {
   /// The code is wrong or expired.
   wrongCode,
 
+  /// The server wants a captcha, or did not accept it.
+  captcha,
+
   /// Anything else; [SignInError.message] has the server's words.
   other,
 }
@@ -49,8 +52,9 @@ abstract interface class SyncBackend {
   Stream<String?> get emailChanges;
 
   /// Emails a sign-in code to [email]. Creates the account if needed.
-  /// Throws a [SignInError].
-  Future<void> sendCode(String email);
+  /// [captchaToken] proves that a person asks for it, when the server needs
+  /// it. Throws a [SignInError].
+  Future<void> sendCode(String email, {String? captchaToken});
 
   /// Signs in with the code sent to [email]. Throws a [SignInError].
   Future<void> verifyCode(String email, String code);

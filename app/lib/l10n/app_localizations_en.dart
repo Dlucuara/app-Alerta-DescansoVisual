@@ -712,4 +712,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accountDeleteFailed =>
       'The account could not be deleted. Check the connection and try again.';
+
+  @override
+  String get syncCaptchaWaiting =>
+      'Complete the check in the browser. The code is sent right after.';
+
+  @override
+  String get syncCaptchaFailed =>
+      'The browser check could not be completed. Try again.';
 }
