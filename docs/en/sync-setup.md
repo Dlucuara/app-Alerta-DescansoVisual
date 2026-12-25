@@ -72,7 +72,7 @@ Without it, a script can use up the emails per hour and stop everyone from signi
 
 1. In GitHub, **Settings → Pages → Source: GitHub Actions**. The `Pages` workflow publishes [`site/`](../../site/) on each push to `main` that changes it. The page is then at `https://<user>.github.io/<repository>/captcha/`.
 2. In [Cloudflare](https://dash.cloudflare.com), **Turnstile → Add widget**: hostname `<user>.github.io`, mode **Managed**. Copy the **site key** and the **secret key**.
-3. Put the site key in `data-sitekey` in [`site/captcha/index.html`](../../site/captcha/index.html) (it is public) and push. The one in the repository until then is Cloudflare's test key.
+3. Put the site key in `data-sitekey` in [`site/captcha/index.html`](../../site/captcha/index.html) (it is public) and push. The one in the repository is this project's and works only on its own page.
 4. Set `CAPTCHA_URL` in `app/supabase.json` to the address of the page, build the app and install it on every device.
 5. In Supabase, [**Authentication → Bot and Abuse Protection**](https://supabase.com/dashboard/project/_/auth/protection) → **Enable CAPTCHA protection**: choose Turnstile and paste the **secret key**. It goes only there, never in the repository or the app.
 6. Sign out on one device and sign in again.
