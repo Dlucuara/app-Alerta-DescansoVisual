@@ -725,4 +725,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get syncCaptchaFailed =>
       'Die Prüfung im Browser konnte nicht abgeschlossen werden. Versuche es erneut.';
+
+  @override
+  String get settingsPrivacy => 'Datenschutzerklärung';
 }

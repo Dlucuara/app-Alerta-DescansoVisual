@@ -5,6 +5,7 @@ import '../core/core.dart';
 import '../l10n/app_localizations.dart';
 import '../data/providers.dart';
 import '../platform/break_alarms.dart';
+import '../platform/links.dart';
 import '../platform/providers.dart';
 import '../sync/providers.dart';
 import 'break_controller.dart';
@@ -80,9 +81,31 @@ class SettingsScreen extends ConsumerWidget {
           subtitle: languageName(l10n, look.language),
           page: const _LanguagePage(),
         ),
+        const _PrivacyTile(),
       ],
     );
   }
+}
+
+/// Opens the privacy policy in the browser (FR-22).
+class _PrivacyTile extends ConsumerWidget {
+  const _PrivacyTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => ListTile(
+    leading: const Icon(Icons.privacy_tip_outlined),
+    title: Text(AppLocalizations.of(context).settingsPrivacy),
+    trailing: const Icon(Icons.open_in_new),
+    onTap: () async {
+      final messenger = ScaffoldMessenger.of(context);
+      final page = privacyPolicyPage(
+        Localizations.localeOf(context).languageCode,
+      );
+      if (await ref.read(openLinkProvider)(page)) return;
+      // No browser: at least show the address.
+      messenger.showSnackBar(SnackBar(content: Text('$page')));
+    },
+  );
 }
 
 /// Opens Settings as its own page, above Home or History.

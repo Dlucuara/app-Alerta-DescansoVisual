@@ -720,4 +720,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get syncCaptchaFailed =>
       'The browser check could not be completed. Try again.';
+
+  @override
+  String get settingsPrivacy => 'Privacy policy';
 }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:descansovisual/core/core.dart';
 import 'package:descansovisual/data/break_repository.dart';
 import 'package:descansovisual/data/providers.dart';
+import 'package:descansovisual/platform/links.dart';
 import 'package:descansovisual/platform/break_alarms.dart';
 import 'package:descansovisual/platform/captcha.dart';
 import 'package:descansovisual/platform/desktop_shell.dart';
@@ -415,6 +416,7 @@ Future<void> pumpApp(
   SyncBackend? sync,
   CaptchaGate? captcha,
   Locale locale = const Locale('es'),
+  Future<bool> Function(Uri page)? openLink,
 }) async {
   repo.appClock = clock.call;
   tester.platformDispatcher.localesTestValue = [locale];
@@ -432,6 +434,7 @@ Future<void> pumpApp(
         breakAlarmsProvider.overrideWithValue(alarms),
         syncBackendProvider.overrideWithValue(sync),
         captchaProvider.overrideWithValue(captcha),
+        if (openLink != null) openLinkProvider.overrideWithValue(openLink),
       ],
       child: const DescansoVisualApp(),
     ),

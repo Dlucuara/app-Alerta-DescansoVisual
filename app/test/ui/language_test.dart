@@ -104,4 +104,36 @@ void main() {
       await unmount(tester);
     });
   }
+
+  testWidgets('Settings opens the privacy policy in the app language', (
+    tester,
+  ) async {
+    final opened = <Uri>[];
+    var works = true;
+    await pumpApp(
+      tester,
+      repo: repo,
+      clock: clock,
+      openLink: (page) async {
+        opened.add(page);
+        return works;
+      },
+    );
+    await tester.tap(find.byTooltip('Ajustes'));
+    await settle(tester);
+    final tile = find.text('Política de privacidad');
+    await tester.scrollUntilVisible(tile, 100);
+    await tester.tap(tile);
+    await settle(tester);
+    expect(opened.single.path, endsWith('/privacy/'));
+    expect(opened.single.fragment, 'es');
+    expect(find.byType(SnackBar), findsNothing);
+
+    // Without a browser the address is shown.
+    works = false;
+    await tester.tap(tile);
+    await settle(tester);
+    expect(find.text('${opened.last}'), findsOneWidget);
+    await unmount(tester);
+  });
 }

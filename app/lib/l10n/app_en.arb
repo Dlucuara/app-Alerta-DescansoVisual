@@ -504,5 +504,6 @@
   "accountDeleteConfirm": "Delete",
   "accountDeleteFailed": "The account could not be deleted. Check the connection and try again.",
   "syncCaptchaWaiting": "Complete the check in the browser. The code is sent right after.",
-  "syncCaptchaFailed": "The browser check could not be completed. Try again."
+  "syncCaptchaFailed": "The browser check could not be completed. Try again.",
+  "settingsPrivacy": "Privacy policy"
 }

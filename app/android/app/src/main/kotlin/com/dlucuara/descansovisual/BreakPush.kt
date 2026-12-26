@@ -32,8 +32,14 @@ object BreakPush {
      * The account signed in on this device, or `null` when signed out. Only
      * pushes that [userId] sent are followed, so a signed-out device, or an
      * account that stored this device's token as its own, cannot drive it.
+     *
+     * Firebase keeps this device registered only while signed in: without an
+     * account the app sends nothing to it.
      */
     fun setAccount(context: Context, userId: String?) {
+        if (FirebaseApp.getApps(context).isNotEmpty()) {
+            FirebaseMessaging.getInstance().isAutoInitEnabled = userId != null
+        }
         val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         if (prefs.getString("account", null) == userId) return
         prefs.edit()

@@ -195,5 +195,6 @@
   "accountDeleteConfirm": "Borrar",
   "accountDeleteFailed": "No se pudo borrar la cuenta. Revisa la conexión e inténtalo de nuevo.",
   "syncCaptchaWaiting": "Completa la comprobación en el navegador. Después se envía el código.",
-  "syncCaptchaFailed": "No se pudo completar la comprobación en el navegador. Inténtalo de nuevo."
+  "syncCaptchaFailed": "No se pudo completar la comprobación en el navegador. Inténtalo de nuevo.",
+  "settingsPrivacy": "Política de privacidad"
 }

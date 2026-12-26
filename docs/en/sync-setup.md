@@ -77,7 +77,7 @@ Without it, a script can use up the emails per hour and stop everyone from signi
 5. In Supabase, [**Authentication → Bot and Abuse Protection**](https://supabase.com/dashboard/project/_/auth/protection) → **Enable CAPTCHA protection**: choose Turnstile and paste the **secret key**. It goes only there, never in the repository or the app.
 6. Sign out on one device and sign in again.
 
-The same site has the [privacy policy](../../site/privacy/index.html) and the [account deletion page](../../site/delete-account/index.html). They name this project's contact and services: change them if you publish your own copy. To delete an account asked for by email, first check that the request comes from its address, then in Supabase, **Authentication → Users**, delete the user; its data goes with it.
+The same site has the [privacy policy](../../site/privacy/index.html) and the [account deletion page](../../site/delete-account/index.html). They name this project's contact and services: change them, and the address in `app/lib/platform/links.dart`, if you publish your own copy. To delete an account asked for by email, first check that the request comes from its address, then in Supabase, **Authentication → Users**, delete the user; its data goes with it.
 
 ## How it behaves
 
