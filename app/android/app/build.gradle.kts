@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -8,6 +10,12 @@ plugins {
 // not in git. Without it the app builds and runs without push.
 if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
+}
+
+// The upload key (docs/en/android-release.md). key.properties is not in git;
+// create-upload-key.ps1 writes it.
+val uploadKey = rootProject.file("key.properties").takeIf { it.exists() }?.let { file ->
+    Properties().apply { file.inputStream().use { load(it) } }
 }
 
 android {
@@ -24,7 +32,6 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.dlucuara.descansovisual"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -38,12 +45,30 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (uploadKey != null) {
+            create("upload") {
+                storeFile = file(uploadKey.getProperty("storeFile"))
+                storePassword = uploadKey.getProperty("password")
+                keyAlias = uploadKey.getProperty("keyAlias")
+                keyPassword = uploadKey.getProperty("password")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the upload key, the debug key: `flutter run --release`
+            // works in a fresh copy of the repository.
+            signingConfig = signingConfigs.getByName(if (uploadKey != null) "upload" else "debug")
         }
+    }
+}
+
+// A bundle is only for Google Play, which rejects the debug key.
+gradle.taskGraph.whenReady {
+    if (uploadKey == null && hasTask(":app:bundleRelease")) {
+        throw GradleException("No android/key.properties: see docs/en/android-release.md")
     }
 }
 
