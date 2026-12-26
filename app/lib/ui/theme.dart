@@ -60,15 +60,34 @@ ThemeData buildTheme(
   ),
 );
 
-/// Theme for the land below Home's sky and the navigation bar under it:
-/// always dark, from the same palette as the rest of the app.
+/// Navy of the land below Home's sky: at the horizon, and from the end of
+/// the actions down, under the navigation bar.
+const groundTop = Color(0xFF22365A);
+const ground = Color(0xFF152848);
+
+/// Theme for that land and the navigation bar on it: always dark, with
+/// navy surfaces and the accent of the rest of the app.
 ThemeData groundTheme(BuildContext context) {
   final theme = Theme.of(context);
-  if (theme.brightness == Brightness.dark) return theme;
-  return ThemeData(
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: theme.colorScheme.primary,
-      brightness: Brightness.dark,
-    ),
-  );
+  final dark = theme.brightness == Brightness.dark
+      ? theme
+      : ThemeData(
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: theme.colorScheme.primary,
+            brightness: Brightness.dark,
+          ),
+        );
+  return dark.copyWith(colorScheme: groundScheme(dark.colorScheme));
 }
+
+/// The dark scheme [dark] with the surfaces of the land.
+ColorScheme groundScheme(ColorScheme dark) => dark.copyWith(
+  surface: ground,
+  surfaceContainer: ground,
+  surfaceContainerHigh: const Color(0xFF263B60),
+  surfaceContainerHighest: const Color(0xFF324870),
+  onSurface: const Color(0xFFF3F5FA),
+  onSurfaceVariant: const Color(0xFFC5CEDF),
+  outline: const Color(0xFF7588A8),
+  outlineVariant: const Color(0xFF3D5175),
+);

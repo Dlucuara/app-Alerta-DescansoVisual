@@ -106,7 +106,7 @@ Sky skyAt(DateTime t) {
   return _night;
 }
 
-/// Paints the lower sky and the sun. [progress] goes from 0 (sun high, the
+/// Paints the lower sky, the sun and the hills it sets behind. [progress] goes from 0 (sun high, the
 /// break is far) to 1 (sun touching the horizon at the bottom edge, the break
 /// is due); above 1 the sun has set.
 class SunPainter extends CustomPainter {
@@ -162,6 +162,50 @@ class SunPainter extends CustomPainter {
       Paint()..color = sky.sun.withValues(alpha: opacity),
     );
     canvas.restore();
+    _hills(canvas, size);
+  }
+
+  /// Soft hills on both sides, lower where the sun goes down. Their colors
+  /// are the sky's own, as if seen through the air, so they follow the hour.
+  void _hills(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final rise = math.min(h * 0.26, 64.0);
+    Path hill(double from, double to, List<(double, double)> points) {
+      final path = Path()
+        ..moveTo(w * from, h)
+        ..lineTo(w * from, h - rise * points.first.$2);
+      for (var i = 1; i < points.length; i++) {
+        final (x0, y0) = points[i - 1];
+        final (x1, y1) = points[i];
+        final middle = w * (x0 + x1) / 2;
+        path.cubicTo(
+          middle,
+          h - rise * y0,
+          middle,
+          h - rise * y1,
+          w * x1,
+          h - rise * y1,
+        );
+      }
+      return path
+        ..lineTo(w * to, h)
+        ..close();
+    }
+
+    Paint air(double depth) =>
+        Paint()..color = Color.lerp(sky.horizon, sky.middle, depth)!;
+    canvas
+      ..drawPath(hill(0.18, 0.62, const [(0.18, 0.62), (0.62, 0)]), air(0.32))
+      ..drawPath(
+        hill(0.6, 1, const [(0.6, 0), (0.86, 0.38), (1, 0.3)]),
+        air(0.28),
+      )
+      ..drawPath(
+        hill(0, 0.5, const [(0, 0.8), (0.12, 0.95), (0.5, 0)]),
+        air(0.5),
+      )
+      ..drawPath(hill(0.8, 1, const [(0.8, 0), (1, 0.66)]), air(0.45));
   }
 
   @override

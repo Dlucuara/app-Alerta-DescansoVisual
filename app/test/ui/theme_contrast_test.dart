@@ -16,6 +16,14 @@ void main() {
   const minimum = 4.5;
 
   for (final accent in AccentColor.values) {
+    test("${accent.name} is readable on Home's land", () {
+      final c = groundScheme(buildTheme(accent, Brightness.dark).colorScheme);
+      for (final bg in [groundTop, ground, c.surfaceContainerHigh]) {
+        expect(contrast(bg, c.onSurface), greaterThanOrEqualTo(minimum));
+        expect(contrast(bg, c.onSurfaceVariant), greaterThanOrEqualTo(minimum));
+        expect(contrast(bg, c.primary), greaterThanOrEqualTo(3.0));
+      }
+    });
     for (final brightness in Brightness.values) {
       test('${accent.name} ${brightness.name} has readable text', () {
         final c = buildTheme(accent, brightness).colorScheme;

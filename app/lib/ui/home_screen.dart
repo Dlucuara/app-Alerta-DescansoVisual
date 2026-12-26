@@ -419,7 +419,16 @@ class _Ground extends ConsumerWidget {
       ],
     };
 
-    return Padding(
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [groundTop, ground],
+          // Ends early: a short window cuts this area at the bottom.
+          stops: [0, 0.6],
+        ),
+      ),
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 16),
       child: Align(
         alignment: AlignmentDirectional.centerStart,
