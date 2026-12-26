@@ -11,6 +11,7 @@ import 'providers.dart';
 import 'settings_screen.dart';
 import 'sky.dart';
 import 'theme.dart';
+import 'timer_bar.dart';
 
 /// Countdown to the next break over a sky that follows the time of day: the
 /// sun sinks toward the horizon as the break nears. Below the horizon, the
@@ -43,14 +44,13 @@ class HomeScreen extends ConsumerWidget {
         : _State.running;
 
     final next = session.nextBreak;
-    final double progress;
-    if (state == _State.stopped || next == null && state == _State.running) {
-      progress = 1.25; // set
-    } else if (waiting || next == null) {
-      progress = waiting ? 1 : 0.5;
-    } else {
-      progress = _progress(session, next, now);
-    }
+    // How far the countdown is; `null` when nothing is counting.
+    final double? counted = switch (state) {
+      _State.stopped => null,
+      _State.paused => _pausedProgress(session, now),
+      _State.running when waiting => 1,
+      _State.running => next == null ? null : _progress(session, next, now),
+    };
 
     final sky = skyAt(now);
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -70,9 +70,13 @@ class HomeScreen extends ConsumerWidget {
                       Expanded(
                         child: _SkyView(
                           sky: sky,
-                          progress: progress,
+                          progress: counted ?? 1.25, // set
                           dim: state == _State.paused,
-                          header: _Header(state: state, sky: sky),
+                          header: _Header(
+                            state: state,
+                            progress: counted ?? 0,
+                            now: now,
+                          ),
                           status: _Status(
                             session: session,
                             state: state,
@@ -111,6 +115,17 @@ double _progress(BreakSession session, ScheduledBreak next, DateTime now) {
   if (span <= Duration.zero) return 1;
   final left = next.at.difference(now).inMilliseconds / span.inMilliseconds;
   return (1 - left).clamp(0.0, 1.0);
+}
+
+/// [_progress] at the moment the pause began: the countdown is frozen there.
+double? _pausedProgress(BreakSession session, DateTime now) {
+  final scheduler = BreakScheduler(session.settings);
+  final at = session.schedulerState.pausedAt ?? now;
+  final next = scheduler.nextBreak(
+    scheduler.resume(session.schedulerState, at),
+    at,
+  );
+  return next == null ? null : _progress(session, next, at);
 }
 
 /// The sky: text on the upper part, the sun moving in the lower part, which
@@ -180,16 +195,20 @@ class _SkyView extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.state, required this.sky});
+  const _Header({
+    required this.state,
+    required this.progress,
+    required this.now,
+  });
 
   final _State state;
-  final Sky sky;
+  final double progress;
+  final DateTime now;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final sub = skySubtext(sky);
     return Row(
       children: [
         Expanded(
@@ -201,37 +220,22 @@ class _Header extends StatelessWidget {
             ),
           ),
         ),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: ShapeDecoration(
-            color: skyText.withValues(alpha: 0.12),
-            shape: StadiumBorder(
-              side: BorderSide(color: skyText.withValues(alpha: 0.25)),
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Green while counting, amber when paused, dim when stopped.
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: switch (state) {
-                    _State.running => const Color(0xFF6FD39A),
-                    _State.paused => const Color(0xFFF2C46D),
-                    _State.stopped => sub.withValues(alpha: 0.6),
-                  },
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(switch (state) {
-                _State.running => l10n.stateRunning,
-                _State.paused => l10n.statePaused,
-                _State.stopped => l10n.stateStopped,
-              }, style: text.labelLarge?.copyWith(color: skyText)),
-            ],
+        const SizedBox(width: 12),
+        SizedBox(
+          width: (MediaQuery.sizeOf(context).width * 0.35).clamp(96.0, 220.0),
+          child: TimerBar(
+            state: switch (state) {
+              _State.running => TimerBarState.running,
+              _State.paused => TimerBarState.paused,
+              _State.stopped => TimerBarState.stopped,
+            },
+            progress: progress,
+            label: switch (state) {
+              _State.running => l10n.stateRunning,
+              _State.paused => l10n.statePaused,
+              _State.stopped => l10n.stateStopped,
+            },
+            now: now,
           ),
         ),
         const SizedBox(width: 8),
