@@ -195,5 +195,6 @@
   "accountDeleteConfirm": "Elimina",
   "accountDeleteFailed": "Impossibile eliminare l’account. Controlla la connessione e riprova.",
   "syncCaptchaWaiting": "Completa il controllo nel browser. Subito dopo viene inviato il codice.",
-  "syncCaptchaFailed": "Non è stato possibile completare il controllo nel browser. Riprova."
+  "syncCaptchaFailed": "Non è stato possibile completare il controllo nel browser. Riprova.",
+  "settingsPrivacy": "Informativa sulla privacy"
 }

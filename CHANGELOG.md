@@ -40,8 +40,9 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Guided blinking (FR-19): up to three active breaks a day start with 15 slow, complete blinks, with sound (PC) or vibration (phone). Database schema 15 adds `settings.guided_blink`, `settings.blink_cues` and `desktop_settings.blinks_shown`; Android gets the `VIBRATE` permission. Evidence in `docs/en/research.md`.
 - Delete my account (FR-20) in Settings: deletes the account and its data on the server. Needs the new migration `20261223000000_delete_account.sql`. The sync guide explains how to email codes to anyone, with or without a domain.
 - Captcha before each sign-in code (FR-21, ADR 0012): a page in the browser, in `site/`, published on GitHub Pages. Off until the app is built with `CAPTCHA_URL`; the sync guide has the steps.
-- Home: hills on the horizon, colored by the time of day, and navy ground
-  under them in light and dark mode.
+- Privacy policy and account deletion pages (FR-22) in `site/`, in the six languages, published on GitHub Pages. Settings links to the policy.
+- Android registers with Firebase only after signing in, not when the app first opens.
+- Home: hills on the horizon, colored by the time of day, and navy ground under them in light and dark mode.
 - Home: a progress bar replaces the state label. It is animated while running, amber when paused and gray when stopped. During a timed pause the sun stays where it was instead of rising.
 
 ### Fixed

@@ -50,6 +50,10 @@ Instructions will be added with the first version of the app in `app/`.
 
 This app is a reminder tool, not medical advice. Follow the recommendations of your eye care professional.
 
+## Privacy
+
+[Privacy policy](https://dlucuara.github.io/app-Alerta-DescansoVisual/privacy/#en) · [Delete your account](https://dlucuara.github.io/app-Alerta-DescansoVisual/delete-account/#en)
+
 ## License
 
 [MIT](LICENSE)

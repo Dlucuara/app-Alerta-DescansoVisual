@@ -1278,6 +1278,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The browser check could not be completed. Try again.'**
   String get syncCaptchaFailed;
+
+  /// No description provided for @settingsPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get settingsPrivacy;
 }
 
 class _AppLocalizationsDelegate

@@ -195,5 +195,6 @@
   "accountDeleteConfirm": "Löschen",
   "accountDeleteFailed": "Das Konto konnte nicht gelöscht werden. Prüfe die Verbindung und versuche es erneut.",
   "syncCaptchaWaiting": "Schließe die Prüfung im Browser ab. Danach wird der Code gesendet.",
-  "syncCaptchaFailed": "Die Prüfung im Browser konnte nicht abgeschlossen werden. Versuche es erneut."
+  "syncCaptchaFailed": "Die Prüfung im Browser konnte nicht abgeschlossen werden. Versuche es erneut.",
+  "settingsPrivacy": "Datenschutzerklärung"
 }

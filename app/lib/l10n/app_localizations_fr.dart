@@ -747,4 +747,7 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get syncCaptchaFailed =>
       'La vérification dans le navigateur n’a pas abouti. Réessayez.';
+
+  @override
+  String get settingsPrivacy => 'Politique de confidentialité';
 }

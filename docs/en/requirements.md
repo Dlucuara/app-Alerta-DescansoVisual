@@ -27,6 +27,7 @@ Platforms: Windows 10/11 and Android (phone and tablet). No account or internet 
 | FR-19 | Guided blinking | An active break of 3 min or more starts with 15 slow blinks (close, squeeze, open; about 1.5 min), up to 3 times a day and at least 3 h apart. The screen darkens and lightens like eyelids; the PC sounds and the phone vibrates, to follow it with the eyes closed. It can be skipped without ending the break. Settings > Breaks turns it, or its sound and vibration, off |
 | FR-20 | Delete account | Signed in, Settings > Delete my account asks first, then deletes the account and its data on the server (settings, timer, history, push tokens) and signs out. Each device keeps its own history |
 | FR-21 | Captcha | Before each sign-in code, the app opens a page in the browser that checks that a person asks for it, and comes back with the result. It can be cancelled and tried again. Only in builds with `CAPTCHA_URL` |
+| FR-22 | Privacy pages | Public web pages with the privacy policy and how to delete the account, in the six languages of FR-17: the browser's language, or the one in the link (`#es`). They can be read without JavaScript. Settings links to the policy; if no browser opens, it shows the address. A change in what the app stores or sends updates the policy and its date |
 
 ## Non-functional
 

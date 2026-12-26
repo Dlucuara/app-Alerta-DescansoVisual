@@ -195,5 +195,6 @@
   "accountDeleteConfirm": "Supprimer",
   "accountDeleteFailed": "Impossible de supprimer le compte. Vérifiez la connexion et réessayez.",
   "syncCaptchaWaiting": "Terminez la vérification dans le navigateur. Le code est envoyé juste après.",
-  "syncCaptchaFailed": "La vérification dans le navigateur n’a pas abouti. Réessayez."
+  "syncCaptchaFailed": "La vérification dans le navigateur n’a pas abouti. Réessayez.",
+  "settingsPrivacy": "Politique de confidentialité"
 }
