@@ -32,6 +32,7 @@ En celulares y tablets Android, la app puede **bloquear las demás apps mientras
 | Arquitectura | [arquitectura.md](docs/es/arquitectura.md) | [architecture.md](docs/en/architecture.md) |
 | Roadmap | [roadmap.md](docs/es/roadmap.md) | [roadmap.md](docs/en/roadmap.md) |
 | Configurar la sincronización | [configurar-sincronizacion.md](docs/es/configurar-sincronizacion.md) | [sync-setup.md](docs/en/sync-setup.md) |
+| Publicar en Android | [publicar-android.md](docs/es/publicar-android.md) | [android-release.md](docs/en/android-release.md) |
 | Decisiones (ADR) | [docs/adr](docs/adr) | [docs/adr](docs/adr) |
 
 ## Estructura del repositorio
