@@ -50,6 +50,10 @@ Las instrucciones llegan con la primera versión de la app en `app/`.
 
 Esta app es una herramienta de recordatorios, no un consejo médico. Sigue las indicaciones de tu profesional de la salud visual.
 
+## Privacidad
+
+[Política de privacidad](https://dlucuara.github.io/app-Alerta-DescansoVisual/privacy/#es) · [Borrar tu cuenta](https://dlucuara.github.io/app-Alerta-DescansoVisual/delete-account/#es)
+
 ## Licencia
 
 [MIT](LICENSE)

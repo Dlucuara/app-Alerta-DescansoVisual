@@ -27,6 +27,7 @@ Plataformas: Windows 10/11 y Android (celular y tablet). Sin cuenta ni conexión
 | RF-19 | Parpadeo guiado | Una pausa activa de 3 min o más empieza con 15 parpadeos lentos (cerrar, apretar, abrir; cerca de 1,5 min), hasta 3 veces al día y con al menos 3 h entre una y otra. La pantalla se oscurece y se aclara como los párpados; el PC suena y el celular vibra, para seguirlo con los ojos cerrados. Se puede omitir sin terminar la pausa. En Ajustes > Descansos se desactiva, o solo su sonido y vibración |
 | RF-20 | Borrar la cuenta | Con la sesión iniciada, Ajustes > Borrar mi cuenta pregunta primero y luego borra la cuenta y sus datos en el servidor (ajustes, contador, historial, tokens de push) y cierra la sesión. Cada dispositivo conserva su propio historial |
 | RF-21 | CAPTCHA | Antes de cada código para entrar, la app abre en el navegador una página que comprueba que lo pide una persona, y vuelve con el resultado. Se puede cancelar y reintentar. Solo en versiones compiladas con `CAPTCHA_URL` |
+| RF-22 | Páginas de privacidad | Páginas web públicas con la política de privacidad y cómo borrar la cuenta, en los seis idiomas de RF-17: el del navegador o el del enlace (`#es`). Se pueden leer sin JavaScript. Un cambio en lo que la app guarda o envía actualiza la política y su fecha |
 
 ## No funcionales
 

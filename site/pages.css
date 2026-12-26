@@ -1,0 +1,45 @@
+/* Text pages: privacy policy and account deletion. The header is the dusk of
+   the app's break screen (app/lib/ui/sky.dart). */
+:root {
+  color-scheme: light dark;
+  --paper: #fdfbf7;
+  --ink: #1f2a40;
+  --soft: #55607a;
+  --link: #1d5c86;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #152848; --ink: #f3f5fa; --soft: #c5cedf; --link: #9fd3ee; }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font: 1.0625rem/1.6 system-ui, "Segoe UI", Roboto, sans-serif;
+}
+header { padding: 20px 20px 28px; color: #fbf7ef; background: linear-gradient(#22345c, #5a5480); }
+main { max-width: 42rem; margin-inline: auto; }
+.brand, nav { max-width: calc(42rem - 40px); margin-inline: auto; }
+.brand { display: flex; align-items: center; gap: 12px; font-size: 1.25rem; font-weight: 600; }
+.brand img { border-radius: 11px; }
+nav { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 16px; }
+nav a:first-child { margin-left: -12px; }
+nav a { padding: 8px 12px; border-radius: 20px; color: inherit; text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+nav a[aria-current] { background: #fbf7ef; color: #22345c; font-weight: 600; }
+main { padding: 32px 20px 72px; }
+article:not([hidden]) + article:not([hidden]) { margin-top: 72px; }
+/* With one language on show, its link keeps the header in view. */
+.one article { scroll-margin-top: 100rem; }
+article[hidden] { display: none; }
+h1 { margin: 0 0 8px; font-size: 2rem; line-height: 1.2; text-wrap: balance; }
+h2 { margin: 36px 0 8px; font-size: 1.25rem; line-height: 1.3; text-wrap: balance; }
+p { margin: 0 0 14px; text-wrap: pretty; }
+.date { color: var(--soft); }
+.lead { font-size: 1.125rem; }
+ul, ol { margin: 0 0 14px; padding-left: 1.4em; }
+li { margin-bottom: 8px; }
+a { color: var(--link); overflow-wrap: anywhere; }
+nav a { overflow-wrap: normal; }
+code { overflow-wrap: anywhere; font-size: 0.95em; }
+a:focus-visible { outline: 3px solid #f0b088; outline-offset: 2px; border-radius: 4px; }

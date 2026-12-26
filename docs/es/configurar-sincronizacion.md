@@ -77,6 +77,8 @@ Sin él, un programa puede agotar los correos por hora y dejar a todos sin poder
 5. En Supabase, [**Authentication → Bot and Abuse Protection**](https://supabase.com/dashboard/project/_/auth/protection) → **Enable CAPTCHA protection**: elige Turnstile y pega la **secret key**. Va solo ahí, nunca en el repositorio ni en la app.
 6. Cierra sesión en un dispositivo y vuelve a entrar.
 
+El mismo sitio tiene la [política de privacidad](../../site/privacy/index.html) y la [página para borrar la cuenta](../../site/delete-account/index.html). Indican el contacto y los servicios de este proyecto: cámbialos si publicas tu propia copia. Para borrar una cuenta pedida por correo, comprueba primero que la petición llega desde su dirección y luego, en Supabase, **Authentication → Users**, borra el usuario; sus datos se borran con él.
+
 ## Cómo se comporta
 
 - Gana el cambio más reciente: los ajustes y el contador cambiados en un dispositivo reemplazan los del servidor, salvo que el servidor tenga un cambio más nuevo. El historial solo se suma; un descanso que dos dispositivos mostraron a la vez cuenta una sola vez.
