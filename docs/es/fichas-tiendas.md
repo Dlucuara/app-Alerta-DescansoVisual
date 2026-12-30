@@ -102,5 +102,5 @@ Una cuenta personal nueva necesita una prueba cerrada con 12 probadores o más, 
 ## Microsoft Store
 
 - El registro para particulares es gratis y comprueba tu identidad.
-- La app debe ir empaquetada como MSIX (pendiente). La firma la tienda.
+- Paquete: un MSIX, que firma la tienda. Ver [Publicar en Microsoft Store](publicar-windows.md).
 - `runFullTrust`, si preguntan: "Desktop app built with Flutter. It needs the system tray, startup with Windows, and to know when the user is away or busy, so that breaks do not interrupt."

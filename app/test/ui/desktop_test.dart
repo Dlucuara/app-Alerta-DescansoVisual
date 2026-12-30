@@ -371,6 +371,35 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('Windows opens its settings when it refuses to start the app', (
+    tester,
+  ) async {
+    final opened = <Uri>[];
+    repo.startWithSystem = false;
+    shell.startRefused = true;
+    await pumpApp(
+      tester,
+      repo: repo,
+      clock: clock,
+      shell: shell,
+      openLink: (page) async {
+        opened.add(page);
+        return true;
+      },
+    );
+    await tester.tap(find.byTooltip('Ajustes'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+
+    await tester.tap(find.text('Este dispositivo'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+
+    await tester.scrollUntilVisible(find.text('Iniciar con Windows'), 200);
+    await tester.tap(find.text('Iniciar con Windows'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(opened, [Uri.parse('ms-settings:startupapps')]);
+    await unmount(tester);
+  });
+
   testWidgets('the switch is hidden without desktop integration', (
     tester,
   ) async {

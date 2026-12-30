@@ -408,7 +408,10 @@ class _DevicePage extends ConsumerWidget {
             value: ref.watch(startWithSystemProvider).value ?? true,
             onChanged: (v) async {
               await ref.read(breakRepositoryProvider).saveStartWithSystem(v);
-              await shell.setStartWithSystem(v);
+              final open = ref.read(openLinkProvider);
+              if (await shell.setStartWithSystem(v) || !v) return;
+              // Turned off in Windows itself: only the user can undo that.
+              await open(Uri.parse('ms-settings:startupapps'));
             },
           ),
       ],

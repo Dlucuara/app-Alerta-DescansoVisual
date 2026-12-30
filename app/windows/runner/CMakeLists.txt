@@ -9,6 +9,7 @@ project(runner LANGUAGES CXX)
 add_executable(${BINARY_NAME} WIN32
   "flutter_window.cpp"
   "main.cpp"
+  "startup_task.cpp"
   "utils.cpp"
   "win32_window.cpp"
   "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
@@ -34,6 +35,11 @@ target_compile_definitions(${BINARY_NAME} PRIVATE "NOMINMAX")
 # dependencies here.
 target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
 target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib")
+# Windows Runtime (its headers need C++20), for startup_task.cpp.
+target_compile_features(${BINARY_NAME} PRIVATE cxx_std_20)
+target_link_libraries(${BINARY_NAME} PRIVATE "WindowsApp.lib")
+# Its exported function is only for Dart: no import library in the package.
+target_link_options(${BINARY_NAME} PRIVATE "/NOIMPLIB" "/NOEXP")
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
 
 # Run the Flutter tool portions of the build. This must not be removed.
