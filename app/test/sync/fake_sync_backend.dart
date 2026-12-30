@@ -18,6 +18,9 @@ class FakeSyncServer {
   /// Codes sent per email.
   final codes = <String, String>{};
 
+  /// Accounts with a password.
+  final passwords = <String, String>{};
+
   void _notify([SyncDoc? doc, RemoteDoc? row]) {
     for (final l in [..._listeners]) {
       l(doc, row);
@@ -84,6 +87,21 @@ class FakeSyncBackend implements SyncBackend {
       return;
     }
     throw const SignInError(SignInErrorKind.wrongCode);
+  }
+
+  @override
+  Future<void> signInWithPassword(
+    String email,
+    String password, {
+    String? captchaToken,
+  }) async {
+    if (offline) throw const SignInError(SignInErrorKind.network);
+    captchaTokens.add(captchaToken);
+    if (server.passwords[email] != password) {
+      throw const SignInError(SignInErrorKind.wrongCode);
+    }
+    _email = email;
+    _emails.add(email);
   }
 
   @override

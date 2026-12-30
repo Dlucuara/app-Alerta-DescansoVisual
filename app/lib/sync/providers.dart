@@ -46,6 +46,10 @@ final captchaProvider = Provider<CaptchaGate?>((ref) {
   return gate;
 });
 
+/// The email that signs in with a password (ADR 0013), or empty. Override in
+/// tests.
+final reviewEmailProvider = Provider<String>((ref) => SyncConfig.reviewEmail);
+
 /// Where sync stands; `null` without a sync server.
 final syncStatusProvider = StreamProvider<SyncStatus?>((ref) async* {
   final service = ref.watch(syncServiceProvider);

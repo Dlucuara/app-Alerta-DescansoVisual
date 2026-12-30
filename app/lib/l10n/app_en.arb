@@ -505,5 +505,17 @@
   "accountDeleteFailed": "The account could not be deleted. Check the connection and try again.",
   "syncCaptchaWaiting": "Complete the check in the browser. The code is sent right after.",
   "syncCaptchaFailed": "The browser check could not be completed. Try again.",
-  "settingsPrivacy": "Privacy policy"
+  "settingsPrivacy": "Privacy policy",
+  "syncPasswordLabel": "Password",
+  "syncPasswordHint": "Enter the password of the test account {email}.",
+  "@syncPasswordHint": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "syncWrongPassword": "The password is not correct.",
+  "syncPasswordWaiting": "Complete the check in the browser. You are signed in right after.",
+  "syncNoConnection": "The server could not be reached. Check the connection and try again."
 }

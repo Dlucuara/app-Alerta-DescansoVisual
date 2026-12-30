@@ -25,5 +25,9 @@ abstract final class SyncConfig {
         : null;
   }
 
+  /// The test account for the stores' review, which signs in with a password
+  /// instead of a code (ADR 0013). Empty without one.
+  static const reviewEmail = String.fromEnvironment('REVIEW_EMAIL');
+
   static bool get isConfigured => url.isNotEmpty && publishableKey.isNotEmpty;
 }

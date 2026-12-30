@@ -52,6 +52,19 @@ class SupabaseSyncBackend implements SyncBackend {
         _client.auth.verifyOTP(email: email, token: code, type: OtpType.email),
   );
 
+  @override
+  Future<void> signInWithPassword(
+    String email,
+    String password, {
+    String? captchaToken,
+  }) => _signIn(
+    () => _client.auth.signInWithPassword(
+      email: email,
+      password: password,
+      captchaToken: captchaToken,
+    ),
+  );
+
   /// The settings or state row carried by a realtime change, if complete.
   static RemoteDoc? _row(PostgresChangePayload payload) {
     final record = payload.newRecord;

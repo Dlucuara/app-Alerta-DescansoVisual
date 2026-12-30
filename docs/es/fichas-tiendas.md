@@ -77,9 +77,19 @@ Declara **Stress Management, Relaxation, Mental Acuity** si el formulario no tie
 
 **Video** (unos 30 s, en un celular): abre Ajustes > Este dispositivo, activa el bloqueo y da el permiso; toca "Empezar descanso ahora"; ve a otra app, que sigue tapada; mantén pulsado el botón para salir. Súbelo a YouTube como no listado.
 
-### Inicio de sesión para la revisión (pendiente)
+### Inicio de sesión para la revisión
 
-Google pide datos de acceso que se puedan usar varias veces y no dependan de un código de un solo uso. En Off Screen solo se entra con un código por correo, así que **esto necesita una decisión antes de enviar la app a revisión**. Todo menos la sincronización funciona sin cuenta: dilo en las instrucciones.
+Google pide datos de acceso que se puedan usar varias veces y no dependan de un código de un solo uso, así que hay una cuenta de prueba con contraseña ([ADR 0013](../adr/0013-test-account-with-password.md)). Para prepararla:
+
+1. Elige un correo tuyo que no tenga cuenta en Off Screen, como un alias (`nombre+review@gmail.com`), y una contraseña larga y aleatoria.
+2. En Supabase, **Authentication → Users → Add user → Create new user**: escribe los dos y deja activado **Auto Confirm User**.
+3. Pon el correo en `REVIEW_EMAIL`, en `app/supabase.json`. La contraseña, nunca.
+4. Compila la app, entra con esa cuenta y comprueba que pide la contraseña.
+5. En Play Console, **Contenido de la aplicación → Datos de acceso**, escribe el correo, la contraseña y estas instrucciones:
+
+> Everything works without an account except syncing between devices. To test it: Settings (gear icon) > "Sync devices", type the email below and tap "Send code". The app asks for the password: no code is needed for this account. Then a check that you are a person may open in the browser; it returns to the app by itself. Please do not use "Delete my account" with this account.
+
+El correo se puede leer en la app publicada: usa esa cuenta solo para esto. Si alguien la borra, repite el paso 2.
 
 ### Público objetivo
 

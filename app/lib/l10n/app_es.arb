@@ -196,5 +196,10 @@
   "accountDeleteFailed": "No se pudo borrar la cuenta. Revisa la conexión e inténtalo de nuevo.",
   "syncCaptchaWaiting": "Completa la comprobación en el navegador. Después se envía el código.",
   "syncCaptchaFailed": "No se pudo completar la comprobación en el navegador. Inténtalo de nuevo.",
-  "settingsPrivacy": "Política de privacidad"
+  "settingsPrivacy": "Política de privacidad",
+  "syncPasswordLabel": "Contraseña",
+  "syncPasswordHint": "Escribe la contraseña de la cuenta de prueba {email}.",
+  "syncWrongPassword": "La contraseña no es correcta.",
+  "syncPasswordWaiting": "Completa la comprobación en el navegador. Después entras en la cuenta.",
+  "syncNoConnection": "No se pudo conectar con el servidor. Revisa la conexión e inténtalo de nuevo."
 }

@@ -1284,6 +1284,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Privacy policy'**
   String get settingsPrivacy;
+
+  /// No description provided for @syncPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get syncPasswordLabel;
+
+  /// No description provided for @syncPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the password of the test account {email}.'**
+  String syncPasswordHint(String email);
+
+  /// No description provided for @syncWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'The password is not correct.'**
+  String get syncWrongPassword;
+
+  /// No description provided for @syncPasswordWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the check in the browser. You are signed in right after.'**
+  String get syncPasswordWaiting;
+
+  /// No description provided for @syncNoConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'The server could not be reached. Check the connection and try again.'**
+  String get syncNoConnection;
 }
 
 class _AppLocalizationsDelegate

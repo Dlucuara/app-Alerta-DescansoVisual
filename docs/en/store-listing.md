@@ -75,9 +75,19 @@ Declare **Stress Management, Relaxation, Mental Acuity** if the form has nothing
 
 **Video** (about 30 s, on a phone): open Settings > This device, turn on the blocking and grant the permission; tap "Start break now"; go to another app, which stays covered; hold the button to leave. Upload it to YouTube as unlisted.
 
-### Sign-in for the review (pending)
+### Sign-in for the review
 
-Google asks for sign-in details that can be used again and do not depend on a one-time code. Off Screen only signs in with a code by email, so **this needs a decision before sending the app to review**. Everything except sync works without an account: say so in the instructions.
+Google asks for sign-in details that can be used again and do not depend on a one-time code, so there is a test account with a password ([ADR 0013](../adr/0013-test-account-with-password.md)). To set it up:
+
+1. Choose an email of yours that has no Off Screen account, such as an alias (`name+review@gmail.com`), and a long random password.
+2. In Supabase, **Authentication → Users → Add user → Create new user**: write both and leave **Auto Confirm User** on.
+3. Put the email in `REVIEW_EMAIL` in `app/supabase.json`. Never the password.
+4. Build the app, sign in with that account and check that it asks for the password.
+5. In the Play Console, **App content → Sign-in details**, write the email, the password and these instructions:
+
+> Everything works without an account except syncing between devices. To test it: Settings (gear icon) > "Sync devices", type the email below and tap "Send code". The app asks for the password: no code is needed for this account. Then a check that you are a person may open in the browser; it returns to the app by itself. Please do not use "Delete my account" with this account.
+
+The email can be read in the published app: use the account only for this. If someone deletes it, repeat step 2.
 
 ### Target audience
 

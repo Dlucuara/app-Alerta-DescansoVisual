@@ -59,6 +59,15 @@ abstract interface class SyncBackend {
   /// Signs in with the code sent to [email]. Throws a [SignInError].
   Future<void> verifyCode(String email, String code);
 
+  /// Signs in to an account that has a password: the stores' test account
+  /// (ADR 0013). Never creates one. Throws a [SignInError], with
+  /// [SignInErrorKind.wrongCode] for a wrong password.
+  Future<void> signInWithPassword(
+    String email,
+    String password, {
+    String? captchaToken,
+  });
+
   Future<void> signOut();
 
   /// Deletes the signed-in account and all its data on the server. The
