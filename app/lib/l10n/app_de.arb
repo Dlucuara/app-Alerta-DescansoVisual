@@ -196,5 +196,10 @@
   "accountDeleteFailed": "Das Konto konnte nicht gelöscht werden. Prüfe die Verbindung und versuche es erneut.",
   "syncCaptchaWaiting": "Schließe die Prüfung im Browser ab. Danach wird der Code gesendet.",
   "syncCaptchaFailed": "Die Prüfung im Browser konnte nicht abgeschlossen werden. Versuche es erneut.",
-  "settingsPrivacy": "Datenschutzerklärung"
+  "settingsPrivacy": "Datenschutzerklärung",
+  "syncPasswordLabel": "Passwort",
+  "syncPasswordHint": "Gib das Passwort des Testkontos {email} ein.",
+  "syncWrongPassword": "Das Passwort ist nicht richtig.",
+  "syncPasswordWaiting": "Schließe die Prüfung im Browser ab. Danach bist du angemeldet.",
+  "syncNoConnection": "Der Server ist nicht erreichbar. Prüfe die Verbindung und versuche es erneut."
 }

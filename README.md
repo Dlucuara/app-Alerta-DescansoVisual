@@ -33,6 +33,7 @@ On Android phones and tablets, the app can **block other apps for the length of 
 | Roadmap | [roadmap.md](docs/en/roadmap.md) | [roadmap.md](docs/es/roadmap.md) |
 | Sync setup | [sync-setup.md](docs/en/sync-setup.md) | [configurar-sincronizacion.md](docs/es/configurar-sincronizacion.md) |
 | Android release | [android-release.md](docs/en/android-release.md) | [publicar-android.md](docs/es/publicar-android.md) |
+| Store listing | [store-listing.md](docs/en/store-listing.md) | [fichas-tiendas.md](docs/es/fichas-tiendas.md) |
 | Decisions (ADR) | [docs/adr](docs/adr) | [docs/adr](docs/adr) |
 
 ## Repository layout

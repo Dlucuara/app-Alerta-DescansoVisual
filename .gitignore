@@ -18,3 +18,5 @@ dist/
 .impeccable/
 PRODUCT.md
 skills-lock.json
+# Store images: app/tool/store_images_test.dart draws them
+store/images/

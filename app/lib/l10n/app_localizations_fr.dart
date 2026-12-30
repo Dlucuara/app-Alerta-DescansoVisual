@@ -750,4 +750,23 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsPrivacy => 'Politique de confidentialité';
+
+  @override
+  String get syncPasswordLabel => 'Mot de passe';
+
+  @override
+  String syncPasswordHint(String email) {
+    return 'Saisissez le mot de passe du compte de test $email.';
+  }
+
+  @override
+  String get syncWrongPassword => 'Le mot de passe est incorrect.';
+
+  @override
+  String get syncPasswordWaiting =>
+      'Terminez la vérification dans le navigateur. Vous serez ensuite connecté.';
+
+  @override
+  String get syncNoConnection =>
+      'Impossible de joindre le serveur. Vérifiez la connexion et réessayez.';
 }

@@ -36,6 +36,7 @@ class SyncTile extends ConsumerWidget {
           builder: (_) => SignInDialog(
             service: service,
             captcha: ref.read(captchaProvider),
+            reviewEmail: ref.read(reviewEmailProvider),
             // Back from the browser.
             onVerified: ref.read(desktopShellProvider).showWindow,
           ),
@@ -161,12 +162,14 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
   }
 }
 
-/// Two steps: the email, then the code sent to it.
+/// Two steps: the email, then the code sent to it. The stores' test account
+/// writes its password instead of a code (ADR 0013).
 class SignInDialog extends StatefulWidget {
   const SignInDialog({
     super.key,
     required this.service,
     this.captcha,
+    this.reviewEmail = '',
     this.onVerified,
   });
 
@@ -174,6 +177,9 @@ class SignInDialog extends StatefulWidget {
 
   /// The check in the browser before each code (ADR 0012), if needed.
   final CaptchaGate? captcha;
+
+  /// The test account's email; empty without one.
+  final String reviewEmail;
   final VoidCallback? onVerified;
 
   @override
@@ -183,9 +189,13 @@ class SignInDialog extends StatefulWidget {
 class _SignInDialogState extends State<SignInDialog> {
   final _email = TextEditingController();
   final _code = TextEditingController();
+  final _password = TextEditingController();
 
   /// The email the code was sent to; `null` while asking for the email.
   String? _sentTo;
+
+  /// The account in [_sentTo] signs in with a password: no code was sent.
+  bool _askPassword = false;
   bool _busy = false;
 
   /// The user is in the browser, at the captcha.
@@ -197,6 +207,7 @@ class _SignInDialogState extends State<SignInDialog> {
     if (_checking) widget.captcha?.cancel();
     _email.dispose();
     _code.dispose();
+    _password.dispose();
     super.dispose();
   }
 
@@ -208,6 +219,14 @@ class _SignInDialogState extends State<SignInDialog> {
     final email = _email.text.trim();
     if (!_emailPattern.hasMatch(email)) {
       setState(() => _error = l10n.syncInvalidEmail);
+      return;
+    }
+    if (email.toLowerCase() == widget.reviewEmail.toLowerCase()) {
+      setState(() {
+        _sentTo = email;
+        _askPassword = true;
+        _error = null;
+      });
       return;
     }
     setState(() {
@@ -269,6 +288,39 @@ class _SignInDialogState extends State<SignInDialog> {
     }
   }
 
+  Future<void> _submitPassword() async {
+    final l10n = AppLocalizations.of(context);
+    final email = _sentTo;
+    if (_busy || email == null || _password.text.isEmpty) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final token = await _passCaptcha();
+      if (!mounted) return;
+      await widget.service.signInWithPassword(
+        email,
+        _password.text,
+        captchaToken: token,
+      );
+      if (mounted) Navigator.of(context).pop();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = switch (e) {
+          CaptchaFailure.cancelled => null,
+          CaptchaFailure() => l10n.syncCaptchaFailed,
+          SignInError(kind: SignInErrorKind.wrongCode) =>
+            l10n.syncWrongPassword,
+          SignInError(kind: SignInErrorKind.network) => l10n.syncNoConnection,
+          _ => _describe(l10n, e),
+        };
+      });
+    }
+  }
+
   /// The message for a failed sign-in step.
   static String _describe(AppLocalizations l10n, Object e) {
     if (e is! SignInError) return l10n.syncUnexpectedError('$e');
@@ -294,9 +346,29 @@ class _SignInDialogState extends State<SignInDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(askCode ? l10n.syncCodeSent(sentTo) : l10n.syncSignInHint),
+            Text(switch (sentTo) {
+              null => l10n.syncSignInHint,
+              final email when _askPassword => l10n.syncPasswordHint(email),
+              final email => l10n.syncCodeSent(email),
+            }),
             const SizedBox(height: 16),
-            if (askCode)
+            if (_askPassword)
+              TextField(
+                key: const ValueKey('syncPassword'),
+                controller: _password,
+                autofocus: true,
+                enabled: !_busy,
+                obscureText: true,
+                enableSuggestions: false,
+                autocorrect: false,
+                decoration: InputDecoration(
+                  labelText: l10n.syncPasswordLabel,
+                  errorText: _error,
+                  errorMaxLines: 4,
+                ),
+                onSubmitted: (_) => _submitPassword(),
+              )
+            else if (askCode)
               CodeField(
                 fieldKey: const ValueKey('syncCode'),
                 controller: _code,
@@ -323,7 +395,14 @@ class _SignInDialogState extends State<SignInDialog> {
               ),
             if (_checking) ...[
               const SizedBox(height: 16),
-              Semantics(liveRegion: true, child: Text(l10n.syncCaptchaWaiting)),
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  _askPassword
+                      ? l10n.syncPasswordWaiting
+                      : l10n.syncCaptchaWaiting,
+                ),
+              ),
             ],
             if (_busy) ...[
               const SizedBox(height: 12),
@@ -333,13 +412,15 @@ class _SignInDialogState extends State<SignInDialog> {
         ),
       ),
       actions: [
-        if (askCode)
+        if (askCode && !_checking)
           TextButton(
             onPressed: _busy
                 ? null
                 : () => setState(() {
                     _sentTo = null;
+                    _askPassword = false;
                     _code.clear();
+                    _password.clear();
                     _error = null;
                   }),
             child: Text(l10n.syncChangeEmail),
@@ -353,7 +434,11 @@ class _SignInDialogState extends State<SignInDialog> {
             child: Text(l10n.cancel),
           ),
         FilledButton(
-          onPressed: _busy ? null : (askCode ? _verify : _sendCode),
+          onPressed: _busy
+              ? null
+              : _askPassword
+              ? _submitPassword
+              : (askCode ? _verify : _sendCode),
           child: Text(askCode ? l10n.syncVerify : l10n.syncSendCode),
         ),
       ],

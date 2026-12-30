@@ -28,6 +28,7 @@ Plataformas: Windows 10/11 y Android (celular y tablet). Sin cuenta ni conexión
 | RF-20 | Borrar la cuenta | Con la sesión iniciada, Ajustes > Borrar mi cuenta pregunta primero y luego borra la cuenta y sus datos en el servidor (ajustes, contador, historial, tokens de push) y cierra la sesión. Cada dispositivo conserva su propio historial |
 | RF-21 | CAPTCHA | Antes de cada código para entrar, la app abre en el navegador una página que comprueba que lo pide una persona, y vuelve con el resultado. Se puede cancelar y reintentar. Solo en versiones compiladas con `CAPTCHA_URL` |
 | RF-22 | Páginas de privacidad | Páginas web públicas con la política de privacidad y cómo borrar la cuenta, en los seis idiomas de RF-17: el del navegador o el del enlace (`#es`). Se pueden leer sin JavaScript. Ajustes enlaza a la política; si no se abre un navegador, muestra la dirección. Un cambio en lo que la app guarda o envía actualiza la política y su fecha |
+| RF-23 | Cuenta de prueba | En versiones compiladas con `REVIEW_EMAIL`, ese correo entra con contraseña en lugar de código, para la revisión de las tiendas. El CAPTCHA se mantiene. Los demás entran con código |
 
 ## No funcionales
 

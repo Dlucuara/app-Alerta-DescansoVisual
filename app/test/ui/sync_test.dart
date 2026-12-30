@@ -140,6 +140,73 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('the test account signs in with its password, not a code', (
+    tester,
+  ) async {
+    const review = 'review@example.com';
+    server.passwords[review] = 'secret';
+    final backend = FakeSyncBackend(server);
+    final captcha = FakeCaptcha();
+    await pumpApp(
+      tester,
+      repo: repo,
+      clock: clock,
+      sync: backend,
+      captcha: captcha,
+      reviewEmail: review,
+    );
+    await openSettings(tester);
+    Future<void> tap(String text) async {
+      await tester.tap(find.text(text));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
+    Future<void> enter(String password, {String? token}) async {
+      await tester.enterText(
+        find.byKey(const ValueKey('syncPassword')),
+        password,
+      );
+      await tap('Entrar');
+      if (token == null) return;
+      captcha.pending!.complete(token);
+      await tester.pump();
+      await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    }
+
+    await tap('Sincronizar dispositivos');
+    await tester.enterText(
+      find.byKey(const ValueKey('syncEmail')),
+      'Review@example.com',
+    );
+    await tap('Enviar código');
+    expect(server.codes, isEmpty);
+    expect(captcha.languages, isEmpty);
+
+    // Any other email still gets a code.
+    await tap('Cambiar correo');
+    expect(find.byKey(const ValueKey('syncEmail')), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('syncEmail')), review);
+    await tap('Enviar código');
+
+    // The check in the browser can be cancelled.
+    await enter('wrong');
+    expect(find.textContaining('Después entras'), findsOneWidget);
+    await tap('Cancelar');
+    expect(find.byKey(const ValueKey('syncPassword')), findsOneWidget);
+    expect(backend.captchaTokens, isEmpty);
+
+    await enter('wrong', token: 'a');
+    expect(find.text('La contraseña no es correcta.'), findsOneWidget);
+    expect(backend.email, isNull);
+
+    await enter('secret', token: 'b');
+    expect(backend.captchaTokens, ['a', 'b']);
+    expect(backend.email, review);
+    expect(find.byKey(const ValueKey('syncPassword')), findsNothing);
+    await unmount(tester);
+  });
+
   testWidgets('deletes the account after asking, and keeps the history here', (
     tester,
   ) async {

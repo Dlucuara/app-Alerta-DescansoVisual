@@ -417,6 +417,7 @@ Future<void> pumpApp(
   CaptchaGate? captcha,
   Locale locale = const Locale('es'),
   Future<bool> Function(Uri page)? openLink,
+  String reviewEmail = '',
 }) async {
   repo.appClock = clock.call;
   tester.platformDispatcher.localesTestValue = [locale];
@@ -434,6 +435,7 @@ Future<void> pumpApp(
         breakAlarmsProvider.overrideWithValue(alarms),
         syncBackendProvider.overrideWithValue(sync),
         captchaProvider.overrideWithValue(captcha),
+        reviewEmailProvider.overrideWithValue(reviewEmail),
         if (openLink != null) openLinkProvider.overrideWithValue(openLink),
       ],
       child: const DescansoVisualApp(),

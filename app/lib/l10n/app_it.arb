@@ -196,5 +196,10 @@
   "accountDeleteFailed": "Impossibile eliminare l’account. Controlla la connessione e riprova.",
   "syncCaptchaWaiting": "Completa il controllo nel browser. Subito dopo viene inviato il codice.",
   "syncCaptchaFailed": "Non è stato possibile completare il controllo nel browser. Riprova.",
-  "settingsPrivacy": "Informativa sulla privacy"
+  "settingsPrivacy": "Informativa sulla privacy",
+  "syncPasswordLabel": "Password",
+  "syncPasswordHint": "Inserisci la password dell’account di prova {email}.",
+  "syncWrongPassword": "La password non è corretta.",
+  "syncPasswordWaiting": "Completa il controllo nel browser. Subito dopo accedi all’account.",
+  "syncNoConnection": "Impossibile raggiungere il server. Controlla la connessione e riprova."
 }

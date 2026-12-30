@@ -142,6 +142,25 @@ class SyncService {
   /// background ([status] shows it, [whenIdle] waits for it).
   Future<void> verifyCode(String email, String code) async {
     await _backend.verifyCode(email.trim(), code.trim());
+    await _signedIn();
+  }
+
+  /// Signs in like [verifyCode], to the test account of the stores' review
+  /// (ADR 0013).
+  Future<void> signInWithPassword(
+    String email,
+    String password, {
+    String? captchaToken,
+  }) async {
+    await _backend.signInWithPassword(
+      email.trim(),
+      password,
+      captchaToken: captchaToken,
+    );
+    await _signedIn();
+  }
+
+  Future<void> _signedIn() async {
     await _repo.resetSync();
     _onAccount(_backend.email);
   }

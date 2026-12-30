@@ -40,6 +40,8 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Guided blinking (FR-19): up to three active breaks a day start with 15 slow, complete blinks, with sound (PC) or vibration (phone). Database schema 15 adds `settings.guided_blink`, `settings.blink_cues` and `desktop_settings.blinks_shown`; Android gets the `VIBRATE` permission. Evidence in `docs/en/research.md`.
 - Delete my account (FR-20) in Settings: deletes the account and its data on the server. Needs the new migration `20261223000000_delete_account.sql`. The sync guide explains how to email codes to anyone, with or without a domain.
 - Captcha before each sign-in code (FR-21, ADR 0012): a page in the browser, in `site/`, published on GitHub Pages. Off until the app is built with `CAPTCHA_URL`; the sync guide has the steps.
+- Test account for the stores' review (FR-23, ADR 0013): with `REVIEW_EMAIL` set, that account signs in with a password. Off without it.
+- Store texts in the six languages (`store/listing/`), a generator of the store images from the app's own screens, and the answers for the store forms (`docs/en/store-listing.md`).
 - Android release signed with the owner's upload key: `create-upload-key.ps1` creates it, and `docs/en/android-release.md` has the steps. The first install over an app signed with the debug key needs an uninstall.
 - Privacy policy and account deletion pages (FR-22) in `site/`, in the six languages, published on GitHub Pages. Settings links to the policy.
 - Android registers with Firebase only after signing in, not when the app first opens.
