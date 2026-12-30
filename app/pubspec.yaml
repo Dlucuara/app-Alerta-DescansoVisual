@@ -120,10 +120,11 @@ flutter:
 #   dart run msix:create
 msix_config:
   # These three come from Partner Center, in Product identity.
-  identity_name: Dlucuara.OffScreen
-  publisher: CN=00000000-0000-0000-0000-000000000000
-  publisher_display_name: Dlucuara
-  display_name: Off Screen
+  identity_name: DavidLucuara.OffScreeneyebreaks
+  publisher: CN=19A3E96D-7D1F-48F7-B5D0-4ED1F4A96E47
+  publisher_display_name: David Lucuara
+  # The name reserved there.
+  display_name: "Off Screen: eye breaks"
   store: true
   logo_path: assets/app_icon.png
   trim_logo: false

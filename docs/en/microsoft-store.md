@@ -7,7 +7,7 @@ The app is uploaded as an MSIX package. The store signs it, so no certificate is
 ## 1. Reserve the name (once)
 
 1. Create an individual developer account from [storedeveloper.microsoft.com](https://storedeveloper.microsoft.com): **Get started for free**, then **Individual developer**, with a personal Microsoft account. It is free. The Partner Center home page offers other programs, not this one.
-2. Create an app of type MSIX and reserve the name "Off Screen".
+2. Create an app of type MSIX and reserve the name. "Off Screen" alone was taken, so it is "Off Screen: eye breaks".
 3. Open **Product identity** and copy its values into `msix_config`, in `app/pubspec.yaml`:
 
 | Partner Center | `msix_config` |
@@ -16,7 +16,7 @@ The app is uploaded as an MSIX package. The store signs it, so no certificate is
 | Package/Identity/Publisher | `publisher` |
 | Package/Properties/PublisherDisplayName | `publisher_display_name` |
 
-The values in the repository are placeholders until then, and the store rejects a package built with them. The real ones are public, so they can be committed. If the name is taken, `display_name` must be the name you reserve.
+This is done: the repository has the real values, which are public. `display_name` must be a name reserved for the app.
 
 ## 2. Build
 

@@ -7,7 +7,7 @@ La app se sube como paquete MSIX. La firma la tienda, así que no hace falta un 
 ## 1. Reservar el nombre (una vez)
 
 1. Crea una cuenta de desarrollador individual desde [storedeveloper.microsoft.com](https://storedeveloper.microsoft.com): **Get started for free** y luego **Individual developer**, con una cuenta personal de Microsoft. Es gratis. La portada de Partner Center ofrece otros programas, no este.
-2. Crea una app de tipo MSIX y reserva el nombre "Off Screen".
+2. Crea una app de tipo MSIX y reserva el nombre. "Off Screen" a secas estaba ocupado, así que es "Off Screen: eye breaks".
 3. Abre **Identidad del producto** y copia sus valores en `msix_config`, en `app/pubspec.yaml`:
 
 | Partner Center | `msix_config` |
@@ -16,7 +16,7 @@ La app se sube como paquete MSIX. La firma la tienda, así que no hace falta un 
 | Package/Identity/Publisher | `publisher` |
 | Package/Properties/PublisherDisplayName | `publisher_display_name` |
 
-Los valores del repositorio son provisionales hasta entonces, y la tienda rechaza un paquete hecho con ellos. Los reales son públicos, así que se pueden subir al repositorio. Si el nombre está ocupado, `display_name` debe ser el nombre que reserves.
+Ya está hecho: el repositorio tiene los valores reales, que son públicos. `display_name` debe ser un nombre reservado para la app.
 
 ## 2. Compilar
 
