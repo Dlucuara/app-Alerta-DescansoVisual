@@ -6,7 +6,7 @@ The app is uploaded as an MSIX package. The store signs it, so no certificate is
 
 ## 1. Reserve the name (once)
 
-1. Create an individual developer account in [Partner Center](https://partner.microsoft.com/dashboard).
+1. Create an individual developer account from [storedeveloper.microsoft.com](https://storedeveloper.microsoft.com): **Get started for free**, then **Individual developer**, with a personal Microsoft account. It is free. The Partner Center home page offers other programs, not this one.
 2. Create an app of type MSIX and reserve the name "Off Screen".
 3. Open **Product identity** and copy its values into `msix_config`, in `app/pubspec.yaml`:
 
