@@ -23,10 +23,11 @@ This is done: the repository has the real values, which are public. `display_nam
 Quit Off Screen first (tray icon > Quit) if it runs from the `build` folder. From `app/`:
 
 ```
+Remove-Item build\flutter_assets\kernel_blob.bin -ErrorAction SilentlyContinue
 dart run msix:create
 ```
 
-It creates `build/msix/off-screen.msix`, with sync thanks to `supabase.json`. Without that file the build fails.
+It creates `build/msix/off-screen.msix`, with sync thanks to `supabase.json`. Without that file the build fails. The first line removes a leftover of `flutter run` with the source code in it, which would make the package more than twice as large (about 22 MB is right).
 
 Raise one of the first three numbers of `version` in `pubspec.yaml` before each upload. The store keeps the fourth for itself, so the number after `+` does not count here.
 
@@ -50,4 +51,21 @@ It uses the data in `%APPDATA%\DescansoVisual` if that folder exists. To remove 
 
 ## 4. Upload
 
-Upload the `.msix` in **Packages** and fill in the rest with [the store listing](store-listing.md#microsoft-store).
+In Partner Center, open the app and select **Start submission**. Checked against [Microsoft's guide](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/create-app-submission) on 2026-12-30.
+
+| Page | What to enter |
+| --- | --- |
+| Pricing and availability | Price: **Free**. The rest as it is: all markets, public, as soon as possible |
+| Properties | Category: **Health & fitness**. Personal information: **Yes**, with the privacy policy `https://dlucuara.github.io/app-Alerta-DescansoVisual/privacy/`. Support contact: the public email in that policy |
+| Age ratings | A utility, without violence, sex, drugs, gambling, purchases, contact between users or shared location. Read each question and answer what is true |
+| Packages | `app/build/msix/off-screen.msix`, for Windows desktop only |
+| Store listings | The texts in [`store/listing/`](../../store/listing), and `pc-1` to `pc-4` and the icon from `store/images/`. See [Store listing](store-listing.md) |
+| Submission options | The two texts below |
+
+**Restricted capabilities**, `runFullTrust`:
+
+> Off Screen is a Win32 desktop app built with Flutter, packaged as MSIX, so it runs with full trust. It needs it to show an icon in the system tray, to bring the break screen to the front when a break is due, and to know the time since the last input and whether the user is in a call or a presentation, so that breaks do not interrupt. It does not need administrator rights.
+
+**Notes for certification**, with the email and password of the [test account](store-listing.md) after them:
+
+> The app works without an account. Closing the window keeps it in the system tray, next to the clock; use "Quit" in the tray menu to close it. To see a break, press "Start" and then "Start break now". An account is only for syncing between devices. To test it: Settings (gear icon) > "Sync devices", type the email below and tap "Send code". The app asks for the password: no code is needed for this account. Then a check that you are a person may open in the browser; it returns to the app by itself. Please do not use "Delete my account" with this account.

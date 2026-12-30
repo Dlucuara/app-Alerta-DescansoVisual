@@ -101,4 +101,4 @@ A new personal account needs a closed test with 12 testers or more, opted in for
 
 - Registration for individuals is free and checks your identity.
 - Package: an MSIX, which the store signs. See [Microsoft Store release](microsoft-store.md).
-- `runFullTrust`, if asked: "Desktop app built with Flutter. It needs the system tray, startup with Windows, and to know when the user is away or busy, so that breaks do not interrupt."
+- `runFullTrust` and the other answers: [Upload](microsoft-store.md#4-upload).
