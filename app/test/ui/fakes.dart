@@ -389,10 +389,15 @@ class FakeDesktopShell implements DesktopShell {
   @override
   void blinkCue(BlinkStep step) => calls.add('blink:${step.name}');
 
+  /// The user turned the app off in Windows' own settings.
+  bool startRefused = false;
+
   @override
-  Future<void> setStartWithSystem(bool enabled) async {
-    startWithSystem = enabled;
+  Future<bool> setStartWithSystem(bool enabled) async {
     calls.add('startWithSystem:$enabled');
+    if (enabled && startRefused) return false;
+    startWithSystem = enabled;
+    return true;
   }
 
   @override

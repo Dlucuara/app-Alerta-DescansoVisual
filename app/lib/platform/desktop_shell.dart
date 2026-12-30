@@ -89,7 +89,9 @@ abstract interface class DesktopShell {
   /// The sound of a step of the guided blinking (FR-19).
   void blinkCue(BlinkStep step);
 
-  Future<void> setStartWithSystem(bool enabled);
+  /// Whether it is now as asked. Windows refuses to turn it on in the Store
+  /// package after the user turned it off in Windows itself.
+  Future<bool> setStartWithSystem(bool enabled);
 
   /// Time since the last keyboard or mouse input, or `null` where it is not
   /// known (Android, tests).
@@ -155,7 +157,7 @@ class NoopDesktopShell implements DesktopShell {
   void blinkCue(BlinkStep step) {}
 
   @override
-  Future<void> setStartWithSystem(bool enabled) async {}
+  Future<bool> setStartWithSystem(bool enabled) async => true;
 
   @override
   Duration? idleTime() => null;

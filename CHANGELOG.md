@@ -47,6 +47,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Android registers with Firebase only after signing in, not when the app first opens.
 - Home: hills on the horizon, colored by the time of day, and navy ground under them in light and dark mode.
 - Home: a progress bar replaces the state label. It is animated while running, amber when paused and gray when stopped. During a timed pause the sun stays where it was instead of rising.
+- MSIX package for the Microsoft Store (`dart run msix:create`). In the package, starting with Windows uses the official startup task (ADR 0014).
 
 ### Fixed
 - Third security audit: Realtime no longer announces deleted rows to other signed-in users. Needs the new migration `20261224000000_realtime_no_deletes.sql`.

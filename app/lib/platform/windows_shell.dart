@@ -10,6 +10,7 @@ import '../core/core.dart';
 import 'desktop_shell.dart';
 import 'windows_busy.dart';
 import 'windows_idle.dart';
+import 'windows_startup_task.dart';
 import 'windows_tones.dart';
 
 /// Windows integration (RF-03, RF-08): tray icon with remaining time and a
@@ -275,18 +276,21 @@ class WindowsShell implements DesktopShell {
   void blinkCue(BlinkStep step) => _tones?.play(step);
 
   @override
-  Future<void> setStartWithSystem(bool enabled) async {
-    if (!kReleaseMode || !LaunchAtLogin.isSupported()) return;
+  Future<bool> setStartWithSystem(bool enabled) async {
+    if (!kReleaseMode) return true;
+    final task = await setStartupTask(enabled: enabled);
+    if (task != null) return task == enabled;
+    if (!LaunchAtLogin.isSupported()) return false;
     final login = LaunchAtLogin.createWithIdAndDisplayName(
       _appUserModelId,
       _appName,
     );
-    if (login == null) return;
+    if (login == null) return false;
     try {
       // Enabling rewrites the entry, which keeps the path up to date if the
       // app was moved. `--hidden` starts it in the tray.
       login.setProgram(Platform.resolvedExecutable, const ['--hidden']);
-      enabled ? login.enable() : login.disable();
+      return enabled ? login.enable() : login.disable();
     } finally {
       login.dispose();
     }

@@ -62,6 +62,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   drift_dev: ^2.35.3
   build_runner: ^2.17.1
+  msix: ^3.18.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -114,3 +115,33 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# Microsoft Store package (ADR 0014, docs/en/microsoft-store.md):
+#   dart run msix:create
+msix_config:
+  # These three come from Partner Center, in Product identity.
+  identity_name: DavidLucuara.OffScreeneyebreaks
+  publisher: CN=19A3E96D-7D1F-48F7-B5D0-4ED1F4A96E47
+  publisher_display_name: David Lucuara
+  # The name reserved there.
+  display_name: "Off Screen: eye breaks"
+  store: true
+  logo_path: assets/app_icon.png
+  trim_logo: false
+  languages: en-us, es-es, pt-br, fr-fr, de-de, it-it
+  capabilities: internetClient
+  # The first one that can start the app with parameters.
+  os_min_version: 10.0.19041.0
+  windows_build_args: --dart-define-from-file=supabase.json
+  output_path: build/msix
+  output_name: off-screen
+  # The app turns it on (windows/runner/startup_task.cpp).
+  startup_task:
+    task_id: OffScreenStartup
+    enabled: false
+    parameters: --hidden
+  # The same id as in lib/platform/windows_shell.dart.
+  toast_activator:
+    clsid: 0f9c4f5e-6b0a-4f63-9a43-5f8f3c1d2e71
+    arguments: notification
+    display_name: Off Screen
