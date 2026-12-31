@@ -81,7 +81,7 @@ Declara **Stress Management, Relaxation, Mental Acuity** si el formulario no tie
 
 Google pide datos de acceso que se puedan usar varias veces y no dependan de un código de un solo uso, así que hay una cuenta de prueba con contraseña ([ADR 0013](../adr/0013-test-account-with-password.md)). Para prepararla:
 
-1. Elige un correo tuyo que no tenga cuenta en Off Screen, como un alias (`nombre+review@gmail.com`), y una contraseña larga y aleatoria.
+1. Elige un correo tuyo que no tenga cuenta en Off Screen, como un alias (`nombre+review@gmail.com`, donde `nombre` es tu propia dirección), y una contraseña larga y aleatoria.
 2. En Supabase, **Authentication → Users → Add user → Create new user**: escribe los dos y deja activado **Auto Confirm User**.
 3. Pon el correo en `REVIEW_EMAIL`, en `app/supabase.json`. La contraseña, nunca.
 4. Compila la app, entra con esa cuenta y comprueba que pide la contraseña.
